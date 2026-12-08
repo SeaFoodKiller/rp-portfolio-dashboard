@@ -8,9 +8,16 @@ import { readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import type { StreamConfig } from '../../prototype/src/domain/types';
 
+export interface SearchAnchorFilterConfig {
+  expected?: boolean;
+  filterId?: number;
+}
+
 export interface PortfolioConfig {
   department: string;
   streams: StreamConfig[];
+  /** Optional declarative registry of projects expected to have `qi-all-default-launches` provisioned (Decision 3d). */
+  searchAnchorFilters?: Record<string, SearchAnchorFilterConfig>;
 }
 
 export class ConfigValidationError extends Error {
@@ -138,7 +145,46 @@ export function parsePortfolioConfig(raw: unknown): PortfolioConfig {
     };
   });
 
-  return { department, streams };
+  let searchAnchorFilters: Record<string, SearchAnchorFilterConfig> | undefined;
+  if (raw.searchAnchorFilters !== undefined) {
+    if (!isRecord(raw.searchAnchorFilters)) {
+      throw new ConfigValidationError('searchAnchorFilters must be an object mapping project slug to filter config');
+    }
+    const parsedMap: Record<string, SearchAnchorFilterConfig> = {};
+    for (const [projKey, entryVal] of Object.entries(raw.searchAnchorFilters)) {
+      const pKey = nonEmptyString(projKey, 'searchAnchorFilters key');
+      if (!/^[a-zA-Z0-9_.-]+$/.test(pKey)) {
+        throw new ConfigValidationError(`searchAnchorFilters[${pKey}] contains invalid project characters`);
+      }
+      if (!isRecord(entryVal)) {
+        throw new ConfigValidationError(`searchAnchorFilters[${pKey}] must be an object`);
+      }
+      const cfgEntry: SearchAnchorFilterConfig = {};
+      if (entryVal.expected !== undefined) {
+        if (typeof entryVal.expected !== 'boolean') {
+          throw new ConfigValidationError(`searchAnchorFilters[${pKey}].expected must be a boolean`);
+        }
+        cfgEntry.expected = entryVal.expected;
+      }
+      if (entryVal.filterId !== undefined) {
+        if (typeof entryVal.filterId !== 'number' || !Number.isSafeInteger(entryVal.filterId) || entryVal.filterId <= 0) {
+          throw new ConfigValidationError(`searchAnchorFilters[${pKey}].filterId must be a positive integer`);
+        }
+        cfgEntry.filterId = entryVal.filterId;
+        if (cfgEntry.expected === undefined) cfgEntry.expected = true;
+      }
+      parsedMap[pKey] = cfgEntry;
+    }
+    if (Object.keys(parsedMap).length > 0) {
+      searchAnchorFilters = parsedMap;
+    }
+  }
+
+  return {
+    department,
+    streams,
+    ...(searchAnchorFilters ? { searchAnchorFilters } : {}),
+  };
 }
 
 export function loadPortfolioConfigFile(filePath: string): PortfolioConfig {

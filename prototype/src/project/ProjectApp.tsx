@@ -7,7 +7,7 @@
  * - Strictly layered L1 -> L2 -> L3 on-demand loading with honest progress & cancellation (§4.1–4.4)
  * - Explicit filter ownership & safe URL/localStorage context restoration (DI-06, FR-07)
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CompareDiffRow,
   CompareDto,
@@ -20,7 +20,7 @@ import type {
   ReportingGapInfo,
   StabilityDto,
 } from '../domain/projectTypes';
-import { PortfolioAuthError, shouldClearSnapshotOnError } from '../data/api';
+import { PortfolioApiError, PortfolioAuthError, shouldClearSnapshotOnError } from '../data/api';
 import {
   detectRpParentProject,
   getReturnProjectHint,
@@ -57,6 +57,9 @@ import { FailuresWorkspace } from './components/FailuresWorkspace';
 import { CompareWorkspace } from './components/CompareWorkspace';
 import { StabilityWorkspace } from './components/StabilityWorkspace';
 import { EvidenceInspector, type InspectorTarget } from './components/EvidenceInspector';
+import type { SearchApiError } from './searchApi';
+
+const ExecutionSearchModal = lazy(() => import('./components/ExecutionSearchModal'));
 
 export interface ProjectAppProps {
   routeProject: string | null;
@@ -93,7 +96,12 @@ export function ProjectApp({
 }: ProjectAppProps) {
   const api = useMemo(() => injectedApi ?? new HttpProjectQualityApi(), [injectedApi]);
   const { locale } = useI18n();
+  const pjRootRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchTriggerElRef = useRef<HTMLElement | null>(null);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [searchSeedQuery, setSearchSeedQuery] = useState('');
+  const [searchModalKey, setSearchModalKey] = useState(0);
 
   const [activeProject, setActiveProject] = useState<string | null>(() => resolveInitialProject(routeProject));
   const [mode, setMode] = useState<ProjectMode>(routeMode);
@@ -211,6 +219,9 @@ export function ProjectApp({
     setHistoryError(null);
     setStabilityError(null);
     setEvidenceError(null);
+    setSearchModalOpen(false);
+    setSearchSeedQuery('');
+    setSearchModalKey((n) => n + 1);
   }, []);
 
   const handleFatalAuthOrForbidden = useCallback(
@@ -412,8 +423,62 @@ export function ProjectApp({
       : t('pj.brand.tag');
   }, [activeProject, locale]);
 
+  // Strict default-off per-project feature flag for V3 Cross-Launch Test Execution Search
+  const crossLaunchSearchEnabled = Boolean(
+    overview?.features?.crossLaunchSearchEnabled ??
+      overview?.capabilities?.crossLaunchSearchEnabled,
+  );
+
+  const handleOpenCrossLaunchSearch = useCallback(
+    (seedQuery?: string, triggerEl?: HTMLElement | null) => {
+      if (!crossLaunchSearchEnabled || !overview || !activeProject) return;
+      searchTriggerElRef.current =
+        triggerEl ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      setSearchSeedQuery((seedQuery ?? shared.q).trim());
+      setSearchModalKey((n) => n + 1);
+      setSearchModalOpen(true);
+    },
+    [activeProject, crossLaunchSearchEnabled, overview, shared.q],
+  );
+
+  const handleSearchFatalAuth = useCallback(
+    (err: SearchApiError) => {
+      setSearchModalOpen(false);
+      setSearchSeedQuery('');
+      setSearchModalKey((n) => n + 1);
+      if (err.httpStatus === 401 || err.code === 'unauthorized') {
+        handleFatalAuthOrForbidden(new PortfolioAuthError('unauthorized', api.getLoginUrl()));
+      } else {
+        handleFatalAuthOrForbidden(new PortfolioApiError('http', err.message, 403));
+      }
+    },
+    [api, handleFatalAuthOrForbidden],
+  );
+
+  useEffect(() => {
+    if (!crossLaunchSearchEnabled && searchModalOpen) {
+      setSearchModalOpen(false);
+      setSearchSeedQuery('');
+    }
+  }, [crossLaunchSearchEnabled, searchModalOpen]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (searchModalOpen) return;
+      if (
+        crossLaunchSearchEnabled &&
+        e.altKey &&
+        e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        (e.key === 'F' || e.key === 'f' || e.code === 'KeyF')
+      ) {
+        if (!inspectorTarget && overview && activeProject) {
+          e.preventDefault();
+          handleOpenCrossLaunchSearch(shared.q);
+        }
+        return;
+      }
       const el = e.target instanceof HTMLElement ? e.target : null;
       if (e.key === '/' && !inspectorTarget && !/input|textarea|select/i.test(el?.tagName ?? '')) {
         e.preventDefault();
@@ -422,7 +487,15 @@ export function ProjectApp({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [inspectorTarget]);
+  }, [
+    activeProject,
+    crossLaunchSearchEnabled,
+    handleOpenCrossLaunchSearch,
+    inspectorTarget,
+    overview,
+    searchModalOpen,
+    shared.q,
+  ]);
 
   // ---- LAYER 1: Fetch Project Overview (fast launch-level load) ----
   const loadOverview = useCallback(
@@ -971,8 +1044,13 @@ export function ProjectApp({
     ? compareDto.rows.filter((r) => r.category !== 'unchanged_passed' && r.category !== 'unchanged_skipped').length
     : null;
 
+  const handleCloseCrossLaunchSearch = useCallback(() => {
+    setSearchModalOpen(false);
+  }, []);
+
   return (
-    <div className="pj-root" data-density={viewPrefs.tableDensity}>
+    <>
+    <div ref={pjRootRef} className="pj-root" data-density={viewPrefs.tableDensity}>
       <a
         href="#pj-main"
         className="skip-link"
@@ -1037,6 +1115,8 @@ export function ProjectApp({
         theme={theme}
         onToggleTheme={onToggleTheme}
         searchInputRef={searchInputRef}
+        crossLaunchSearchEnabled={crossLaunchSearchEnabled}
+        onOpenCrossLaunchSearch={crossLaunchSearchEnabled ? handleOpenCrossLaunchSearch : undefined}
       />
 
       <main className="pj-shell pj-main" id="pj-main" tabIndex={-1}>
@@ -1211,6 +1291,8 @@ export function ProjectApp({
                 onClearAnchor={() => setAnchorLaunchId(null)}
                 onOpenCase={handleOpenCase}
                 viewPrefs={viewPrefs}
+                crossLaunchSearchEnabled={crossLaunchSearchEnabled}
+                onOpenCrossLaunchSearch={crossLaunchSearchEnabled ? handleOpenCrossLaunchSearch : undefined}
               />
             )}
 
@@ -1278,5 +1360,32 @@ export function ProjectApp({
         <span>{t('pj.footer.note')}</span>
       </footer>
     </div>
+
+    {crossLaunchSearchEnabled && searchModalOpen && overview && activeProject && (
+      <ErrorBoundary resetKey={`fte:${activeProject}:${searchModalKey}`}>
+        <Suspense fallback={null}>
+          <ExecutionSearchModal
+            key={`${activeProject}:${searchModalKey}`}
+            project={activeProject}
+            overview={overview}
+            dashboardContext={{
+              project: activeProject,
+              mode,
+              scopeLabel: activeScope?.label ?? '',
+              anchorLaunchId: anchorRun?.launchId ?? null,
+              baselineLaunchId: anchorBaseline?.launchId ?? null,
+              shared,
+            }}
+            tableDensity={viewPrefs.tableDensity}
+            initialQueryText={searchSeedQuery}
+            restoreFocusEl={searchTriggerElRef.current}
+            backgroundRootRef={pjRootRef}
+            onClose={handleCloseCrossLaunchSearch}
+            onFatalAuthError={handleSearchFatalAuth}
+          />
+        </Suspense>
+      </ErrorBoundary>
+    )}
+    </>
   );
 }

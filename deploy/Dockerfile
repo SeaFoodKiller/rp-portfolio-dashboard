@@ -16,6 +16,7 @@ RUN npm run build
 FROM ${NODE_IMAGE} AS bff-build
 WORKDIR /src
 COPY prototype/src/domain ./prototype/src/domain
+COPY prototype/src/data/rpLinks.ts ./prototype/src/data/rpLinks.ts
 WORKDIR /src/bff
 COPY bff/package.json bff/package-lock.json ./
 RUN npm ci

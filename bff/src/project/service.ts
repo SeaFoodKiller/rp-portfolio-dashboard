@@ -23,6 +23,7 @@ import type {
   ProjectOverviewDto,
   StabilityDto,
 } from '../../../prototype/src/domain/projectTypes';
+import type { ProjectSearchCapabilitiesDto } from '../../../prototype/src/domain/searchTypes';
 import type { RpLaunch } from '../../../prototype/src/domain/types';
 import { authorizeProjectViewer, type AuthorizedProjectContext } from '../auth';
 import type { PortfolioConfig } from '../config';
@@ -64,6 +65,8 @@ export interface ProjectQualityServiceOptions {
   historyMaxPages?: number;
   /** Bounded upstream concurrency for `/item/history` pagination (1..4, default 2). */
   historyConcurrency?: number;
+  /** Optional per-project V3 cross-launch search capability resolver (additive overview metadata). */
+  getSearchCapabilities?: (project: string) => ProjectSearchCapabilitiesDto;
   now?: () => Date;
 }
 
@@ -97,6 +100,7 @@ export class ProjectQualityService {
   private readonly historyPageSize: number;
   private readonly historyMaxPages: number;
   private readonly historyConcurrency: number;
+  private readonly getSearchCapabilities?: (project: string) => ProjectSearchCapabilitiesDto;
   private readonly now: () => Date;
 
   private readonly leafCache = new Map<string, CacheEntry<LaunchLeafFetchResult>>();
@@ -114,6 +118,7 @@ export class ProjectQualityService {
     this.historyPageSize = Math.max(1, Math.min(100, Math.floor(opts.historyPageSize ?? DEFAULT_HISTORY_PAGE_SIZE)));
     this.historyMaxPages = Math.max(1, Math.min(100, Math.floor(opts.historyMaxPages ?? DEFAULT_HISTORY_MAX_PAGES)));
     this.historyConcurrency = Math.max(1, Math.min(4, Math.floor(opts.historyConcurrency ?? DEFAULT_HISTORY_CONCURRENCY)));
+    this.getSearchCapabilities = opts.getSearchCapabilities;
     this.now = opts.now ?? (() => new Date());
   }
 
@@ -408,6 +413,11 @@ export class ProjectQualityService {
   ): Promise<ProjectOverviewDto> {
     const auth = await this.authorize(token, project, opts.signal);
     const { overview } = await this.resolveOverviewAndLaunches(auth, token, Boolean(opts.refresh), opts.signal);
+    if (this.getSearchCapabilities) {
+      const caps = this.getSearchCapabilities(auth.project);
+      overview.features = caps;
+      overview.capabilities = caps;
+    }
     return overview;
   }
 

@@ -383,17 +383,24 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
                   </div>
                 </div>
 
-                {/* Item-Level Native Attributes */}
+                {/* Item-Level Native Attributes & Bare Tags */}
                 <div className="pj-attr-list" aria-label={t('pj.insp.attrsAria')}>
-                  {Object.entries(evidence.item.attributes).length > 0 ? (
-                    Object.entries(evidence.item.attributes).flatMap(([k, vals]) =>
-                      vals.map((v) => (
-                        <span key={`${k}:${v}`} className="pj-attr-chip">
-                          <em>{k}:</em>
-                          {v}
+                  {Object.entries(evidence.item.attributes).length > 0 || (evidence.item.tags && evidence.item.tags.length > 0) ? (
+                    <>
+                      {Object.entries(evidence.item.attributes).flatMap(([k, vals]) =>
+                        vals.map((v) => (
+                          <span key={`${k}:${v}`} className="pj-attr-chip">
+                            <em>{k}:</em>
+                            {v}
+                          </span>
+                        )),
+                      )}
+                      {(evidence.item.tags ?? []).map((tag) => (
+                        <span key={`tag:${tag}`} className="pj-attr-chip">
+                          {tag}
                         </span>
-                      )),
-                    )
+                      ))}
+                    </>
                   ) : (
                     <span className="pj-attr-chip missing">{t('pj.meta.noItemAttrs')}</span>
                   )}

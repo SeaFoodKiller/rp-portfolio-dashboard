@@ -66,6 +66,9 @@ export interface ProjectChromeProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   searchInputRef: React.RefObject<HTMLInputElement>;
+  /** Strictly default-off V3 cross-launch search capability flag. When false/omitted, renders zero cross-launch UI. */
+  crossLaunchSearchEnabled?: boolean;
+  onOpenCrossLaunchSearch?: (seedQuery?: string, triggerEl?: HTMLElement | null) => void;
 }
 
 const WINDOW_OPTIONS: Array<{ value: WindowOption; labelKey: string }> = [
@@ -119,13 +122,33 @@ export function ProjectChrome(props: ProjectChromeProps) {
     theme,
     onToggleTheme,
     searchInputRef,
+    crossLaunchSearchEnabled = false,
+    onOpenCrossLaunchSearch,
   } = props;
 
   const { locale, setLocale } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [searchPopOpen, setSearchPopOpen] = useState(false);
   const popoverWrapRef = useRef<HTMLDivElement>(null);
   const settingsBtnRef = useRef<HTMLButtonElement>(null);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const splitSearchBtnRef = useRef<HTMLButtonElement>(null);
   const embedded = isEmbeddedInRp();
+
+  useEffect(() => {
+    if (!crossLaunchSearchEnabled) setSearchPopOpen(false);
+  }, [crossLaunchSearchEnabled]);
+
+  useEffect(() => {
+    if (!searchPopOpen) return;
+    const onDocDown = (ev: MouseEvent) => {
+      const target = ev.target instanceof Node ? ev.target : null;
+      if (target && searchWrapRef.current?.contains(target)) return;
+      setSearchPopOpen(false);
+    };
+    document.addEventListener('mousedown', onDocDown);
+    return () => document.removeEventListener('mousedown', onDocDown);
+  }, [searchPopOpen]);
 
   // FR-06: Outside clicks dismiss View Settings WITHOUT consuming/swallowing the user's intended click!
   // We do NOT render a backdrop and we NEVER call preventDefault() or stopPropagation() here.
@@ -463,19 +486,105 @@ export function ProjectChrome(props: ProjectChromeProps) {
             </div>
 
             <div className="pj-ctx-tools">
-              <label className="pj-ctx-search">
-                <Icon name="search" size={12} />
-                <input
-                  ref={searchInputRef}
-                  id="pj-global-search"
-                  type="search"
-                  placeholder={t('pj.ctx.searchPlaceholder')}
-                  aria-label={t('pj.ctx.searchAria')}
-                  value={shared.q}
-                  onChange={(e) => onSearchChange(e.target.value)}
-                />
-                {!shared.q && <kbd aria-hidden="true">/</kbd>}
-              </label>
+              {crossLaunchSearchEnabled && onOpenCrossLaunchSearch ? (
+                <div
+                  className="pj-search-wrap"
+                  ref={searchWrapRef}
+                  onBlur={(e) => {
+                    const next = e.relatedTarget instanceof Node ? e.relatedTarget : null;
+                    if (!next || !searchWrapRef.current?.contains(next)) {
+                      setSearchPopOpen(false);
+                    }
+                  }}
+                >
+                  <div className="pj-ctx-search has-cross-launch">
+                    <Icon name="search" size={12} />
+                    <input
+                      ref={searchInputRef}
+                      id="pj-global-search"
+                      type="search"
+                      placeholder={t('pj.ctx.searchPlaceholder')}
+                      aria-label={t('pj.ctx.searchAria')}
+                      value={shared.q}
+                      onFocus={() => setSearchPopOpen(true)}
+                      onChange={(e) => onSearchChange(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && e.shiftKey) {
+                          e.preventDefault();
+                          setSearchPopOpen(false);
+                          onOpenCrossLaunchSearch(shared.q, searchInputRef.current);
+                        } else if (e.key === 'Escape' && searchPopOpen) {
+                          e.stopPropagation();
+                          setSearchPopOpen(false);
+                        }
+                      }}
+                    />
+                    {!shared.q && <kbd aria-hidden="true">/</kbd>}
+                    <button
+                      ref={splitSearchBtnRef}
+                      type="button"
+                      className="pj-cross-split-btn"
+                      data-testid="pj-open-cross-search-btn"
+                      aria-label={t('search.entry.buttonAria')}
+                      title={t('search.entry.buttonTitle')}
+                      onClick={() => {
+                        setSearchPopOpen(false);
+                        onOpenCrossLaunchSearch(shared.q, splitSearchBtnRef.current);
+                      }}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M2.5 4h11M2.5 8h6.5M2.5 12h4.5" />
+                        <circle cx="11.5" cy="10.5" r="2.3" />
+                        <path d="m13.2 12.2 1.5 1.5" />
+                      </svg>
+                    </button>
+                  </div>
+                  {searchPopOpen && (
+                    <div
+                      className="pj-search-popover"
+                      data-testid="pj-cross-search-popover"
+                      role="region"
+                      aria-label={t('search.entry.popoverAction')}
+                    >
+                      <button
+                        type="button"
+                        className="pj-search-pop-action"
+                        data-testid="pj-cross-search-popover-btn"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setSearchPopOpen(false);
+                          onOpenCrossLaunchSearch(shared.q, searchInputRef.current);
+                        }}
+                      >
+                        <span className="pj-search-pop-label">
+                          <Icon name="search" size={12} />
+                          <span>
+                            {shared.q.trim()
+                              ? t('search.entry.popoverActionWithQuery', { q: shared.q.trim() })
+                              : t('search.entry.popoverAction')}
+                          </span>
+                        </span>
+                        <span className="pj-search-pop-kbd" aria-hidden="true">Shift+↵</span>
+                      </button>
+                      <div className="pj-search-pop-note">{t('search.entry.popoverNote')}</div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <label className="pj-ctx-search">
+                  <Icon name="search" size={12} />
+                  <input
+                    ref={searchInputRef}
+                    id="pj-global-search"
+                    type="search"
+                    placeholder={t('pj.ctx.searchPlaceholder')}
+                    aria-label={t('pj.ctx.searchAria')}
+                    value={shared.q}
+                    onChange={(e) => onSearchChange(e.target.value)}
+                  />
+                  {!shared.q && <kbd aria-hidden="true">/</kbd>}
+                </label>
+              )}
 
               <div className="pj-popover-wrap" ref={popoverWrapRef}>
                 <button

@@ -115,6 +115,8 @@ export interface RpClusterPageResponse {
 
 const SAFE_PROJECT_RE = /^[a-zA-Z0-9_.-]+$/;
 const FORBIDDEN_ITEM_SORT_RE = /\b(duration|endTime|issueType)\b/i;
+/** Permanently banned upstream ReportPortal 5.15.6 paths (Path A, Path E cross-project leak, mixed keys/all). */
+const BANNED_UPSTREAM_PATH_RE = /\/item\/(?:search|statistics|attribute\/keys\/all)(?:$|\/|\?)/i;
 
 function normalizeOrigin(origin: string): string {
   const parsed = new URL(origin);
@@ -157,6 +159,18 @@ function parsePageMeta(rawPage: unknown, fallbackPage: number, fallbackSize: num
   return { number, size, totalElements, totalPages };
 }
 
+export interface RpSearchItemPageResponse {
+  content: unknown[];
+  page: RpPageMeta;
+  /** True only when upstream explicitly included a numeric `page.totalElements`. */
+  hasExplicitTotal: boolean;
+}
+
+export interface RpFilterPageResponse {
+  content: unknown[];
+  page?: RpPageMeta;
+}
+
 export class ReportPortalClient {
   private readonly origin: string;
   private readonly basePath: string;
@@ -170,18 +184,26 @@ export class ReportPortalClient {
     this.fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   }
 
-  private async getJson<T>(
+  /** Normalized upstream API path prefix (e.g. `/api`), used for exact URL ASCII byte budgeting. */
+  getApiBasePath(): string {
+    return this.basePath;
+  }
+
+  private async getJsonRaw<T>(
     relativePath: string,
     token?: string,
-    query?: URLSearchParams,
+    rawQuery?: string,
     signal?: AbortSignal,
     timeoutOverrideMs?: number,
   ): Promise<T> {
+    if (BANNED_UPSTREAM_PATH_RE.test(relativePath)) {
+      throw new RpUpstreamError('http', 400, 'Banned ReportPortal upstream endpoint blocked');
+    }
     if (signal?.aborted) {
       throw new RpUpstreamError('aborted', 499, 'Upstream ReportPortal request canceled');
     }
 
-    const qs = query && query.toString() ? `?${query.toString()}` : '';
+    const qs = rawQuery && rawQuery.length > 0 ? `?${rawQuery}` : '';
     const url = `${this.origin}${this.basePath}${relativePath}${qs}`;
     const controller = new AbortController();
     let timedOut = false;
@@ -238,9 +260,20 @@ export class ReportPortalClient {
     }
   }
 
+  private async getJson<T>(
+    relativePath: string,
+    token?: string,
+    query?: URLSearchParams,
+    signal?: AbortSignal,
+    timeoutOverrideMs?: number,
+  ): Promise<T> {
+    const rawQuery = query && query.toString() ? query.toString() : undefined;
+    return this.getJsonRaw<T>(relativePath, token, rawQuery, signal, timeoutOverrideMs);
+  }
+
   /** Public endpoint: `/api/info` (used to detect live service-api version for link builder). */
-  async getInfo(signal?: AbortSignal): Promise<RpInfoResponse> {
-    const data = await this.getJson<unknown>('/info', undefined, undefined, signal);
+  async getInfo(signal?: AbortSignal, timeoutOverrideMs?: number): Promise<RpInfoResponse> {
+    const data = await this.getJson<unknown>('/info', undefined, undefined, signal, timeoutOverrideMs);
     if (typeof data !== 'object' || data === null) {
       throw new RpUpstreamError('invalid_json', 502, 'Invalid /info payload');
     }
@@ -248,8 +281,8 @@ export class ReportPortalClient {
   }
 
   /** Authenticated viewer identity and `assignedProjects`: `GET /api/users`. */
-  async getCurrentUser(token: string, signal?: AbortSignal): Promise<RpUserResponse> {
-    const data = await this.getJson<unknown>('/users', token, undefined, signal);
+  async getCurrentUser(token: string, signal?: AbortSignal, timeoutOverrideMs?: number): Promise<RpUserResponse> {
+    const data = await this.getJson<unknown>('/users', token, undefined, signal, timeoutOverrideMs);
     if (typeof data !== 'object' || data === null || typeof (data as Record<string, unknown>).userId !== 'string') {
       throw new RpUpstreamError('invalid_json', 502, 'Invalid /users payload');
     }
@@ -257,9 +290,20 @@ export class ReportPortalClient {
   }
 
   /** Project configuration including dynamic custom defect subtypes: `GET /api/v1/project/{project}`. */
-  async getProject(project: string, token: string, signal?: AbortSignal): Promise<RpProjectConfigResponse> {
+  async getProject(
+    project: string,
+    token: string,
+    signal?: AbortSignal,
+    timeoutOverrideMs?: number,
+  ): Promise<RpProjectConfigResponse> {
     assertValidProject(project);
-    const data = await this.getJson<unknown>(`/v1/project/${encodeURIComponent(project)}`, token, undefined, signal);
+    const data = await this.getJson<unknown>(
+      `/v1/project/${encodeURIComponent(project)}`,
+      token,
+      undefined,
+      signal,
+      timeoutOverrideMs,
+    );
     if (typeof data !== 'object' || data === null) {
       throw new RpUpstreamError('invalid_json', 502, 'Invalid project payload');
     }
@@ -344,10 +388,22 @@ export class ReportPortalClient {
   }
 
   /** Single launch detail: `GET /api/v1/{project}/launch/{launchId}`. */
-  async getLaunch(project: string, launchId: number, token: string, signal?: AbortSignal): Promise<unknown> {
+  async getLaunch(
+    project: string,
+    launchId: number,
+    token: string,
+    signal?: AbortSignal,
+    timeoutOverrideMs?: number,
+  ): Promise<unknown> {
     assertValidProject(project);
     const id = assertPositiveInt(launchId, 'launchId');
-    return this.getJson<unknown>(`/v1/${encodeURIComponent(project)}/launch/${id}`, token, undefined, signal);
+    return this.getJson<unknown>(
+      `/v1/${encodeURIComponent(project)}/launch/${id}`,
+      token,
+      undefined,
+      signal,
+      timeoutOverrideMs,
+    );
   }
 
   /**
@@ -403,10 +459,22 @@ export class ReportPortalClient {
   }
 
   /** Single test item detail: `GET /api/v1/{project}/item/{itemId}`. */
-  async getItem(project: string, itemId: number, token: string, signal?: AbortSignal): Promise<unknown> {
+  async getItem(
+    project: string,
+    itemId: number,
+    token: string,
+    signal?: AbortSignal,
+    timeoutOverrideMs?: number,
+  ): Promise<unknown> {
     assertValidProject(project);
     const id = assertPositiveInt(itemId, 'itemId');
-    return this.getJson<unknown>(`/v1/${encodeURIComponent(project)}/item/${id}`, token, undefined, signal);
+    return this.getJson<unknown>(
+      `/v1/${encodeURIComponent(project)}/item/${id}`,
+      token,
+      undefined,
+      signal,
+      timeoutOverrideMs,
+    );
   }
 
   /**
@@ -485,7 +553,7 @@ export class ReportPortalClient {
     project: string,
     itemId: number,
     token: string,
-    params: { size?: number } = {},
+    params: { size?: number; timeoutMs?: number } = {},
     signal?: AbortSignal,
   ): Promise<RpLogPageResponse> {
     assertValidProject(project);
@@ -496,7 +564,13 @@ export class ReportPortalClient {
     q.set('page.size', String(size));
     q.set('page.sort', 'logTime,DESC');
 
-    const data = await this.getJson<unknown>(`/v1/${encodeURIComponent(project)}/log`, token, q, signal);
+    const data = await this.getJson<unknown>(
+      `/v1/${encodeURIComponent(project)}/log`,
+      token,
+      q,
+      signal,
+      params.timeoutMs,
+    );
     if (typeof data !== 'object' || data === null) {
       throw new RpUpstreamError('invalid_json', 502, 'Invalid log response');
     }
@@ -527,5 +601,220 @@ export class ReportPortalClient {
     return {
       content: Array.isArray(rec.content) ? (rec.content as RpClusterPageResponse['content']) : [],
     };
+  }
+
+  // --- V3 Cross-Launch Search read-only GET methods (never calls banned Path A/E or mixed keys/all) ---
+
+  /** Lookup project Saved Filters by exact name: `GET /api/v1/{project}/filter?filter.eq.name=...`. */
+  async listFiltersByName(
+    project: string,
+    name: string,
+    token: string,
+    opts: { size?: number; signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<RpFilterPageResponse> {
+    assertValidProject(project);
+    const size = Math.max(1, Math.min(20, Math.floor(opts.size ?? 5)));
+    const rawQuery = `filter.eq.name=${encodeURIComponent(name)}&page.size=${size}`;
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/filter`,
+      token,
+      rawQuery,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (typeof data !== 'object' || data === null) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid filter list response');
+    }
+    const rec = data as Record<string, unknown>;
+    if (!Array.isArray(rec.content)) {
+      throw new RpUpstreamError('invalid_json', 502, 'Filter list missing content array');
+    }
+    return {
+      content: rec.content,
+      page: rec.page ? parsePageMeta(rec.page, 1, size, rec.content.length) : undefined,
+    };
+  }
+
+  /** Fetch a single Saved Filter by numeric ID: `GET /api/v1/{project}/filter/{filterId}`. */
+  async getFilterById(
+    project: string,
+    filterId: number,
+    token: string,
+    opts: { signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<unknown> {
+    assertValidProject(project);
+    const id = assertPositiveInt(filterId, 'filterId');
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/filter/${id}`,
+      token,
+      undefined,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (typeof data !== 'object' || data === null) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid filter response');
+    }
+    return data;
+  }
+
+  /**
+   * Read-only launch resolution with caller-encoded RFC 3986 query string (preserving `,` delimiter):
+   * `GET /api/v1/{project}/launch?{rawQuery}`.
+   */
+  async searchLaunchesRaw(
+    project: string,
+    rawQuery: string,
+    token: string,
+    opts: { fallbackPage?: number; fallbackSize?: number; signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<RpLaunchPageResponse> {
+    assertValidProject(project);
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/launch`,
+      token,
+      rawQuery,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (typeof data !== 'object' || data === null) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid launch page response');
+    }
+    const rec = data as Record<string, unknown>;
+    if (!Array.isArray(rec.content)) {
+      throw new RpUpstreamError('invalid_json', 502, 'Launch page missing content array');
+    }
+    if (typeof rec.page !== 'object' || rec.page === null) {
+      throw new RpUpstreamError('invalid_json', 502, 'Launch page missing page metadata');
+    }
+    return {
+      content: rec.content,
+      page: parsePageMeta(rec.page, opts.fallbackPage ?? 1, opts.fallbackSize ?? 200, rec.content.length),
+    };
+  }
+
+  /**
+   * Read-only item query with pre-budgeted RFC 3986 query string (`<= 4,096` ASCII bytes for Strategy A+,
+   * or single-launch `filter.eq.launchId` for Path D): `GET /api/v1/{project}/item?{rawQuery}`.
+   */
+  async searchItemsRaw(
+    project: string,
+    rawQuery: string,
+    token: string,
+    opts: { fallbackPage?: number; fallbackSize?: number; signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<RpSearchItemPageResponse> {
+    assertValidProject(project);
+    if (FORBIDDEN_ITEM_SORT_RE.test(rawQuery.split('&').filter((p) => p.startsWith('page.sort=')).join('&'))) {
+      throw new RpUpstreamError('http', 400, 'Forbidden RP 5.15.6 item sort parameter');
+    }
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/item`,
+      token,
+      rawQuery,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (typeof data !== 'object' || data === null) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid item page response');
+    }
+    const rec = data as Record<string, unknown>;
+    if (!Array.isArray(rec.content)) {
+      throw new RpUpstreamError('invalid_json', 502, 'Item page missing content array');
+    }
+    const rawPage = typeof rec.page === 'object' && rec.page !== null ? (rec.page as Record<string, unknown>) : null;
+    const hasExplicitTotal = Boolean(rawPage && typeof rawPage.totalElements === 'number' && Number.isFinite(rawPage.totalElements));
+    return {
+      content: rec.content,
+      page: parsePageMeta(rec.page, opts.fallbackPage ?? 1, opts.fallbackSize ?? 50, rec.content.length),
+      hasExplicitTotal,
+    };
+  }
+
+  /** Launch-only attribute keys autocomplete (`GET /api/v1/{project}/launch/attribute/keys`). */
+  async listLaunchAttributeKeys(
+    project: string,
+    q: string,
+    token: string,
+    opts: { signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<string[]> {
+    assertValidProject(project);
+    const rawQuery = `filter.cnt.attributeKey=${encodeURIComponent(q)}`;
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/launch/attribute/keys`,
+      token,
+      rawQuery,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (!Array.isArray(data)) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid launch attribute keys response');
+    }
+    return data.filter((k): k is string => typeof k === 'string' && k.length > 0);
+  }
+
+  /** Launch-only attribute values autocomplete (`GET /api/v1/{project}/launch/attribute/values`). */
+  async listLaunchAttributeValues(
+    project: string,
+    key: string,
+    q: string,
+    token: string,
+    opts: { signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<string[]> {
+    assertValidProject(project);
+    const rawQuery = `filter.eq.attributeKey=${encodeURIComponent(key)}&filter.cnt.attributeValue=${encodeURIComponent(q)}`;
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/launch/attribute/values`,
+      token,
+      rawQuery,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (!Array.isArray(data)) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid launch attribute values response');
+    }
+    return data.filter((v): v is string => typeof v === 'string' && v.length > 0);
+  }
+
+  /** Item-only attribute keys autocomplete (`GET /api/v1/{project}/item/attribute/keys` — never `/keys/all`). */
+  async listProjectItemAttributeKeys(
+    project: string,
+    q: string,
+    token: string,
+    opts: { signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<string[]> {
+    assertValidProject(project);
+    const rawQuery = `filter.cnt.attributeKey=${encodeURIComponent(q)}`;
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/item/attribute/keys`,
+      token,
+      rawQuery,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (!Array.isArray(data)) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid item attribute keys response');
+    }
+    return data.filter((k): k is string => typeof k === 'string' && k.length > 0);
+  }
+
+  /** Item-only attribute values autocomplete (`GET /api/v1/{project}/item/attribute/values`). */
+  async listProjectItemAttributeValues(
+    project: string,
+    key: string,
+    q: string,
+    token: string,
+    opts: { signal?: AbortSignal; timeoutMs?: number } = {},
+  ): Promise<string[]> {
+    assertValidProject(project);
+    const rawQuery = `filter.eq.attributeKey=${encodeURIComponent(key)}&filter.cnt.attributeValue=${encodeURIComponent(q)}`;
+    const data = await this.getJsonRaw<unknown>(
+      `/v1/${encodeURIComponent(project)}/item/attribute/values`,
+      token,
+      rawQuery,
+      opts.signal,
+      opts.timeoutMs,
+    );
+    if (!Array.isArray(data)) {
+      throw new RpUpstreamError('invalid_json', 502, 'Invalid item attribute values response');
+    }
+    return data.filter((v): v is string => typeof v === 'string' && v.length > 0);
   }
 }

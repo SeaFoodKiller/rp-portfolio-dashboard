@@ -1,269 +1,257 @@
-# Quality Intelligence Suite V1.1 — Current Frozen Release (`0.5.7`)
+# Quality Intelligence Suite — Release Candidate Guide (`0.6.0-rc4`, Preparing `v0.6.0`)
 
-> **Authoritative Release Guide for Deployment & Offline Packaging.**
-> Machine-readable counterpart: [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json).
+> **Governance Status:** **FINAL RELEASE CANDIDATE — AWAITING FINAL RELEASE & PILOT ACTIVATION AUTHORIZATION.**  
+> **Official `v0.6.0` Git Tag:** **NOT PUBLISHED** · **Active Pilot Projects:** **NONE (`search.enabled=false`, `search.allowedProjects=""`)**  
+> **Active Frozen Production / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, commit `bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69`, Helm Chart `0.2.1`, sandbox Helm Revision `18`, `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171`).  
+> Machine-readable counterpart: [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json) · Ops Runbook: [ANCHOR_FILTER_RUNBOOK.md](output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) · Chinese Ops Manual: [docs/PORTFOLIO_DASHBOARD_MANUAL.md](docs/PORTFOLIO_DASHBOARD_MANUAL.md).
 
 ---
 
-## 1. Current Frozen Product Version
+## 1. Candidate Version & Release Notes (`0.6.0-rc4` → Target `v0.6.0`)
 
 | Field | Value |
 |---|---|
-| **Product Release** | Quality Intelligence Suite **V1.1** (Maintenance Patch Release — Frozen) |
-| **Application Version** | **`0.5.7`** |
-| **Helm Chart** | `rp-portfolio` version **`0.2.1`** (`appVersion: "0.5.7"`) |
-| **Container Image** | `rp-portfolio:0.5.7` |
-| **REMOTE Plugin Manifest** | `portfolio-overview` (`Quality Intelligence`), version **`0.5.7`** |
-| **Source Branch / Tag** | `v1.1-product-craft` / annotated tag **`v0.5.7`** |
-| **Rollback Baseline** | **`0.5.6`** (tag **`v0.5.6`**, Helm Chart `0.2.0`, sandbox Helm Revision `16`, `sha256:f6209c0d27d8...`) |
-| **Tested ReportPortal Target** | ReportPortal **`26.0.7`** (`service-api` & `service-ui` **`5.15.6`**) |
-| **Supported Locales** | `en` (`en-GB`), `zh-CN` (`zh-CN`), `zh-TW` (`zh-HK`, Hong Kong FinTech register) |
+| **Product Release** | Quality Intelligence Suite **V1.2** — Bounded Cross-Launch Execution Search MVP (`Find Test Executions`) |
+| **Candidate Application Version** | **`0.6.0-rc4`** *(preparing official `0.6.0`; official `v0.6.0` tag NOT published)* |
+| **Helm Chart** | `rp-portfolio` version **`0.3.0-rc.4`** (`appVersion: "0.6.0-rc4"`) |
+| **Container Image** | `rp-portfolio:0.6.0-rc4` *(local Docker store only — not pushed to any remote registry)* |
+| **REMOTE Plugin Manifest** | `portfolio-overview` (`Quality Intelligence`), version **`0.6.0-rc4`** |
+| **Source Branch / Frozen Candidate Commit** | `v1.1-product-craft` / *recorded in §2 & `RELEASE_MANIFEST.json` upon freeze* |
+| **Preserved Rollback Baseline** | **`0.5.7`** (tag `v0.5.7`, commit `bfdc56b`, Helm Chart `0.2.1`, sandbox Helm Revision `18`) |
+| **Tested ReportPortal Target** | ReportPortal **`26.0.7`** (`service-api` & `service-ui` **`5.15.6`**, `service-authorization` **`5.15.2`**, `postgres:18.6`) |
+| **Supported Locales** | `en` (`en-GB`), `zh-CN` (`zh-CN`), `zh-TW` (`zh-HK`, Hong Kong FinTech register) — `1,542` synced keys each |
 
-### What Changed in `0.5.7` (Since `0.5.6`)
+### What Changed Since `0.5.7`
 
-Targeted maintenance patch addressing two large-scale validation findings (no UI redesign, table layout changes, or governance modifications):
+This release adds an opt-in, bounded, lightweight **Cross-Launch Test Execution Search (`Find Test Executions`)** utility to Project Quality Intelligence on top of existing ReportPortal Community REST APIs (read-only Option B; zero ReportPortal core or database modifications; zero regression to `v0.5.7` Portfolio Overview or Project Quality workspaces). It is **not** intended to reproduce the full capabilities of ReportPortal Premium Test Executions.
 
-1. **`SCALE-01` (P1) — Complete Bounded BFF History Retrieval (`bff/src/project/service.ts`, `analytics.ts`):**
-   - Replaced single-page `getItemHistory` (`page: 1, size <= 100`) with paginated cohort history retrieval (`page.size <= 100`, bounded concurrency `c = 2`, safety cap `maxPages = 30` / up to `3,000` failed `testCaseHash` groups) using $O(F \cdot D)$ inverted `Map` indexing and per-item deduplication across overlapping pages and non-statistical `retryOf` child rows.
-   - Added short-TTL viewer+project-scoped `historyCache` (`30s`, bypassed on `?refresh=1`, evicted on `403`/permission change; **never** caches partial/failed results).
-   - Preserves baseline-to-candidate transitions on partial/capped/failed page retrieval while surfacing explicit diagnostics (`analysis.warnings` alert in Failures, optional `historyRetrieval` summary, optional `historyIncomplete` flag with localized `en`/`zh-CN`/`zh-TW` caption and tooltips).
-   - Restored exact lifecycle reconciliation on 2,000-case / 560-failure stress launch `#4281`: `180` `Passed → Failed`, `60` `Reintroduced` (previously `226` / `14`), `300` `Persistent Failure`, `20` `Candidate-only`, and `560/560` uniform 4-run history strips.
-2. **`SCALE-02` (P2) — Long Unbreakable Token Overflow Protection (`prototype/src/styles/project.css`):**
-   - Added `min-width: 0; overflow-wrap: anywhere; word-break: normal;` on `.pj-case-display` and `.pj-case-title` so long uninterrupted tokens wrap cleanly inside allocated table cells across Failures, Compare, and Stability without altering ordinary word wrapping or column widths.
-
----
-
-## 2. Exact Source & Deployment Artifact References
-
-- **GitHub Repository:** `https://github.com/NickYin0125/rp-portfolio-dashboard.git`
-- **Authoritative Release Branch (Remote Default):** `v1.1-product-craft`
-- **Immutable Release Tag:** `v0.5.7` (exact Git commit SHA is recorded on annotated tag `v0.5.7`)
-- **Preserved Prior Release Tags:** `v0.5.6` (`0.5.6`, Helm Rev `16` rollback baseline), `v1.1.0` (`0.5.1`, Helm Rev `11`), `v1.0.0` (`0.4.3`, Helm Rev `9`)
-- **Dockerfile:** [deploy/Dockerfile](deploy/Dockerfile) (build context: repository root `.`)
-- **Helm Chart:** [deploy/helm/rp-portfolio/](deploy/helm/rp-portfolio/Chart.yaml) (`Chart.yaml` `0.2.1`, `values.yaml`, `templates/`)
-- **Example Values:**
-  - Single-stream template: [deploy/helm/rp-portfolio/values.pilot.example.yaml](deploy/helm/rp-portfolio/values.pilot.example.yaml)
-  - Multi-project sandbox reference: [deploy/helm/rp-portfolio/values.executive.yaml](deploy/helm/rp-portfolio/values.executive.yaml)
-  - Standalone stream schema example: [config/pilot-streams.example.yaml](config/pilot-streams.example.yaml)
-- **REMOTE Plugin Manifest:**
-  - Repository template: [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`version: "0.5.7"`)
-  - Runtime dynamic endpoint (recommended for registration): `GET /portfolio/rp-plugin-manifest.json` (`version: "0.5.7"`)
-- **Local Verified Container Image (`linux/arm64`, local Docker store only — not pushed to a remote registry):**
-  - Tag: `rp-portfolio:0.5.7`
-  - Docker Image Config ID (`docker-image-config-sha256`): `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171` (`165,235,330` bytes)
-  - Built At (UTC): `2026-12-04T13:08:50Z`
-  - Registry Manifest Digest: `null` (not published to an external registry)
-  - Verified byte-length parity with approved candidate `rp-portfolio:0.5.7-rc1` (`sha256:dc9660623b0b...`, `165,235,330` bytes) — UI bundle hashes `index-CqTcVJ2p.css` and `index--3LOTJwv.js` unchanged.
+1. **Cross-Launch Execution Search Modal & Continuous Investigation UI (`prototype/src/project/`):**
+   - Lazy-loaded `ExecutionSearchModal` + `SearchEvidencePane` (`~30.1 kB` gzip JS + `9.1 kB` gzip CSS; **`0` bytes fetched** when the feature flag is off).
+   - Combines cohesive inline search/filter controls (separated Launch-level and Case-level criteria, bounded tag autocomplete, explicit time-window controls, compound `OR` Status & Defect selection) with a persistent Split View / overlay execution inspector supporting continuous investigation across multiple records without losing pagination or search state.
+   - Sandboxed ReportPortal `5.15.6` embedded iframe compatible (zero `<form>` / `type="submit"` tags; works inside RP's `sandbox="allow-same-origin allow-scripts allow-popups"`).
+   - Honest coverage badges (`Complete`, `Exact within bounds`, `Upper bound`, `Partial coverage`), estimated item-budget banner (`fte-item-budget-banner`), retryable `429` countdown banner, explicit `409` Anchor Filter opt-in fallback to Path D, and bounded local-timezone log preview (`20` newest entries, `8 KiB`/entry, `64 KiB` total) with native ReportPortal deep links.
+2. **Read-Only BFF Search Orchestrator (`bff/src/search/`):**
+   - Three read-only endpoints under `/portfolio/api/projects/:project/`: `executions/search` (Strategy A+ & Path D serial k-way merge), `executions/facets` (bounded separated Launch/Case suggestions), and `items/:itemId/evidence?mode=search_preview` (fast 3–4 call preview).
+   - Strict security & authorization order: per-request `GET /api/users` runs **first** before feature flag, input validation, session lookup, facet cache, or concurrency slot acquisition; strict `Cache-Control: private, no-store`, `Vary: Authorization`, zero credentials or query strings in logs, and zero cross-request search result caching.
+   - Anchor Saved Filter (`qi-all-default-launches`) pre-use (`T1`) and post-use (`T3`) integrity verification (`SEARCH_ANCHOR_POSTCHECK=true`), plus restart-safe declarative `expectedAnchorProjects` support.
+   - Server-side session cursor continuity (`SearchSessionStore`, viewer+role+criteria bound, single-use rotating token, `5 min` idle TTL).
+3. **Stage 2.1 Operational Hardening & Final Targeted Remediation:**
+   - **Dual launch-count & estimated-item query budgets (`H-01..H-03`):** Calibrated `SEARCH_MAX_LAUNCHES=50` + zero-extra-RPC `SEARCH_MAX_ESTIMATED_ITEMS=8000` (summing Step 1 `launch.statistics.executions.total`, always retaining `>= 1` launch) to bound PostgreSQL temp-sort disk spill on dense Shared System Test Launches (`1,440–2,000` cases/launch) without trimming normal `80`-case launches.
+   - **Abort drain & zero-`504` rollout protection (`H-04`, `DEF-QA-S2-005`):** Single global upstream concurrency slot (`SEARCH_MAX_CONCURRENT=1`, `QUEUE_MAX=0`), calibrated `SEARCH_ABORT_DRAIN_HOLD_MS=3000` / `SEARCH_ABORT_DRAIN_HOLD_HEAVY_MS=8000`, `Recreate` rollout strategy when search is enabled, `lifecycle.preStop: sleep 5`, `terminationGracePeriodSeconds: 40`, shutdown `Connection: close`, and `server.closeIdleConnections()` — verified `0` `503`/`504`/socket errors during live `true → false` kill-switch transitions.
+   - **Bounded query refill & deadline guard (`DEF-QA-S21-001`):** Strategy A+ and Path D refill loops now proactively stop before starting an unaffordable subsequent upstream page when remaining request deadline cannot cover expected page latency plus the mandatory `T3` post-check reserve (with graceful timeout degradation on unexpected page `2+` spikes while still engaging `DRAIN_HOLD`), returning `200 OK` with `totalAccuracy: "partial_coverage"`, `truncationReasons: [..., "deadline_exceeded"]`, and a valid `nextCursor` that resumes at the exact uncompleted page with zero skipped or duplicated physical records.
+   - **Fail-closed Helm guardrails (`DEF-QA-S2-003/004`):** Ships strictly disabled by default (`search.enabled=false`, `search.allowedProjects=""`); Chart rendering fails fast on `replicaCount > 1` (single-pod mode), `maxConcurrent < 1`, unapproved `maxConcurrent > 1`, or `maxEstimatedItems < 500`, and resolves explicit `false` on either `search.enabled` or legacy `bff.search.enabled` fail-closed.
 
 ---
 
-## 3. Capabilities Included in V1.1 (`0.5.7`)
-
-Quality Intelligence Suite runs as an independent, read-only, same-origin service (**Option B**, zero ReportPortal core modifications) exposing two native ReportPortal sidebar views:
-
-1. **Portfolio Overview (`/portfolio/?embed=rp`, plugin slug `portfolio`, `menuOrder: 0`):**
-   - Executive roll-up across authorized projects and governed `pf.*` reporting streams: Reporting Confidence, Test Quality, Execution Reliability, Project Health, Management Attention ranking, cross-filtering, Project side panel, and Stream detail drill-down.
-   - Strict qualification rules (`DEFAULT` mode, completed runs, allowed `pf.run_type`, cadence + grace freshness, isolated excluded/interrupted/overdue states).
-2. **Project Quality Intelligence (`/portfolio/?embed=rp&app=project`, plugin slug `project-quality`, `menuOrder: 5`):**
-   - Four analytical workspaces: **Overview**, **Failures** (with complete bounded paginated cohort history retrieval, explicit partial-history disclosure, native defect triage, clickable History Strip, and unbreakable-token wrap protection), **Compare** (Baseline vs Candidate eligibility, 3×3 exact `testCaseId` transition matrix, outside-matrix exceptions), and **Stability & Timing** (multi-run outcome variability, same-run retry dependency, wall-clock vs attempt timing regressions, Diagnostic Ledger).
-   - On-demand **Evidence Inspector** drawer with native ReportPortal deep links, retry attempt breakdown, cohort history tiles, and log snippet copy.
-3. **Enterprise Craft & Localization:**
-   - Trilingual UI (`en`, `zh-CN`, `zh-TW` Hong Kong FinTech register) persisted in `localStorage['portfolio.locale']`, Light & Dark themes, Compact & Comfortable table density, zero external CDN/font dependencies (Geist & Geist Mono bundled locally).
-
----
-
-## 4. Build Procedure
-
-Run from the repository root checked out at tag `v0.5.7`:
-
-```bash
-git fetch --tags origin
-git checkout v0.5.7
-
-# Standard local build (host architecture)
-docker build -f deploy/Dockerfile -t rp-portfolio:0.5.7 .
-
-# Target a specific cluster CPU architecture (e.g. linux/amd64 for x86_64 Kubernetes nodes)
-docker buildx build --platform linux/amd64 \
-  -f deploy/Dockerfile \
-  -t <private-registry>/rp-portfolio:0.5.7 \
-  --load .
-
-# Air-gapped / private base-image mirror override
-docker build -f deploy/Dockerfile \
-  --build-arg NODE_IMAGE=<private-registry>/node:22-alpine \
-  -t <private-registry>/rp-portfolio:0.5.7 .
-```
-
-**Verify image identity after build:**
-```bash
-docker inspect rp-portfolio:0.5.7 \
-  --format 'Id={{.Id}} Arch={{.Architecture}} OS={{.Os}} Size={{.Size}}'
-```
-
----
-
-## 5. Helm Installation & Upgrade Procedure
-
-A default Chart installation (`deploy/helm/rp-portfolio`, Chart `0.2.1`) renders **`image: "rp-portfolio:0.5.7"`** automatically unless overridden.
-
-```bash
-# 1. Create or reuse an environment-specific values file (NEVER commit secrets into values files)
-cp deploy/helm/rp-portfolio/values.pilot.example.yaml /path/to/values.prod.yaml
-# Edit /path/to/values.prod.yaml to replace ALL environment-specific fields in Section 6.
-
-# 2. Validate Helm chart & rendered manifests offline
-helm lint deploy/helm/rp-portfolio -f /path/to/values.prod.yaml
-helm template rp-portfolio deploy/helm/rp-portfolio \
-  -n rp-portfolio \
-  -f /path/to/values.prod.yaml
-
-# 3. Install or upgrade into dedicated namespace (creates only ConfigMap, Service, Deployment, Ingress)
-helm upgrade --install rp-portfolio deploy/helm/rp-portfolio \
-  --namespace rp-portfolio \
-  --create-namespace \
-  -f /path/to/values.prod.yaml \
-  --wait --timeout 3m
-```
-
-Updating `portfolio.streams` in your values file and re-running `helm upgrade` triggers a clean rolling restart automatically via the `checksum/config` pod annotation.
-
----
-
-## 6. Required & Optional Configuration (Environment-Specific Overrides)
+## 2. Frozen Supported Operating Envelope (`v0.6.0` Initial Release)
 
 > [!IMPORTANT]
-> **Do NOT deploy sandbox defaults into production.** The defaults in `values.yaml` and `values.executive.yaml` (`rp-2607.localhost`, local `rp-portfolio` image repository, sandbox stream names) are local reference placeholders only.
+> The envelope below is the **verified operating boundary** for `v0.6.0`. It is **not** a guarantee of unlimited scalability. Operating outside these minimum resources or higher search bounds is unsupported unless re-validated on target hardware.
 
-### Required Environment-Specific Overrides
-
-| Helm Value | Container Env | Sandbox Placeholder (Must Replace) | Production / Offline Requirement |
-|---|---|---|---|
-| `image.repository` | — | `rp-portfolio` | Private registry path (e.g. `registry.corp.internal/qa/rp-portfolio`) or pre-loaded node image name |
-| `ingress.className` | — | `traefik` | Target cluster Ingress controller class serving ReportPortal (e.g. `nginx`, `traefik`, `istio`) |
-| `ingress.host` | — | `rp-2607.localhost` | **Exact same host** as ReportPortal UI (required for same-origin session & iframe `frame-ancestors 'self'`) |
-| `upstream.url` | `RP_UPSTREAM_URL` | `http://reportportal-api.reportportal.svc.cluster.local:8585` | Internal Kubernetes service URL of ReportPortal `service-api` |
-| `upstream.apiBasePath` | `RP_API_BASE_PATH` | `/api` | Must match ReportPortal `SERVER_SERVLET_CONTEXT_PATH` |
-| `upstream.publicUiUrl` | `RP_PUBLIC_UI_URL` | `http://rp-2607.localhost:18080/ui/` | External same-origin ReportPortal UI base URL (e.g. `https://rp.corp.internal/ui/`); also drives dynamic REMOTE manifest `baseUrl` |
-| `portfolio.department` | `/etc/portfolio/streams.yaml` | `Post-Trade & Risk Technology` | Department / portfolio display label |
-| `portfolio.streams[]` | `/etc/portfolio/streams.yaml` | `REPLACE_WITH_AUTHORIZED_TEST_PROJECT` | Real ReportPortal project keys, `pf.*` match attributes, cadences, and thresholds. Projects not listed here still work in Project Quality Intelligence in honest **Observed-only** mode. |
-
-### Optional Tuning Values
-
-| Helm Value | Container Env | Default | Purpose |
-|---|---|---|---|
-| `image.tag` | — | `"0.5.7"` | Immutable release image tag |
-| `image.pullPolicy` | — | `IfNotPresent` | Use `IfNotPresent` or `Never` when pre-loading images onto air-gapped nodes |
-| `ingress.annotations` | — | `{}` | TLS / cert-manager / proxy timeout annotations if required |
-| `ingress.path` | `PORTFOLIO_BASE_PATH` | `/portfolio` | Same-origin Prefix path |
-| `service.port` / `targetPort` | `PORT` | `8090` | ClusterIP service and container port |
-| `upstream.timeoutMs` | `RP_TIMEOUT_MS` | `8000` | Per-request upstream timeout (ms) |
-| `bff.cacheTtlMs` | `CACHE_TTL_MS` | `0` | Per-viewer in-memory portfolio snapshot cache TTL (`0` = disabled) |
-| `bff.scanPageSize` | `SCAN_PAGE_SIZE` | `100` | Launches per page (`max 300`) |
-| `bff.scanMaxPages` | `SCAN_MAX_PAGES` | `10` | Max launch scan pages per stream |
-| `bff.scanMaxMs` | `SCAN_MAX_MS` | `12000` | Launch scan time budget per stream (ms) |
-| `bff.adminSeeAllProjects` | `ADMIN_SEE_ALL_PROJECTS` | `false` | `false` restricts `ADMINISTRATOR` to explicit `assignedProjects`; `true` shows all configured projects to admins |
-
-**Security rule:** Never place ReportPortal API keys, tokens, or passwords in Helm values, ConfigMaps, or Git. Authentication is 100% delegated per viewer via the viewer's own same-origin ReportPortal Bearer session.
-
----
-
-## 7. Image Dependencies & Offline Deployment Considerations
-
-| Artifact | Availability State | Action Needed for Offline Packaging |
+| Dimension | Frozen Verified Value | Notes / Enforcement |
 |---|---|---|
-| **Git source, Helm Chart, Manifest template** | Available on GitHub (`v1.1-product-craft`, tag `v0.5.7`) | Clone/archive tag `v0.5.7` into offline transfer bundle |
-| **`rp-portfolio:0.5.7` container image** | Local Docker store ONLY (`linux/arm64`, `sha256:286fdc...`); **NOT published to any remote registry** | Export via `docker save` (or rebuild for `linux/amd64` if target Kubernetes nodes are x86_64), transfer tar, and `docker load` / `ctr -n k8s.io images import` / push to internal registry |
-| **Build-time base image** | `public.ecr.aws/docker/library/node:22-alpine` (`sha256:1314fb30...`) | Only needed if rebuilding inside an air-gapped network (`--build-arg NODE_IMAGE=...`); pre-built `rp-portfolio:0.5.7` image already embeds the Node 22 runtime, compiled BFF (`dist/index.mjs`), and compiled React UI + fonts (`/app/public`) |
-| **Runtime external network** | **None required** | Zero external CDNs, zero external fonts, zero external databases |
+| **ReportPortal API (`reportportal-api`)** | **`>= 2 CPU / 2 GiB RAM`** | Mandatory minimum (`1 CPU` API fails `RG-01` under saturation) |
+| **PostgreSQL (`reportportal-postgresql`)** | **`>= 2 CPU / 1 GiB RAM`** *(2 GiB recommended)* | Mandatory minimum (`1 CPU` PG fails `RG-01`; `2 GiB` improves OS temp-sort cache) |
+| **Portfolio BFF (`rp-portfolio`)** | **`250m CPU / 256 MiB RAM`** (req `50m / 96Mi`) | Observed peak `0.02–0.04` cores / `~34 MiB` RSS |
+| **BFF Replicas & Rollout** | **`replicaCount: 1`** · **`strategy: Recreate`** (when enabled) | Enforced by Helm `fail` guard in `single-pod` coordination mode |
+| **Global Expensive-Search Concurrency** | **`SEARCH_MAX_CONCURRENT = 1`** (`QUEUE_MAX = 0`) | Strict fail-fast (`429 search_busy`, `Retry-After: 2`) |
+| **Maximum Searched Launches (Strategy A+)** | **`SEARCH_MAX_LAUNCHES = 50`** | Newest-first within `2,000`-launch Anchor Filter horizon |
+| **Maximum Estimated Items (Strategy A+)** | **`SEARCH_MAX_ESTIMATED_ITEMS = 8,000`** | Zero-extra-RPC sum of Step 1 `statistics.executions.total` (single-launch exception applies; see §4) |
+| **Path D Bounded Fallback Cap** | **`SEARCH_PATH_D_MAX_LAUNCHES = 18`** | Serial `c=1` per-launch k-way merge when Anchor Filter is absent/restricted/opted-out |
+| **Request Deadlines & Scan Budget** | `upstreamTimeoutMs = 10,000` · `totalDeadlineMs = 12,000` | `maxScanPages = 5`, `maxScanRows = 500`, proactive refill deadline guard (`DEF-QA-S21-001`) |
+| **Abort Drain Hold & Shutdown Grace** | `abortDrainHoldMs = 3,000` · **`abortDrainHoldHeavyMs = 8,000`** · **`preStop: sleep 5`** · **`terminationGracePeriodSeconds: 40`** | Protects PG against overlapping orphaned SQL (`peakPg <= 1`) and eliminates `RollingUpdate` `504`s |
+| **Default Feature Posture** | **`search.enabled = false`** · **`search.allowedProjects = ""`** | Strictly fail-closed across all projects; explicit case-sensitive project allowlist required |
 
 ---
 
-## 8. REMOTE Plugin Registration Procedure (ReportPortal `5.15.6`)
+## 3. Supported Use Scenarios
 
-The single manifest registers **both** sidebar entries (`Portfolio` at `menuOrder: 0` and `Project Quality` at `menuOrder: 5`) inside ReportPortal without Java/PF4J JARs or core modifications.
+When enabled on an allowlisted project within the frozen operating envelope (§2), `v0.6.0` supports:
 
-1. **Obtain the environment-matched manifest (recommended):**
+1. **Scenario execution discovery across launches:** Locate recent runs of a scenario by partial `scenarioName` (including CJK), exact `testCaseId`, or Case-level attributes (`iattr`) across up to `50` recent matching launches.
+2. **Failure discovery and investigation:** Filter executions by `FAILED` / `INTERRUPTED` / `SKIPPED` / `PASSED` / `STOPPED` / `CANCELLED`, defect category/subtype (`issueType`: `ti*`, `pb*`, `ab*`, `si*`, `nd*`), and retry presence (`hasRetries`) to triage regressions across runs.
+3. **Supported Launch-level and Case-level query combinations:** Combine Launch-level narrowing (`window` up to `90d`, `launchName`, `lattr` exact `key:value` pairs, `includeInterrupted`) with Case-level criteria (`scenarioName`, exact `testCaseId`, distinct-key `iattr` pairs, `status`, `issueType`, `hasRetries`), with UI and API clearly separating Launch vs Case scopes.
+4. **Exact physical execution inspection:** Inspect any returned execution by exact physical identity `(project, launchId, itemId)` via `mode=search_preview` — showing normalized status, defect classification, retry attempts, parameters, Launch context, bounded recent logs (`<= 20` newest entries), and one-click deep links to the exact native ReportPortal item and launch.
+5. **Continuous investigation of multiple execution records:** Inspect multiple rows sequentially in the Split View / overlay detail pane while retaining the active bounded search session, loaded pages, cursor state, and selected execution context.
+6. **Independent and Shared System Test Launch data shapes:** Supports both independent Instrument-type launches (`~50–100` cases/launch; all `50` launches fit within `8,000` estimated items) and Shared System Test Launches (`1,440–2,000` cases/launch).
+7. **Dense-launch bounded search:** Automatically trims oldest tail launches on dense projects (`e.g. 10 × 1,600 → 5 × 1,600 = 8,000` cases) via `SEARCH_MAX_ESTIMATED_ITEMS=8000` while clearly surfacing `estimated_item_budget_exceeded` in both API and UI.
+8. **Low-concurrency interactive use during active CI ingestion *(accepted initial use scenario)*:** Designed for individual QA engineers and small triage teams (`1` active search at a time) querying live projects while CI continues reporting (verified `0.0%` `429` for single active viewer `W3a`, `2.63%–4.41%` primary continuous stream `429`, `0.45%` fixed-rate CI drop, `6.38%` saturated CI drop on `>= 2/2` CPU).
+9. **Projects with and without the configured Anchor Filter:** Projects with valid `qi-all-default-launches` use Strategy A+ (`<= 50` launches / `<= 8,000` estimated items); projects without a configured Anchor Filter (or `OPERATOR` roles lacking filter-ID permission, or explicit user opt-in on `409`) operate transparently in Path D bounded fallback (`<= 18` launches).
+
+---
+
+## 4. Known Limitations & Boundaries
+
+> [!WARNING]
+> **Multi-user concurrency disclosure:** Under `3` simultaneous active viewers polling at `10–15 s` intervals (`W3b`), the observed `429 search_busy` rejection rate was **`11.11%` (`3 / 27`)**, matching M/G/1/1 Erlang-B (`10.8%`) for `c = 1, queueMax = 0`. **This `11.11%` multi-viewer rejection rate does NOT satisfy the original `< 5.0%` multi-user `RG-02` threshold.** Low-concurrency interactive operation is the accepted initial use scenario for `v0.6.0`; general multi-user performance acceptance remains deferred.
+
+1. **Maximum Launch coverage:** Strategy A+ searches at most **`50`** newest matching launches per query (capped from `200` to keep PostgreSQL temp-sort I/O safe during CI ingestion). `100`-launch and `200`-launch expansion are deferred.
+2. **Estimated item budget & single-launch exception:**
+   - Strategy A+ sums Step 1 `launch.statistics.executions.total` newest-first and stops admitting older launches once adding the next launch would exceed `SEARCH_MAX_ESTIMATED_ITEMS` (`8,000`).
+   - **Single-launch exception:** The BFF **always admits at least `1` launch** (`kept.length === 0` is never rejected), even if the newest individual launch alone exceeds `8,000` statistical cases (e.g., a `10,000`-case launch).
+     - When older candidate launches follow that ultra-dense launch, all older launches are trimmed (`coveredLaunchCount = 1`, `itemBudgetTrimmedCount >= 1`, `estimatedCoveredItems = 10,000 > maxEstimatedItems = 8,000`, `truncationReasons` includes `"estimated_item_budget_exceeded"`, `complete = false`).
+     - When that ultra-dense launch is the **only** candidate launch in the window, it is searched untrimmed (`coveredLaunchCount = 1`, `itemBudgetTrimmedCount = 0`, `estimatedCoveredItems = 10,000`, `complete = true` unless another bound fires).
+     - In both cases, execution remains bounded by `upstreamTimeoutMs = 10 s`, `totalDeadlineMs = 12 s`, `maxConcurrent = 1`, `DRAIN_HOLD = 8 s`, and the proactive refill deadline guard. Path D (`<= 18` launches) applies per-launch serial bounds (`pathDMaxUpstreamCalls` / `pathDMaxScanRows`) rather than `maxEstimatedItems`.
+3. **Search time-window & Anchor Filter boundaries:**
+   - Default window is `14d`; maximum explicit window is `90d`.
+   - Strategy A+ only sees launches within the Anchor Filter's **`2,000`-launch** newest-first project horizon (`anchor_horizon_exceeded` + `horizon_boundary_tie_ambiguous` disclosed when exceeded).
+   - **Stateless restart caveat (Decision `3d`):** Always declare provisioned projects in `search.expectedAnchorProjects`; otherwise, if the BFF pod restarts *and* the Anchor Filter is deleted before the first post-restart request, the read-only BFF cannot distinguish deletion from `never_configured` and routes to Path D.
+   - **Residual ABA TOCTOU:** Because RP `5.15.6` `UserFilter` lacks an `ETag`/version field, an edit occurring after `T1` and reverted identically before `T3` cannot be proved by a read-only HTTP client on Page 1.
+4. **Path D fallback limits:** Covers at most **`18`** launches via serial `c = 1` per-launch requests (`pathDMaxUpstreamCalls` / `pathDMaxScanRows`). Per-launch failures surface honestly as `partial_coverage` with `failedLaunchIds` / `partial_launch_failure_order_gap`; deadline-deferred launches remain in `unscannedLaunchIds` for `nextCursor` continuation.
+5. **Global concurrency of one:** Strictly `SEARCH_MAX_CONCURRENT = 1`, `QUEUE_MAX = 0` inside a single BFF replica (`strategy: Recreate` when search is enabled causes a `~10–15 s` `/portfolio` pause during `false→true` or `true→true` upgrades; `true→false` kill-switch uses `RollingUpdate` with `0` `503`/`504`s).
+6. **Search-busy (`429`) & `Retry-After` behaviour:** Concurrent requests arriving while the single slot is occupied or in `DRAIN_HOLD` fail fast with HTTP `429 search_busy` (`Cache-Control: private, no-store`, `Retry-After: 2` during normal occupancy; `3` or `8` during abort `DRAIN_HOLD`).
+7. **Observed multi-viewer rejection rate:** `11.11%` (`3/27`) under `3` simultaneous active viewers (`W3b`, above `< 5%`); low-concurrency interactive use is the accepted v0.6.0 scope.
+8. **Supported and unsupported query combinations:**
+   - Repeated same-key `iattr` clauses are rejected (`400 item_same_key_unsupported`, Decision `3a`).
+   - No cross-request search result caching (Decision `3b`).
+   - `DEBUG` and `IN_PROGRESS` launches are strictly excluded; `INTERRUPTED` launches are excluded unless `includeInterrupted=true`.
+   - `iattr` post-filtering strips inherited Launch attributes that RP `5.15.6` matches via `filter.has.compositeAttribute`; `testCaseId` post-filtering removes Java 32-bit `testCaseHash` collisions; filtering `issueType=ti*` alongside `SKIPPED` items includes RP's auto-`TI` quirk (`skipped_auto_ti_included` warning).
+9. **Query deadline & partial-coverage semantics:** Total deadline is `12,000 ms` (`10,000 ms` per upstream call). When multi-page post-filter refilling reaches the scan budget (`5` pages / `500` rows) or remaining deadline cannot cover another page plus `T3` post-check (`DEF-QA-S21-001`), BFF returns `200 OK` with `totalAccuracy: "partial_coverage"`, `truncationReasons` (`scan_budget_exceeded` / `deadline_exceeded`), `empty_slice_more_available` (if 0 survivors in that slice), and a valid `nextCursor`. HTTP `504 upstream_timeout` is returned if Page 1 itself times out before any page completes.
+10. **Upstream SQL cancellation limitations:** ReportPortal `5.15.6` emits `0` PostgreSQL `PQcancel` calls when an HTTP client disconnects, and default PostgreSQL `18.6` runs with `statement_timeout = 0`. BFF `DRAIN_HOLD` (`8,000 ms` heavy vs `<= 2,249 ms` measured dense residual) prevents overlapping orphaned queries (`peakPg = 1`), while optional DBA role-scoped `statement_timeout` remains outside BFF scope.
+11. **Bounded log-preview capability (Decision `3f`):** `mode=search_preview` retrieves at most `20` newest logs (`logTime,DESC`), capped at `8 KiB`/entry and `64 KiB` total, with attachment metadata only; full logs and attachments open in native ReportPortal UI.
+12. **Duplicate execution identity verification scope (Decision `3g`):** `pageDuplicateInLaunch` flags duplicate `testCaseId`s within the currently returned result page only; full-launch cardinality is not scanned during `mode=search_preview` (`launchCardinality: null`, `isAmbiguousInLaunch: null`).
+13. **Unsupported or unverified resource / platform configurations:**
+    - Legacy **`1 CPU` API / `1 CPU` PG** is **UNSUPPORTED** for saturated continuous search (`14.47%` drop @ `50L`).
+    - **`maxLaunches = 200`** is **UNSUPPORTED** on single-primary PostgreSQL (`10.24%–12.20%` drop even at `2/3` CPU with `0%` throttling due to `~504 MB/arm` temp-sort disk I/O).
+    - Multi-replica BFF without distributed coordination is blocked by Helm.
+    - Verified strictly on ReportPortal `26.0.7` (`5.15.6`); ReportPortal `6.x` / `26.1+` is unverified.
+    - Local verified container image is `linux/arm64` only; x86_64 clusters must rebuild with `--platform linux/amd64`.
+14. **Unexecuted workloads & test caveats:** `Tier XL` (`129,600` cases) and `Stress` (`300,000` cases) datasets, VoiceOver/Retina manual accessibility passes, and real fault-injection (vs Playwright `page.route()` for `TC-UX-008/011/019`) were not executed. Pre-existing `BUG-EXT-01` (`rpClient.ts` `listDebugLaunches`) is completely bypassed by search.
+
+---
+
+## 5. Architecture & Engineering Rationale
+
+1. **Strategy A+ & Path D:** Strategy A+ leverages ReportPortal's single-call `GET /v1/{project}/item?filterId=<anchor>&filter.in.launchId=...` to sort and filter executions across up to `50` pinned launches in one SQL query, with server-side cursor sessions for refill pagination. When an Anchor Filter is absent, restricted (`OPERATOR`), or explicitly opted out on `409`, Path D degrades cleanly to serial `c = 1` per-launch k-way merge (`<= 18` launches) preserving global `startTime DESC, itemId DESC` ordering.
+2. **Role of the Anchor Saved Filter (`qi-all-default-launches`):** ReportPortal `5.15.6` requires a Launch `filterId` to query `/v1/{project}/item` across multiple launches. Requiring a single immutable spec (`type: Launch`, `number >= 1`, `startTime DESC`) with `T1` pre-check + `T3` post-check + `expectedAnchorProjects` ensures no silent scope narrowing or horizon inversion if a member edits or deletes the filter.
+3. **Why Community REST APIs (Option B):** Using only read-only Community `GET` APIs with delegated viewer Bearer tokens requires zero ReportPortal Java/PF4J modifications, zero direct PostgreSQL credentials, strict native RBAC inheritance, and instant non-invasive rollback.
+4. **Upstream SQL join fan-out & temporary disk I/O:** Live `EXPLAIN (ANALYZE, BUFFERS)` and `pg_stat_database` profiling proved all tables already use B-tree indexes (zero missing indexes). The true bottleneck is ReportPortal `5.15.6` jOOQ generating a **3-way `LEFT OUTER JOIN` Cartesian product** (`item_attribute × launchAttribute × statistics ≈ 92×` intermediate rows per leaf) executed **twice** (`SELECT` + `COUNT(*)`) per `iattr` request, spilling `67.6–305.3 MB` of external-merge sort temp files under PostgreSQL's `work_mem = 4 MB`.
+5. **Dual Launch-count (`50`) & estimated-item (`8,000`) budgets:** `iattr` latency and temp spill scale strictly linearly with **total leaf cases (`~0.41 ms/case`, `~19 KB temp/case`)**, not launch count alone (`5 × 1,600` matches `100 × 80`). Pairing `maxLaunches = 50` with zero-extra-RPC `maxEstimatedItems = 8,000` protects dense Shared System Test Launches while leaving standard `80`-case runs completely untrimmed.
+6. **Operational protection & deployment constraints:** Single-pod `c = 1` gating, `8,000 ms` abort `DRAIN_HOLD`, `Recreate` rollout when enabled, `preStop: sleep 5` + `40 s` grace, fail-closed `search.enabled=false` / `allowedProjects=""`, authz-first enforcement, and zero query-string logging isolate CI ingestion from search load and prevent credential/query leakage. Production Ingress controllers logging access requests must strip query strings (`$uri`, not `$request_uri`).
+7. **Why a separate search index is out of scope:** Standing up an independent OpenSearch/index pipeline would introduce stateful infrastructure, continuous synchronization lag, duplicate RBAC enforcement, and operational overhead disproportionate to a lightweight Community discovery utility.
+
+---
+
+## 6. Deployment, Pilot Enablement, Monitoring & Troubleshooting
+
+### 6.1 Exact Source & Candidate Artifact References
+
+- **GitHub Repository / Branch:** `https://github.com/NickYin0125/rp-portfolio-dashboard.git` · `v1.1-product-craft`
+- **Frozen Candidate Source Commit (`0.6.0-rc4`):** *Populated in §9 & `RELEASE_MANIFEST.json` after source freeze commit*
+- **Official `v0.6.0` Tag:** **NOT PUBLISHED** *(awaiting explicit release authorization)*
+- **Preserved Rollback Tags:** `v0.5.7` (`bfdc56b`, active frozen baseline, Helm Rev `18`), `v0.5.6` (Rev `16`), `v1.1.0` (`0.5.1`, Rev `11`), `v1.0.0` (`0.4.3`, Rev `9`)
+- **Dockerfile / Helm Chart / Manifest:** [deploy/Dockerfile](deploy/Dockerfile) · [deploy/helm/rp-portfolio/Chart.yaml](deploy/helm/rp-portfolio/Chart.yaml) (`0.3.0-rc.4`) · [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`0.6.0-rc4`)
+
+### 6.2 Build & Offline Packaging
+
+```bash
+# Build from the frozen 0.6.0-rc4 commit (or target platform linux/amd64 for x86_64 clusters)
+docker build -f deploy/Dockerfile -t rp-portfolio:0.6.0-rc4 .
+
+# Optional: x86_64 target or air-gapped Node mirror
+docker buildx build --platform linux/amd64 \
+  --build-arg NODE_IMAGE=<private-registry>/node:22-alpine \
+  -f deploy/Dockerfile -t <private-registry>/rp-portfolio:0.6.0-rc4 --load .
+
+docker inspect rp-portfolio:0.6.0-rc4 --format 'Id={{.Id}} Arch={{.Architecture}} OS={{.Os}} Size={{.Size}}'
+```
+
+*(Zero external network dependencies at runtime: Node 22 Alpine, compiled BFF, React UI, and self-hosted Geist fonts are bundled inside the image.)*
+
+### 6.3 Required Minimum Resources & Default-Off Installation
+
+1. **Verify upstream sizing BEFORE enabling search:**
+   - `reportportal-api` limits **`>= 2 CPU / 2 GiB RAM`**
+   - `reportportal-postgresql` limits **`>= 2 CPU / 1 GiB RAM`** *(2 GiB recommended)*
+   - `rp-portfolio` limits `250m CPU / 256 MiB RAM`, `replicaCount: 1`
+2. **Install / upgrade default-off (all projects disabled by default):**
    ```bash
-   curl -fsS "https://<rp-host>/portfolio/rp-plugin-manifest.json" -o portfolio-remote-manifest.json
+   cp deploy/helm/rp-portfolio/values.pilot.example.yaml /path/to/values.prod.yaml
+   # Replace image.repository, ingress.className, ingress.host (same-origin as RP),
+   # upstream.url, upstream.apiBasePath, upstream.publicUiUrl, portfolio.department, portfolio.streams[]
+   # NEVER put RP tokens, API keys, or passwords in values files!
+
+   helm lint deploy/helm/rp-portfolio -f /path/to/values.prod.yaml
+   helm upgrade --install rp-portfolio deploy/helm/rp-portfolio \
+     --namespace rp-portfolio --create-namespace \
+     -f /path/to/values.prod.yaml --wait --timeout 3m
    ```
-   Verify `"version": "0.5.7"`, `"baseUrl": "https://<rp-host>"` (no trailing slash), and both `projectPages` (`portfolio` and `project-quality`). *(If using the static template `deploy/rp-plugin/portfolio-remote-manifest.json` offline before deploy, replace `"baseUrl"` with your target origin.)*
-2. **Register in ReportPortal:**
-   - **Option A (Admin UI):** Sign in as `ADMINISTRATOR` → **Administrate → Plugins → Upload** → upload `portfolio-remote-manifest.json`.
-   - **Option B (API):**
-     ```bash
-     curl -sS -X POST "https://<rp-host>/api/v1/plugin" \
-       -H "Authorization: Bearer ${RP_ADMIN_TOKEN}" \
-       -F "file=@portfolio-remote-manifest.json;type=application/json"
-     ```
-3. **Upgrading an existing `0.5.6` registration → `0.5.7`:**
-   - Sidebar iframe URLs (`/portfolio/?embed=rp` and `/portfolio/?embed=rp&app=project`) are unchanged, so upgrading the Helm release serves `0.5.7` immediately. To synchronize the plugin version badge displayed in **Administrate → Plugins** to `0.5.7`, uninstall the existing `portfolio-overview` entry as `ADMINISTRATOR` and re-upload the `0.5.7` manifest.
+3. **Register or refresh REMOTE Plugin Manifest (optional badge sync):**
+   - Sidebar URLs (`/portfolio/?embed=rp` and `/portfolio/?embed=rp&app=project`) are unchanged since `0.5.7`; upgrading Helm serves the new UI/BFF immediately. To sync the plugin badge in **Administrate → Plugins**, download `GET https://<rp-host>/portfolio/rp-plugin-manifest.json` and re-upload as `ADMINISTRATOR`.
+
+### 6.4 Controlled Pilot Enablement *(Execute ONLY After Explicit Pilot Authorization)*
+
+1. **Prepare Anchor Filter on the approved pilot project** (`qi-all-default-launches`: `type: Launch`, single condition `number >= 1`, `startTime DESC`; step-by-step UI & REST commands in [ANCHOR_FILTER_RUNBOOK.md §1](output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md)).
+2. **Enable on a single explicitly allowlisted project** (keeps frozen caps `50L / 8,000 items / c=1 / 8s drain hold`):
+   ```bash
+   helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio \
+     --reuse-values \
+     --set search.enabled=true \
+     --set-string search.allowedProjects="<pilot-project-slug>" \
+     --set-string search.expectedAnchorProjects="<pilot-project-slug>" \
+     --wait --timeout 3m
+   ```
+   *(Expect a `~10–15 s` `/portfolio` pause during `false → true` `Recreate` transition.)*
+
+### 6.5 Interpreting Search Coverage, Monitoring CI Impact & Troubleshooting
+
+- **Coverage interpretation:**
+  - `Complete`: All candidate launches within the time window and `2,000`-launch horizon were scanned with exact counts.
+  - `Exact within bounds`: Search was bounded by `launch_cap_exceeded` (`> 50` launches), `estimated_item_budget_exceeded` (`> 8,000` estimated cases — older tail launches trimmed; newest single launch always kept), `anchor_horizon_exceeded` (`> 2,000` project launches), or `upstream_url_budget_exceeded`, with exact count inside the covered subset.
+  - `Upper bound`: `iattr` or `testCaseId` post-filtering is active and unconsumed upstream pages remain; total shown is an upper bound.
+  - `Partial coverage`: Request stopped cleanly at scan budget (`5` pages / `500` rows), proactive deadline guard (`deadline_exceeded`), or Path D per-launch failure (`partial_launch_failure`); follow `nextCursor` ("Next page / Continue scanning") or narrow criteria.
+- **Monitoring search impact on CI ingestion:**
+  - Inspect `rp-portfolio` JSON stdout logs (`kubectl -n rp-portfolio logs deploy/rp-portfolio`) for `event: "search_slot_drain_hold"`, `truncationReasons`, `estimatedCoveredItems`, `upstreamCalls`, and response latency (zero query strings or tokens logged).
+  - Monitor `reportportal-api` and `reportportal-postgresql` container CPU throttling (`nr_throttled / nr_periods`), PostgreSQL `pg_stat_database.temp_bytes` / `temp_files`, active search queries in `pg_stat_activity` (must stay `<= 1`), and CI test-item write rate / P95 latency.
+- **Common operational responses:**
+  - **`429 search_busy`:** Single global slot is occupied (`Retry-After: 2`) or draining after an abort (`Retry-After: 3` or `8`). Retry after countdown; if persistent under active teams, confirm single replica (`kubectl -n rp-portfolio get pods`) and check for repeated slow `iattr` queries.
+  - **`409 anchor_filter_modified` / `deleted` / `recreated`:** Inspect `qi-all-default-launches` via read-only `GET /api/v1/{project}/filter?filter.eq.name=qi-all-default-launches` and restore `number >= 1` + `startTime DESC` (see [ANCHOR_FILTER_RUNBOOK.md §3](output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md)). Viewers may opt into Path D (`<= 18` launches) in the interim.
+  - **`504 upstream_timeout` vs `200 partial_coverage` (`deadline_exceeded`):** Multi-page refill timeouts degrade to `200 partial_coverage` + `nextCursor`; `504` occurs only if Page 1 itself exceeds `10 s` / `12 s` (narrow time window, add `lattr`, or verify API/PG CPU is not throttled).
+
+### 6.6 Emergency Disablement (`< 30 s`, Zero Code Rebuild) & Rollback
+
+```bash
+# 1. Master kill switch (RollingUpdate, zero 503/504 verified in ~8.7s)
+helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio \
+  --reuse-values --set search.enabled=false --wait --timeout 60s
+
+# 2. Or revoke allowlist while keeping deployment intact (strict fail-closed = 0 projects)
+helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio \
+  --reuse-values --set-string search.allowedProjects="" --wait --timeout 60s
+
+# 3. Full rollback to frozen v0.5.7 baseline (sandbox Helm Revision 18; zero DB/RP rollback required)
+helm history rp-portfolio -n rp-portfolio
+helm rollback rp-portfolio 18 -n rp-portfolio --wait --timeout 120s
+```
 
 ---
 
-## 9. Health Checks & Smoke Tests
+## 7. Deferred Future Enhancements (Not in `v0.6.0`)
+
+The following capabilities are intentionally deferred until driven by observed production usage, search coverage needs, operational metrics, and real user feedback:
+
+- Expanding `SEARCH_MAX_LAUNCHES` to `100` or `200` launches.
+- Expanding `SEARCH_MAX_ESTIMATED_ITEMS` beyond `8,000` cases.
+- Increasing global search concurrency beyond `1` (`SEARCH_MAX_CONCURRENT > 1`) or qualifying general multi-user `RG-02` (`< 5%` `429` under `>= 3` simultaneous active viewers).
+- Distributed cross-pod concurrency coordination or request queueing infrastructure.
+- Independent search indexing architecture (e.g., OpenSearch).
+- Large-scale `Tier XL` / `Stress` performance exploration or contract amendments to upstream `statistics$executions$total=1` filtering.
+
+---
+
+## 8. Smoke Checks & Verification Record (`0.6.0-rc4`)
 
 ```bash
 RP_HOST="https://<rp-host>"
-
-# 1. Unauthenticated infrastructure & security checks
-curl -sS -o /dev/null -w "/portfolio -> %{http_code}\n" "${RP_HOST}/portfolio"                    # 302 -> /portfolio/
-curl -sS -w " -> %{http_code}\n" "${RP_HOST}/portfolio/healthz"                                   # 200 {"status":"ok"}
-curl -sS -I "${RP_HOST}/portfolio/" | grep -iE "HTTP/|x-frame-options|content-security-policy"    # 200, SAMEORIGIN, frame-ancestors 'self'
-curl -sS -o /dev/null -w "/portfolio/api/overview (unauth) -> %{http_code}\n" "${RP_HOST}/portfolio/api/overview"  # 401
-curl -fsS "${RP_HOST}/portfolio/rp-plugin-manifest.json" | grep '"version"'                       # "0.5.7"
-
-# 2. Authenticated browser verification
-# Sign in to ${RP_HOST}/ui/ with an authorized user and verify:
-# - Sidebar "Portfolio"        -> ${RP_HOST}/ui/#<project>/plugin/portfolio
-# - Sidebar "Project Quality"  -> ${RP_HOST}/ui/#<project>/plugin/project-quality
-#   Check Overview, Failures (>100 failures full cohort history & long token wrapping), Compare,
-#   Stability & Timing, language switcher (en / zh-CN / zh-TW), Light/Dark toggle, and 0 console/page errors.
+curl -sS -o /dev/null -w "/portfolio -> %{http_code}\n" "${RP_HOST}/portfolio"                       # 302 -> /portfolio/
+curl -sS -w " -> %{http_code}\n" "${RP_HOST}/portfolio/healthz"                                      # 200 {"status":"ok"}
+curl -sS -I "${RP_HOST}/portfolio/" | grep -iE "HTTP/|x-frame-options|content-security-policy"       # 200, SAMEORIGIN, frame-ancestors 'self'
+curl -sS -o /dev/null -w "/api/overview (unauth) -> %{http_code}\n" "${RP_HOST}/portfolio/api/overview"             # 401
+curl -sS -o /dev/null -w "/executions/search (unauth) -> %{http_code}\n" "${RP_HOST}/portfolio/api/projects/<p>/executions/search" # 401
+curl -fsS "${RP_HOST}/portfolio/rp-plugin-manifest.json" | grep '"version"'                          # "0.6.0-rc4"
+# Authenticated with default-off flags: GET .../executions/search -> 404 {"error":"search_feature_disabled"}
 ```
 
----
+### Final Release Candidate Provenance & Verification Summary
 
-## 10. Verified Regression Results (`0.5.7`)
-
-Executed against the frozen `0.5.7` source tree and live `kind-rp2607` sandbox (Helm Revision `18`, pod `rp-portfolio-658c8787cf-bft27`):
-
-| Verification Suite | Scope | Result |
-|---|---|---|
-| `prototype` TypeScript (`npm run typecheck`) | Full UI + i18n + Project Quality types | **PASS (`0` errors)** |
-| `prototype` Vitest (`npx vitest run`) | `13` test files (rules, portfolio, projects, DTO, route, state, DI, V1.1 craft, i18n `1,257`-key parity & HK/CN invariants) | **`155 / 155` PASS** |
-| `prototype` Production Build (`npm run build`) | Vite bundle + self-hosted fonts (`index-CqTcVJ2p.css`, `index--3LOTJwv.js`) | **PASS** |
-| `bff` TypeScript (`npm run typecheck`) | Full BFF + project analytics + paginated history + manifest | **PASS (`0` errors)** |
-| `bff` Vitest (`npx vitest run`) | `6` test files (adapter, authz, server + `0.5.7` manifest check, project analytics, PD-DI-01..34, **+ `12` new `SCALE-01` history pagination tests**) | **`43 / 43` PASS** |
-| `bff` Production Build (`npm run build`) | `esbuild` bundle (`dist/index.mjs`, `450.6kb`) | **PASS** |
-| Python reference rules (`tools/latest_rules.py`) | Fixtures P01–P12 + R1–R3 | **`15 / 15` PASS** |
-| Ruby seeder self-test (`seeder/seeder_test.rb`) | SDK 2.0.2 dry-run, guardrail, L1–L4 sync | **PASS** |
-| Helm lint & template (`deploy/helm/rp-portfolio`) | Default, executive, and pilot values; default image verified `rp-portfolio:0.5.7`, Chart `rp-portfolio-0.2.1` | **PASS (`0` failures)** |
-| Large-scale stress validation (`qi-ui-stress-validation`, `4 × 2,000` leaves, `#4280 → #4281`) | Exact oracle reconciliation: `180` `Passed → Failed`, `60` `Reintroduced`, `300` `Persistent` (`101×2 / 102×3 / 97×4`), `20` `Candidate-only`, `560/560` 4-run strips, `6/6` pages (`c=2`), `8/8` Evidence Inspector parity, Compare `−4.00 pp` / `1,960` matches, `0` warnings; BFF warm latency `−31.7%` median (`941.8 → 643.7 ms`), cold parity (`6,660.6 → 6,806.4 ms` med) | **PASS** |
-| Browser matrix (`SCALE-02`, `Chrome/158.0.8127.108`) | `16` states (`Failures` + `Compare`, `1440px`/`1024px`, `compact`/`comfortable`, `light`/`dark`, `en`/`zh-CN`/`zh-TW`, unbreakable tokens `stress-txt-no-whitespace-11/12/14/15`): `0` text overflows, `0` adjacent overlaps, `0` page horizontal overflow, `0` console/page errors | **PASS** |
-| Live Sandbox Smoke (`rp-portfolio:0.5.7`, Helm Rev `18`) | `/portfolio` `302`, `/portfolio/healthz` `200`, `/portfolio/` `200`+CSP/SAMEORIGIN, `/api/overview` unauth `401` / auth `200`, static↔served manifest exact match `0.5.7`, live `#4281` `180/60/300/20` + `{4: 560}`, Compare `−4.00 pp`, Chrome smoke `0` errors | **PASS** |
-
----
-
-## 11. Known Non-Blocking Limitations
-
-- **Single-architecture local image:** The verified local image `rp-portfolio:0.5.7` is built for `linux/arm64` only and is not pushed to an external container registry; x86_64 clusters must build for `linux/amd64` from tag `v0.5.7`.
-- **Sandbox registered RP plugin badge:** In the local sandbox, ReportPortal's stored `portfolio-overview` REMOTE plugin metadata remains registered at `0.5.6` (re-uploading requires an `ADMINISTRATOR` session), while `/portfolio/rp-plugin-manifest.json` and the running pod serve **`0.5.7`**. Fresh offline deployments uploading `/portfolio/rp-plugin-manifest.json` register `0.5.7` directly.
-- **History pagination upper bound:** Default safety bound `historyMaxPages = 30` (`page.size = 100`) retrieves up to **`3,000`** distinct failed `testCaseHash` groups per launch; beyond that bound, partial-history warnings and `historyIncomplete: true` flags are surfaced explicitly without silently claiming complete history.
-- **ReportPortal version coverage:** Verified strictly on ReportPortal `26.0.7` (`service-api` / `service-ui` `5.15.6`). ReportPortal `6.x` / `26.1+` has not been verified.
-- **Low-frequency operational diagnostics:** Free-form BFF `warnings[]` strings remain English, and ReportPortal-defined defect subtype `longName` strings reflect the target ReportPortal instance verbatim.
-
----
-
-## 12. Rollback Procedure
-
-- **Roll back Helm release to frozen `0.5.6` baseline (or earlier preserved revision)** (in sandbox: **Rev `16` = `0.5.6`**, Rev `15` = `0.5.5`, Rev `11` = `0.5.1` V1.1 baseline, Rev `9` = `0.4.3` V1.0 baseline):
-  ```bash
-  helm history rp-portfolio -n rp-portfolio
-  helm rollback rp-portfolio 16 -n rp-portfolio --wait
-  ```
-- **Complete removal (zero impact to ReportPortal core):**
-  ```bash
-  helm uninstall rp-portfolio -n rp-portfolio
-  kubectl delete namespace rp-portfolio   # optional cleanup
-  ```
-- **Remove ReportPortal sidebar entries:** Uninstall `Quality Intelligence` (`portfolio-overview`) in **Administrate → Plugins** or call `DELETE /api/v1/plugin/<id>`.
+*Populated upon freezing the `0.6.0-rc4` source commit, building `rp-portfolio:0.6.0-rc4`, and completing independent targeted `rc4` regression verification (see [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json) and [STAGE21_QA_ADDENDUM.md](output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md)).*

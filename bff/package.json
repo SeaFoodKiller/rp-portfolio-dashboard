@@ -1,7 +1,7 @@
 {
   "name": "rp-portfolio-bff",
   "private": true,
-  "version": "0.5.7",
+  "version": "0.6.0-rc4",
   "description": "ReportPortal Quality Intelligence Suite (Portfolio Overview + Project Quality) — read-only same-origin Option B BFF",
   "type": "module",
   "scripts": {

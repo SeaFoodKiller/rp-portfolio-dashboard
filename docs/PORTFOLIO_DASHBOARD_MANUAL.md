@@ -1,8 +1,8 @@
 # ReportPortal Portfolio Dashboard 配置与使用说明书
 
-> 适用版本：**Quality Intelligence Suite V1.1（应用 `v0.5.7` · Helm Chart `0.2.1` · REMOTE 插件 `0.5.7`）** · 适配 **ReportPortal `26.0.7`（`service-api` / `service-ui 5.15.6`）** · 架构模式：**Option B 同源只读独立服务 + ReportPortal `REMOTE` 侧边栏双入口（Portfolio + Project Quality）**
+> 适用版本：**Quality Intelligence Suite V1.2 最终发布候选（应用 `0.6.0-rc4`，筹备 `v0.6.0` · Helm Chart `0.3.0-rc.4` · REMOTE 插件 `0.6.0-rc4` · 跨 Launch 执行检索默认关闭；正式生产回滚基线 `v0.5.7`）** · 适配 **ReportPortal `26.0.7`（`service-api` / `service-ui 5.15.6`）** · 架构模式：**Option B 同源只读独立服务 + ReportPortal `REMOTE` 侧边栏双入口（Portfolio + Project Quality）**
 >
-> 最新权威发版与离线部署清单请以根目录 [CURRENT_RELEASE.md](../CURRENT_RELEASE.md) 与 [RELEASE_MANIFEST.json](../RELEASE_MANIFEST.json) 为准。
+> 最新权威发版、冻结运行包络、已知限制与离线部署清单请以根目录 [CURRENT_RELEASE.md](../CURRENT_RELEASE.md)、[RELEASE_MANIFEST.json](../RELEASE_MANIFEST.json) 与 [ANCHOR_FILTER_RUNBOOK.md](../output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) 为准。
 
 ---
 
@@ -104,6 +104,14 @@
 | **ReportPortal 某项目接口 5xx / 超时** | 仅故障项目标记为 **Source unavailable（数据源不可用）**，**不影响其他健康项目展示**；若有历史快照，明确加注“历史快照时间”标签，**不计入当前通过率**，且执行可靠性诚实标注为 **Unknown（未知）**。 |
 | **当前用户无任何已配置项目的权限** | 展示清晰的 **“您的可见范围内暂无项目”** 空状态页，严格遵循本人 ReportPortal 权限，不暴露其他项目名称。 |
 | **登录会话过期（HTTP 401）** | 立即清空页面上之前缓存的数据，并切回登录引导页，避免敏感数据残留。 |
+
+### 2.7 跨 Launch 用例执行检索（Find Test Executions MVP — 默认关闭、按项目白名单开启）
+
+在 **Project Quality Intelligence** 顶部工具栏中，当目标项目已显式开启 `search.enabled=true` 且纳入 `search.allowedProjects` 白名单时，将出现 **Find Test Executions（检索执行记录）** 入口（未开启时前端零额外加载，API 返回 `404 search_feature_disabled`）。该能力基于 ReportPortal Community REST API 构建，定位为轻量级、有界执行排查工具（非 Premium Test Executions 全量替代）：
+
+- **适用场景**：跨最近多次 Launch 按场景名 / 精确 `testCaseId` / Launch 级属性（`lattr`）与 Case 级属性（`iattr`）发现并排查失败记录；在分栏检查器中按精确物理身份 `(project, launchId, itemId)` 连续调查多条执行记录（含最新 20 条有界日志预览与原生 ReportPortal 直达链接）；同时支持独立仪器 Launch 与密集共享 System Test Launch（`1,440–2,000` 用例/Launch）下的低并发日常排查。
+- **冻结运行边界**：单副本 BFF、全局昂贵查询并发 `1`（`queueMax=0`）、Strategy A+ 最多覆盖 `50` 次 Launch 且累计估算用例数上限 `8,000`（单次 Launch 若本身超过 `8,000` 例外仍保留最新 `1` 次 Launch，后续更旧 Launch 自动裁剪并标注 `estimated_item_budget_exceeded`）、无锚点过滤器时自动回退至 Path D（最多 `18` 次 Launch）、最大查询时间窗口 `90` 天、请求截止时间 `12 s`（多页重填触发预算或时间上限时诚实返回 `200 partial_coverage` 与续页游标 `nextCursor`）。
+- **低并发定位说明**：该初版以**低并发交互使用**为验收场景；在 3 名用户同时高频查询（`10–15 s` 间隔）下实测 `429 search_busy` 拒绝率为 `11.11%`（高于原 `< 5%` 多用户阈值，不视为满足通用多用户高并发验收，用户可按提示倒计时重试）。详细限制与调优请见 [CURRENT_RELEASE.md](../CURRENT_RELEASE.md) 与 [ANCHOR_FILTER_RUNBOOK.md](../output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md)。
 
 ---
 
@@ -208,7 +216,7 @@ Chart 路径：[deploy/helm/rp-portfolio/](../deploy/helm/rp-portfolio/Chart.yam
 
 | Helm Value | 容器环境变量 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `image.repository` / `tag` | — | `rp-portfolio` / `0.5.7` | 独立容器镜像（含 React 静态资源 + Node 22 BFF）；生产/离线环境请替换为私有镜像仓库 |
+| `image.repository` / `tag` | — | `rp-portfolio` / `0.6.0-rc4` | 独立容器镜像（含 React 静态资源 + Node 22 BFF）；生产/离线环境请替换为私有镜像仓库 |
 | `ingress.className` | — | `traefik` | 须与 ReportPortal 所在 Ingress Controller 一致 |
 | `ingress.host` | — | `rp-2607.localhost` | 须与 ReportPortal UI **完全同源（同域名、同端口、同协议）** |
 | `ingress.path` | `PORTFOLIO_BASE_PATH` | `/portfolio` | Prefix 路径前缀；服务自动处理 `/portfolio` → `302 /portfolio/` |
@@ -221,6 +229,9 @@ Chart 路径：[deploy/helm/rp-portfolio/](../deploy/helm/rp-portfolio/Chart.yam
 | `bff.scanMaxPages` | `SCAN_MAX_PAGES` | `10` | 单条流单次最大翻页上限 |
 | `bff.scanMaxMs` | `SCAN_MAX_MS` | `12000` | 单条流扫描总时间预算（毫秒） |
 | `bff.adminSeeAllProjects` | `ADMIN_SEE_ALL_PROJECTS` | `false` | `false` 表示管理员也按 `assignedProjects` 显式交集展示；`true` 则管理员可见全部已配置项目 |
+| `search.enabled` / `allowedProjects` | `ENABLE_CROSS_LAUNCH_SEARCH` / `SEARCH_ALLOWED_PROJECTS` | `false` / `""` | **默认关闭且空列表 fail-closed**；启用前须确保 `reportportal-api >= 2 CPU / 2 GiB` 且 `reportportal-postgresql >= 2 CPU / 1 GiB`（建议 `2 GiB`），单副本 `Recreate` |
+| `search.maxLaunches` / `maxEstimatedItems` | `SEARCH_MAX_LAUNCHES` / `SEARCH_MAX_ESTIMATED_ITEMS` | `50` / `8000` | 冻结运行包络双预算（Path D 回退上限 `18`；中止排空等待 `abortDrainHoldHeavyMs: 8000`；终止宽限 `40s` + `preStop: sleep 5`） |
+| `search.expectedAnchorProjects` | `SEARCH_EXPECTED_ANCHOR_PROJECTS` | `""` | 声明已配置 `qi-all-default-launches` 锚点过滤器的项目，重启后仍可准确区分 `409 deleted` 与未配置 |
 
 > **严禁在 `values.yaml` 或 ConfigMap 中填写任何 `RP_API_KEY`、密码或 Token。**
 
@@ -228,13 +239,13 @@ Chart 路径：[deploy/helm/rp-portfolio/](../deploy/helm/rp-portfolio/Chart.yam
 
 ```bash
 # 1. 构建镜像（仓库根目录执行；离线/私有镜像仓库可通过 --build-arg NODE_IMAGE=... 覆盖基础镜像）
-docker build -f deploy/Dockerfile -t rp-portfolio:0.5.7 .
+docker build -f deploy/Dockerfile -t rp-portfolio:0.6.0-rc4 .
 
 # 2. 本地 kind 集群导入镜像（若无私有仓库）
-docker save rp-portfolio:0.5.7 \
+docker save rp-portfolio:0.6.0-rc4 \
   | docker exec -i rp2607-control-plane ctr -n k8s.io images import -
 
-# 3. 校验并安装 / 升级独立 Helm Release（修改 streams.yaml 后重复执行即可自动触发滚动更新）
+# 3. 校验并安装 / 升级独立 Helm Release（默认关闭跨 Launch 检索；修改 streams.yaml 后重复执行即可自动触发更新）
 export KUBECONFIG="$HOME/.kube/rp2607.config"
 helm lint deploy/helm/rp-portfolio -f deploy/helm/rp-portfolio/values.executive.yaml
 helm upgrade --install rp-portfolio deploy/helm/rp-portfolio \
@@ -247,13 +258,14 @@ helm upgrade --install rp-portfolio deploy/helm/rp-portfolio \
 kubectl -n rp-portfolio get deploy,svc,ingress,pods
 curl -sS http://rp-2607.localhost:18080/portfolio/healthz   # 期望 {"status":"ok"}
 
-# 5. 一键卸载回滚（不影响 ReportPortal 本体）
-helm uninstall rp-portfolio --namespace rp-portfolio
+# 5. 紧急关闭跨 Launch 检索（<30s 生效、零 504）或回滚至冻结 v0.5.7 基线（Rev 18）
+helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio --reuse-values --set search.enabled=false --wait
+helm rollback rp-portfolio 18 --namespace rp-portfolio --wait
 ```
 
 ### 4.4 注册与卸载 ReportPortal 左侧栏 `REMOTE` 插件
 
-- **获取清单**：优先从已部署环境动态下载 `GET http://<rp-host>/portfolio/rp-plugin-manifest.json`（自动匹配当前域名端口且版本为 `0.5.7`），或修改仓库模板 [deploy/rp-plugin/portfolio-remote-manifest.json](../deploy/rp-plugin/portfolio-remote-manifest.json) 中的 `baseUrl`。
+- **获取清单**：优先从已部署环境动态下载 `GET http://<rp-host>/portfolio/rp-plugin-manifest.json`（自动匹配当前域名端口且版本为 `0.6.0-rc4`），或修改仓库模板 [deploy/rp-plugin/portfolio-remote-manifest.json](../deploy/rp-plugin/portfolio-remote-manifest.json) 中的 `baseUrl`。
 - **注册方式 A（Admin UI）**：用 ReportPortal `ADMINISTRATOR` 账号登录 → 左下角 **Administrate → Plugins → Upload** → 选择清单 JSON 文件上传，立即生效（同时注册 **Portfolio** 与 **Project Quality** 两个侧边栏入口）。
 - **注册方式 B（API）**：
   ```bash

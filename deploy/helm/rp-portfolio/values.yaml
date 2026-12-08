@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   # Override with your private registry path (e.g. registry.corp.internal/qa/rp-portfolio) for offline/production deployments.
   repository: rp-portfolio
-  tag: "0.5.7"
+  tag: "0.6.0-rc4"
   pullPolicy: IfNotPresent
 
 service:
@@ -35,6 +35,42 @@ bff:
   scanMaxPages: 10
   scanMaxMs: 12000
   adminSeeAllProjects: false
+
+# V3 Cross-Launch Test Execution Search MVP — SHIPPED DISABLED BY DEFAULT (Stop Point 2).
+# `allowedProjects: ""` is strictly fail-closed (= 0 projects enabled even when `enabled: true`).
+# Supply an explicit CSV of exact case-sensitive project slugs (e.g. "qi-fte-poc,clearing") or explicit "*".
+# `upstreamTimeoutMs` (10000) is independent of legacy `upstream.timeoutMs` (8000 / 5000).
+search:
+  enabled: false
+  allowedProjects: ""
+  coordinationMode: "single-pod"
+  maxConcurrent: 1
+  allowUnverifiedConcurrency: false
+  retryAfterSeconds: 2
+  upstreamTimeoutMs: 10000
+  totalDeadlineMs: 12000
+  abortDrainHoldMs: 3000
+  # Calibrated for PG 18.6 without statement_timeout (0 PQcancel; 5.1–5.7s aborted heavy SQL residual at 180L, TC-STG-003 / DEF-QA-S2-002).
+  abortDrainHoldHeavyMs: 8000
+  # Frozen v0.6.0 operating envelope default for >= 2 CPU reportportal-api & >= 2 CPU reportportal-postgresql
+  # (QA verified: W1 6.38% saturation drop, W2 0.45% fixed-rate drop, Dense 8.80%, 0% operational 5xx at 50L / 8,000 items).
+  # Raising maxLaunches or maxEstimatedItems is outside the frozen v0.6.0 envelope (see CURRENT_RELEASE.md & ANCHOR_FILTER_RUNBOOK.md).
+  maxLaunches: 50
+  # Stage 2.1 (H-03) cumulative estimated test-case volume guard (sum of Step 1 statistics.executions.total; always keeps >= 1 launch).
+  # Protects against dense Shared System Test Launches (1,440–2,000+ cases/launch) without trimming normal 80-case Tier-L runs (50x80=4,000 <= 8,000).
+  maxEstimatedItems: 8000
+  anchorHorizonLimit: 2000
+  maxUpstreamUrlBytes: 4096
+  pathDMaxLaunches: 18
+  maxScanPages: 5
+  maxScanRows: 500
+  anchorFilterName: "qi-all-default-launches"
+  anchorPostCheck: true
+  # CSV of projects where `qi-all-default-launches` is provisioned (optional ":<filterId>" suffix),
+  # e.g. "clearing,risk" or "clearing:42". Survives pod restarts to distinguish 409 deleted vs never_configured (Decision 3d).
+  expectedAnchorProjects: ""
+  facetsEnabled: true
+  sessionTtlMs: 300000
 
 resources:
   requests:

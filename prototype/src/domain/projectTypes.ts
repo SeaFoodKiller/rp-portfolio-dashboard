@@ -3,6 +3,11 @@
  * Consumed by both `bff/src/project/*` and `prototype/src/project/*`.
  */
 import type { Counts, DefectCounts, HealthState, LaunchStatus, RpAttribute } from './types';
+import type {
+  EvidenceBaselineStatus,
+  ItemEvidenceLaunchContextDto,
+  ProjectSearchCapabilitiesDto,
+} from './searchTypes';
 
 export type DefectCategory =
   | 'TO_INVESTIGATE'
@@ -134,6 +139,10 @@ export interface ProjectOverviewDto {
   scanIncomplete: boolean;
   /** Total available DEFAULT launches reported by ReportPortal `page.totalElements` (ST-01 bounded retrieval disclosure). */
   totalAvailableLaunches?: number | null;
+  /** Non-sensitive per-project feature flags (canonical V3 contract field). */
+  features?: ProjectSearchCapabilitiesDto;
+  /** Alias mirroring `features` for capability discovery. */
+  capabilities?: ProjectSearchCapabilitiesDto;
   warnings: string[];
 }
 
@@ -191,7 +200,11 @@ export interface LeafTestItem {
   retries: RetryAttemptInfo[];
   /** Multi-value item-only attributes (never inherited launch attributes). */
   attributes: Record<string, string[]>;
+  /** Item-only bare (keyless) tags (additive V3 field). */
+  tags?: string[];
   defect: ItemDefectInfo | null;
+  /** True when RP auto-assigned `ti*` on a SKIPPED item was withheld (PD-DI-05). */
+  autoTiSuppressed?: boolean;
   /** Full-launch cardinality of exact `testCaseId` computed BEFORE any UI/component filter (AUDIT-09). */
   launchCardinality: number;
   isAmbiguousInLaunch: boolean;
@@ -450,6 +463,8 @@ export interface ItemLogEntry {
   time: string;
   level: string;
   message: string;
+  /** True when `message` was truncated by bounded log preview caps (Decision 3f). */
+  truncated?: boolean;
 }
 
 export interface EvidenceHistoryEntry {
@@ -471,13 +486,23 @@ export interface EvidenceHistoryEntry {
 }
 
 export interface ItemEvidenceDto {
+  schemaVersion?: '3.0';
+  mode?: 'full' | 'search_preview';
   collectedAt: string;
   project: string;
   launchId: number;
+  physicalKey?: string;
   item: LeafTestItem;
+  launchContext?: ItemEvidenceLaunchContextDto;
   ambiguousLaunchRecords: LeafTestItem[];
   baselineLaunchId: number | null;
+  baselineStatus?: EvidenceBaselineStatus;
   baselineRecords: LeafTestItem[];
+  logsStatus?: 'loaded' | 'empty' | 'unavailable';
+  logsLimitApplied?: number;
+  logsTotalCount?: number | null;
+  logsTruncated?: boolean;
+  logsOrder?: 'desc';
   logs: ItemLogEntry[];
   history: EvidenceHistoryEntry[];
   historyMeta: {
@@ -487,6 +512,8 @@ export interface ItemEvidenceDto {
     exactIdUsed: boolean;
     cohortRunsChecked: number;
   };
+  nativeItemUrl?: string;
+  nativeLaunchUrl?: string;
 }
 
 export interface HistoryMatrixColumn {

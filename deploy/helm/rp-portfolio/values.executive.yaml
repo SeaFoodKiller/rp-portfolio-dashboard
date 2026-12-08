@@ -3,7 +3,7 @@
 # Keep all credentials out of values files.
 image:
   repository: rp-portfolio
-  tag: "0.5.7"
+  tag: "0.6.0-rc4"
   pullPolicy: IfNotPresent
 
 ingress:
@@ -24,6 +24,18 @@ bff:
   scanMaxPages: 10
   scanMaxMs: 12000
   adminSeeAllProjects: false
+
+# Cross-launch search remains DISABLED by default until Stop Point 2 pilot approval.
+# Do NOT enable in production without provisioning `qi-all-default-launches` and setting `expectedAnchorProjects`.
+search:
+  enabled: false
+  allowedProjects: ""
+  expectedAnchorProjects: ""
+  # Stage 2.1 calibrated defaults (requires >= 2 CPU reportportal-api & >= 2 CPU reportportal-postgresql for full RG-01..07).
+  # Re-run TC-STG-004 soak before raising maxLaunches or maxEstimatedItems.
+  maxLaunches: 50
+  maxEstimatedItems: 8000
+  abortDrainHoldHeavyMs: 8000
 
 portfolio:
   department: Post-Trade & Risk Technology

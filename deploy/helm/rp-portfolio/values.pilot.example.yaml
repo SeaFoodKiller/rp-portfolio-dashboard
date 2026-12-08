@@ -2,7 +2,7 @@
 # Keep all credentials out of values files.
 image:
   repository: rp-portfolio
-  tag: "0.5.7"
+  tag: "0.6.0-rc4"
   pullPolicy: IfNotPresent
 
 ingress:
@@ -16,6 +16,18 @@ upstream:
   apiBasePath: /api
   publicUiUrl: http://rp-2607.localhost:18080/ui/
   timeoutMs: 5000
+
+# Cross-launch search ships DISABLED by default (fail-closed `allowedProjects: ""`).
+# Note: `search.upstreamTimeoutMs` defaults to 10000 ms independently of legacy `upstream.timeoutMs` (5000 ms).
+search:
+  enabled: false
+  allowedProjects: ""
+  expectedAnchorProjects: ""
+  # Stage 2.1 calibrated defaults (requires >= 2 CPU reportportal-api & >= 2 CPU reportportal-postgresql for full RG-01..07).
+  # Re-run TC-STG-004 soak before raising maxLaunches or maxEstimatedItems.
+  maxLaunches: 50
+  maxEstimatedItems: 8000
+  abortDrainHoldHeavyMs: 8000
 
 portfolio:
   department: Post-Trade & Risk Technology

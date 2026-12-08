@@ -24,7 +24,7 @@ import type { ReportPortalClient, RpProjectConfigResponse } from '../rpClient';
 
 export const INTERNAL_ATTR_PREFIXES = ['pf.seed_', 'seed_'];
 
-const DEFAULT_SUBTYPES: DefectSubtypeInfo[] = [
+export const DEFAULT_SUBTYPES: DefectSubtypeInfo[] = [
   { locator: 'ti001', typeRef: 'TO_INVESTIGATE', longName: 'To Investigate', shortName: 'TI', color: '#ffb74d' },
   { locator: 'pb001', typeRef: 'PRODUCT_BUG', longName: 'Product Bug', shortName: 'PB', color: '#ec3900' },
   { locator: 'ab001', typeRef: 'AUTOMATION_BUG', longName: 'Automation Bug', shortName: 'AB', color: '#f7d63e' },
@@ -121,7 +121,7 @@ function inferCategoryFromLocator(locator: string): DefectCategory | 'UNCLASSIFI
   return 'UNCLASSIFIED';
 }
 
-function parseIssue(rawIssue: unknown, subtypeMap: Record<string, DefectSubtypeInfo>): ItemDefectInfo | null {
+export function parseIssue(rawIssue: unknown, subtypeMap: Record<string, DefectSubtypeInfo>): ItemDefectInfo | null {
   if (!isRecord(rawIssue)) return null;
   const locator = typeof rawIssue.issueType === 'string' ? rawIssue.issueType.trim() : '';
   if (!locator) return null;
@@ -151,11 +151,12 @@ function parseIssue(rawIssue: unknown, subtypeMap: Record<string, DefectSubtypeI
   };
 }
 
-function parseItemAttributes(rawAttrs: unknown): Record<string, string[]> {
+export function parseItemAttributes(rawAttrs: unknown): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   if (!Array.isArray(rawAttrs)) return out;
   for (const a of rawAttrs) {
     if (!isRecord(a)) continue;
+    if (a.system === true) continue;
     const val = typeof a.value === 'string' ? a.value.trim() : '';
     if (!val) continue;
     const key = typeof a.key === 'string' ? a.key.trim() : '';
@@ -168,7 +169,26 @@ function parseItemAttributes(rawAttrs: unknown): Record<string, string[]> {
   return out;
 }
 
-function parseParameters(rawParams: unknown): {
+/**
+ * Extracts an item's own bare (keyless) tags while excluding ReportPortal `system: true` attributes.
+ * Complements `parseItemAttributes` without merging inherited launch tags (V3 §4.3 / CATCH-01).
+ */
+export function parseItemBareTags(rawAttrs: unknown): string[] {
+  const out: string[] = [];
+  if (!Array.isArray(rawAttrs)) return out;
+  for (const a of rawAttrs) {
+    if (!isRecord(a)) continue;
+    if (a.system === true) continue;
+    const hasKey = typeof a.key === 'string' && a.key.trim().length > 0;
+    if (hasKey) continue;
+    const val = typeof a.value === 'string' ? a.value.trim() : '';
+    if (!val) continue;
+    if (!out.includes(val)) out.push(val);
+  }
+  return out;
+}
+
+export function parseParameters(rawParams: unknown): {
   parameters: Array<{ key?: string; value: string }>;
   paramsLabel: string;
 } {
@@ -185,7 +205,7 @@ function parseParameters(rawParams: unknown): {
   return { parameters, paramsLabel };
 }
 
-function parseRetries(rawRetries: unknown): RetryAttemptInfo[] {
+export function parseRetries(rawRetries: unknown): RetryAttemptInfo[] {
   if (!Array.isArray(rawRetries) || rawRetries.length === 0) return [];
   const out: RetryAttemptInfo[] = [];
   for (const r of rawRetries) {
@@ -207,7 +227,7 @@ function parseRetries(rawRetries: unknown): RetryAttemptInfo[] {
   return out;
 }
 
-function parsePathNames(rawPathNames: unknown): { pathItemIds: number[]; suitePath: string } {
+export function parsePathNames(rawPathNames: unknown): { pathItemIds: number[]; suitePath: string } {
   if (!isRecord(rawPathNames) || !Array.isArray(rawPathNames.itemPaths)) {
     return { pathItemIds: [], suitePath: '' };
   }
@@ -227,7 +247,7 @@ function normalizeLeafStatus(v: unknown): LeafStatus {
   return KNOWN_LEAF_STATUSES.has(up) ? up : 'FAILED';
 }
 
-function deriveDisplayName(name: string): string {
+export function deriveDisplayName(name: string): string {
   // Turn snake_case or dotted method names into readable titles while preserving clean prose names.
   const trimmed = name.trim();
   if (!trimmed) return 'Unnamed test';
@@ -310,6 +330,7 @@ export function normalizeLeafItem(
     retryExhausted,
     retries,
     attributes: parseItemAttributes(raw.attributes),
+    ...(parseItemBareTags(raw.attributes).length > 0 ? { tags: parseItemBareTags(raw.attributes) } : {}),
     defect: parseIssue(raw.issue, subtypeMap),
     launchCardinality: 1,
     isAmbiguousInLaunch: false,

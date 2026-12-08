@@ -51,6 +51,8 @@ export interface FailuresWorkspaceProps {
   onClearAnchor: () => void;
   onOpenCase: (item: EnrichedLeafItem, launchId: number, specificItemId?: number) => void;
   viewPrefs: ViewPreferences;
+  crossLaunchSearchEnabled?: boolean;
+  onOpenCrossLaunchSearch?: (seedQuery?: string, triggerEl?: HTMLElement | null) => void;
 }
 
 const LC_ORDER: Record<string, number> = {
@@ -154,6 +156,8 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
     onClearAnchor,
     onOpenCase,
     viewPrefs,
+    crossLaunchSearchEnabled = false,
+    onOpenCrossLaunchSearch,
   } = props;
 
   const { locale } = useI18n();
@@ -990,7 +994,19 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                   ) : (
                     <tr>
                       <td colSpan={9} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-2)' }}>
-                        {t('pj.fl.emptyMatch')}
+                        <div>{t('pj.fl.emptyMatch')}</div>
+                        {crossLaunchSearchEnabled && onOpenCrossLaunchSearch && (
+                          <div className="pj-empty-cross-cta" data-testid="pj-failures-zero-match-cta">
+                            <span>{t('search.entry.zeroMatchHint')}</span>
+                            <button
+                              type="button"
+                              className="btn btn--sm"
+                              onClick={(e) => onOpenCrossLaunchSearch(shared.q, e.currentTarget)}
+                            >
+                              {t('search.entry.zeroMatchCta')}
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   )}

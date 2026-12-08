@@ -1,3 +1,65 @@
+{{- $legacySearch := (index (.Values.bff | default dict) "search") | default dict -}}
+{{- $baseSearch := .Values.search | default dict -}}
+{{- /* Explicit key-preserving overlay (never Sprig `merge`, which drops explicit `false`, `0`, and `""` as falsy — DEF-QA-S2-003). */ -}}
+{{- $s := dict -}}
+{{- range $k, $v := $baseSearch -}}
+  {{- $_ := set $s $k $v -}}
+{{- end -}}
+{{- range $k, $v := $legacySearch -}}
+  {{- $_ := set $s $k $v -}}
+{{- end -}}
+{{- /* Canonical switch is `search.enabled`. Fail-closed on conflict: explicit `false` on EITHER `search.enabled` OR legacy `bff.search.enabled` disables search so neither kill-switch can be bypassed. */ -}}
+{{- $baseEnabled := and (hasKey $baseSearch "enabled") (not (kindIs "invalid" (index $baseSearch "enabled"))) (eq (toString (index $baseSearch "enabled")) "true") -}}
+{{- $hasLegacyEnabled := and (hasKey $legacySearch "enabled") (not (kindIs "invalid" (index $legacySearch "enabled"))) -}}
+{{- $legacyEnabled := and $hasLegacyEnabled (eq (toString (index $legacySearch "enabled")) "true") -}}
+{{- $searchEnabled := and $baseEnabled (or (not $hasLegacyEnabled) $legacyEnabled) -}}
+{{- $anySearchEnabled := or $searchEnabled $legacyEnabled -}}
+{{- $coordMode := "single-pod" -}}
+{{- if and (hasKey $s "coordinationMode") (not (kindIs "invalid" (index $s "coordinationMode"))) -}}
+  {{- $coordMode = toString (index $s "coordinationMode") -}}
+{{- end -}}
+{{- /* Explicit hasKey check avoids Sprig `default 1` silently turning `maxConcurrent: 0` into `1` (DEF-QA-S2-004). */ -}}
+{{- $maxConc := 1 -}}
+{{- if and (hasKey $s "maxConcurrent") (not (kindIs "invalid" (index $s "maxConcurrent"))) -}}
+  {{- $maxConc = int (index $s "maxConcurrent") -}}
+{{- end -}}
+{{- $allowUnverified := and (hasKey $s "allowUnverifiedConcurrency") (not (kindIs "invalid" (index $s "allowUnverifiedConcurrency"))) (eq (toString (index $s "allowUnverifiedConcurrency")) "true") -}}
+{{- $abortDrainHoldMs := 3000 -}}
+{{- if and (hasKey $s "abortDrainHoldMs") (not (kindIs "invalid" (index $s "abortDrainHoldMs"))) -}}
+  {{- $abortDrainHoldMs = index $s "abortDrainHoldMs" -}}
+{{- end -}}
+{{- $abortDrainHoldHeavyMs := 8000 -}}
+{{- if and (hasKey $s "abortDrainHoldHeavyMs") (not (kindIs "invalid" (index $s "abortDrainHoldHeavyMs"))) -}}
+  {{- $abortDrainHoldHeavyMs = index $s "abortDrainHoldHeavyMs" -}}
+{{- end -}}
+{{- $maxLaunches := 50 -}}
+{{- if and (hasKey $s "maxLaunches") (not (kindIs "invalid" (index $s "maxLaunches"))) -}}
+  {{- $maxLaunches = index $s "maxLaunches" -}}
+{{- end -}}
+{{- $maxEstimatedItems := 8000 -}}
+{{- if and (hasKey $s "maxEstimatedItems") (not (kindIs "invalid" (index $s "maxEstimatedItems"))) -}}
+  {{- $maxEstimatedItems = int (index $s "maxEstimatedItems") -}}
+{{- end -}}
+{{- $anchorPostCheck := true -}}
+{{- if and (hasKey $s "anchorPostCheck") (not (kindIs "invalid" (index $s "anchorPostCheck"))) -}}
+  {{- $anchorPostCheck = eq (toString (index $s "anchorPostCheck")) "true" -}}
+{{- end -}}
+{{- $facetsEnabled := true -}}
+{{- if and (hasKey $s "facetsEnabled") (not (kindIs "invalid" (index $s "facetsEnabled"))) -}}
+  {{- $facetsEnabled = eq (toString (index $s "facetsEnabled")) "true" -}}
+{{- end -}}
+{{- if and $anySearchEnabled (eq $coordMode "single-pod") (gt (int .Values.replicaCount) 1) -}}
+{{- fail "search.enabled=true with coordinationMode=single-pod requires replicaCount <= 1 to guarantee global upstream search concurrency = 1 (Decision 3c)." -}}
+{{- end -}}
+{{- if and $anySearchEnabled (lt $maxConc 1) -}}
+{{- fail "search.maxConcurrent must be an integer >= 1." -}}
+{{- end -}}
+{{- if and $anySearchEnabled (gt $maxConc 1) (not $allowUnverified) -}}
+{{- fail "search.maxConcurrent > 1 requires explicit search.allowUnverifiedConcurrency=true after staging ingestion soak verification." -}}
+{{- end -}}
+{{- if and $anySearchEnabled (lt $maxEstimatedItems 500) -}}
+{{- fail "search.maxEstimatedItems must be an integer >= 500." -}}
+{{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6,6 +68,10 @@ metadata:
     {{- include "rp-portfolio.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  {{- if and $searchEnabled (eq $coordMode "single-pod") }}
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "rp-portfolio.selectorLabels" . | nindent 6 }}
@@ -17,6 +83,8 @@ spec:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       automountServiceAccountToken: false
+      # 40s = 5s preStop endpoint drain (DEF-QA-S2-005 / H-04) + 27s BFF shutdown guard (24s active search & DRAIN_HOLD) + 8s headroom.
+      terminationGracePeriodSeconds: 40
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -60,10 +128,59 @@ spec:
               value: {{ .Values.bff.scanMaxMs | quote }}
             - name: ADMIN_SEE_ALL_PROJECTS
               value: {{ .Values.bff.adminSeeAllProjects | quote }}
+            - name: ENABLE_CROSS_LAUNCH_SEARCH
+              value: {{ $searchEnabled | quote }}
+            - name: SEARCH_ALLOWED_PROJECTS
+              value: {{ (ternary "" (index $s "allowedProjects") (or (not (hasKey $s "allowedProjects")) (kindIs "invalid" (index $s "allowedProjects")))) | toString | quote }}
+            - name: SEARCH_COORDINATION_MODE
+              value: {{ $coordMode | quote }}
+            - name: SEARCH_MAX_CONCURRENT
+              value: {{ $maxConc | quote }}
+            - name: SEARCH_ALLOW_UNVERIFIED_CONCURRENCY
+              value: {{ $allowUnverified | quote }}
+            - name: SEARCH_RETRY_AFTER_SECONDS
+              value: {{ (ternary 2 (index $s "retryAfterSeconds") (or (not (hasKey $s "retryAfterSeconds")) (kindIs "invalid" (index $s "retryAfterSeconds")))) | quote }}
+            - name: SEARCH_UPSTREAM_TIMEOUT_MS
+              value: {{ (ternary 10000 (index $s "upstreamTimeoutMs") (or (not (hasKey $s "upstreamTimeoutMs")) (kindIs "invalid" (index $s "upstreamTimeoutMs")))) | quote }}
+            - name: SEARCH_TOTAL_DEADLINE_MS
+              value: {{ (ternary 12000 (index $s "totalDeadlineMs") (or (not (hasKey $s "totalDeadlineMs")) (kindIs "invalid" (index $s "totalDeadlineMs")))) | quote }}
+            - name: SEARCH_ABORT_DRAIN_HOLD_MS
+              value: {{ $abortDrainHoldMs | quote }}
+            - name: SEARCH_ABORT_DRAIN_HOLD_HEAVY_MS
+              value: {{ $abortDrainHoldHeavyMs | quote }}
+            - name: SEARCH_MAX_LAUNCHES
+              value: {{ $maxLaunches | quote }}
+            - name: SEARCH_MAX_ESTIMATED_ITEMS
+              value: {{ $maxEstimatedItems | quote }}
+            - name: SEARCH_ANCHOR_HORIZON_LIMIT
+              value: {{ (ternary 2000 (index $s "anchorHorizonLimit") (or (not (hasKey $s "anchorHorizonLimit")) (kindIs "invalid" (index $s "anchorHorizonLimit")))) | quote }}
+            - name: SEARCH_MAX_UPSTREAM_URL_BYTES
+              value: {{ (ternary 4096 (index $s "maxUpstreamUrlBytes") (or (not (hasKey $s "maxUpstreamUrlBytes")) (kindIs "invalid" (index $s "maxUpstreamUrlBytes")))) | quote }}
+            - name: SEARCH_PATH_D_MAX_LAUNCHES
+              value: {{ (ternary 18 (index $s "pathDMaxLaunches") (or (not (hasKey $s "pathDMaxLaunches")) (kindIs "invalid" (index $s "pathDMaxLaunches")))) | quote }}
+            - name: SEARCH_MAX_SCAN_PAGES
+              value: {{ (ternary 5 (index $s "maxScanPages") (or (not (hasKey $s "maxScanPages")) (kindIs "invalid" (index $s "maxScanPages")))) | quote }}
+            - name: SEARCH_MAX_SCAN_ROWS
+              value: {{ (ternary 500 (index $s "maxScanRows") (or (not (hasKey $s "maxScanRows")) (kindIs "invalid" (index $s "maxScanRows")))) | quote }}
+            - name: SEARCH_ANCHOR_FILTER_NAME
+              value: {{ (ternary "qi-all-default-launches" (index $s "anchorFilterName") (or (not (hasKey $s "anchorFilterName")) (kindIs "invalid" (index $s "anchorFilterName")))) | toString | quote }}
+            - name: SEARCH_ANCHOR_POSTCHECK
+              value: {{ $anchorPostCheck | quote }}
+            - name: SEARCH_EXPECTED_ANCHOR_PROJECTS
+              value: {{ (ternary "" (index $s "expectedAnchorProjects") (or (not (hasKey $s "expectedAnchorProjects")) (kindIs "invalid" (index $s "expectedAnchorProjects")))) | toString | quote }}
+            - name: SEARCH_FACETS_ENABLED
+              value: {{ $facetsEnabled | quote }}
+            - name: SEARCH_SESSION_TTL_MS
+              value: {{ (ternary 300000 (index $s "sessionTtlMs") (or (not (hasKey $s "sessionTtlMs")) (kindIs "invalid" (index $s "sessionTtlMs")))) | quote }}
           volumeMounts:
             - name: config
               mountPath: /etc/portfolio
               readOnly: true
+          # DEF-QA-S2-005 (H-04): allow EndpointSlice + Traefik route drain BEFORE Node receives SIGTERM.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 5"]
           readinessProbe:
             httpGet:
               path: {{ printf "%s/healthz" (trimSuffix "/" .Values.ingress.path) | quote }}
