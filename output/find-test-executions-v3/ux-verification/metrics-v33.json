@@ -1,0 +1,5296 @@
+{
+  "meta": {
+    "passVersion": "V3.3.1-surgical-polish-reverification",
+    "timestamp": "2026-12-06T09:52:11.171Z",
+    "nodeVersion": "v22.14.0",
+    "chromeExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "chromeVersion": "158.0.8127.108",
+    "serverRoot": "/Users/nick/Documents/rp-portfolio-discovery/output/find-test-executions-v3",
+    "zoomMethod": "Playwright browser context { viewport: { width: Math.round(W/1.25), height: Math.round(H/1.25) }, deviceScaleFactor: 1.25 } -> 1024x576, 1152x720, 1536x864 CSS px (DPR=1.25). Limitation vs native macOS Retina zoom: excludes browser tab/URL chrome, uses base DPR 1x (1.25 vs 2.5 on 2x Retina), sub-pixel hairline rounding may differ <= 1 px."
+  },
+  "hub": {
+    "title": "Find Test Executions — V3.2 Design Integration Hub",
+    "htmlLang": "en-GB",
+    "hasFavicon": true,
+    "ovf1440": 0,
+    "hasLaunchV33": true,
+    "launchV33BottomPx": 625,
+    "launchV33AboveFold": true,
+    "hasCompareV321": true,
+    "rawBackticks": [],
+    "linkCount": 27,
+    "allLinks200": true,
+    "failedLinks": [],
+    "ovf1280": 0,
+    "pass": true
+  },
+  "baselineSmoke": {
+    "option-hybrid-final.html": {
+      "rows": 50,
+      "closed": true,
+      "page2": true,
+      "newErrs": 0,
+      "pass": true
+    },
+    "option-a-workspace-sheet.html": {
+      "rows": 50,
+      "closed": true,
+      "page2": true,
+      "newErrs": 0,
+      "pass": true
+    },
+    "option-b-split-drawer.html": {
+      "rows": 50,
+      "closed": true,
+      "page2": true,
+      "newErrs": 0,
+      "pass": true
+    },
+    "option-c-command-focus.html": {
+      "rows": 50,
+      "closed": true,
+      "page2": true,
+      "newErrs": 0,
+      "pass": true
+    }
+  },
+  "abComparison": {
+    "1280x720": {
+      "v33": {
+        "browse": {
+          "vw": 1280,
+          "vh": 720,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1235,
+          "canvasW": 1233,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1233,
+          "tableH": 520,
+          "tablePctVH": 72.2,
+          "tableOverflowPx": 0,
+          "rowsFull": 8,
+          "rowsPart": 1,
+          "rowsEq": 8.75,
+          "avgRowH": 52.5,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 0,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 134,
+          "sumEllipsized": false,
+          "sumText": "1–50 of ≤148 · 20 launches",
+          "covBadgeText": "Verifying",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 2,
+          "visibleUnitCount": 3,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": true,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 23,
+              "right": 465,
+              "width": 441
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 465,
+              "right": 583,
+              "width": 118
+            },
+            {
+              "idx": 2,
+              "key": "executed",
+              "label": "Executed",
+              "left": 583,
+              "right": 695,
+              "width": 112
+            },
+            {
+              "idx": 3,
+              "key": "launch",
+              "label": "Launch",
+              "left": 695,
+              "right": 898,
+              "width": 203
+            },
+            {
+              "idx": 4,
+              "key": "tags",
+              "label": "Differentiating tags",
+              "left": 898,
+              "right": 1213,
+              "width": 314
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1213,
+              "right": 1257,
+              "width": 44
+            }
+          ],
+          "execLeftMinusScenLeftPx": 560,
+          "avgTitleEndToExecPx": 158,
+          "avgScenEmptyRightPx": 32,
+          "avgTagsEmptyRightPx": 71,
+          "count148InChrome": 1,
+          "chromeSummary": "1–50 of ≤148 · 20 launches Verifying Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Page 1 · 1–50 · Click name or double-click row to inspect · Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C spec:iso20022:pacs008"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:batch",
+                "C owner_team:margin-eng"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:contract",
+                "C owner_team:post-trade"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C layer:ui"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L instrument_type:IRS",
+                "L run_type:regression"
+              ],
+              "caseTags": [
+                "C layer:api",
+                "C owner_team:risk-core"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1235,
+          "canvasW": 1233,
+          "docOverflowPx": 0,
+          "leftW": 407,
+          "rightW": 826,
+          "maxProseMeasureW": 782,
+          "logCardW": 782,
+          "logBodyW": 780,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 4,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "101–138 of 138",
+          "splitSumScrollW": 94,
+          "splitSumClientW": 94,
+          "splitSumEllipsized": false,
+          "covBadgeText": "Exact",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(239, 239, 233)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+          "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": 782,
+          "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+          "backInVp": true,
+          "rpInVp": true
+        }
+      },
+      "v321": {
+        "browse": {
+          "vw": 1280,
+          "vh": 720,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1248,
+          "canvasW": 1246,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1246,
+          "tableH": 520,
+          "tablePctVH": 72.2,
+          "tableOverflowPx": 0,
+          "rowsFull": 8,
+          "rowsPart": 1,
+          "rowsEq": 8.69,
+          "avgRowH": 52.7,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 9,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 138,
+          "sumEllipsized": false,
+          "sumText": "Showing 1–50 · at most 148 matches (20 launches)",
+          "covBadgeText": "Up to 148 (verifying)",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 0,
+          "visibleUnitCount": 0,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": false,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Launch",
+            "Differentiating tags",
+            "Executed",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 17,
+              "right": 499,
+              "width": 482
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 499,
+              "right": 603,
+              "width": 104
+            },
+            {
+              "idx": 2,
+              "key": "launch",
+              "label": "Launch",
+              "left": 603,
+              "right": 821,
+              "width": 218
+            },
+            {
+              "idx": 3,
+              "key": "differentiating tags",
+              "label": "Differentiating tags",
+              "left": 821,
+              "right": 1101,
+              "width": 280
+            },
+            {
+              "idx": 4,
+              "key": "executed",
+              "label": "Executed",
+              "left": 1101,
+              "right": 1215,
+              "width": 114
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1215,
+              "right": 1263,
+              "width": 48
+            }
+          ],
+          "execLeftMinusScenLeftPx": 1084,
+          "avgTitleEndToExecPx": 679,
+          "avgScenEmptyRightPx": 68,
+          "avgTagsEmptyRightPx": 149,
+          "count148InChrome": 3,
+          "chromeSummary": "Showing 1–50 · at most 148 matches (20 launches) Up to 148 (verifying) Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Showing 1–50 (≤148 candidates) Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p0"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p1"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p2"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p0"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p1"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1248,
+          "canvasW": 1246,
+          "docOverflowPx": 0,
+          "leftW": 424,
+          "rightW": 822,
+          "maxProseMeasureW": null,
+          "logCardW": 786,
+          "logBodyW": 784,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 4,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "Showing 101–138 · 138 matched (20 launches)",
+          "splitSumScrollW": 264,
+          "splitSumClientW": 206,
+          "splitSumEllipsized": true,
+          "covBadgeText": "Exact count",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(250, 250, 248)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset",
+          "inactiveCardBg": "rgba(0, 0, 0, 0)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": null,
+          "kpiRibbonText": null,
+          "backInVp": true,
+          "rpInVp": true
+        }
+      }
+    },
+    "1440x900": {
+      "v33": {
+        "browse": {
+          "vw": 1440,
+          "vh": 900,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1390,
+          "canvasW": 1388,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1388,
+          "tableH": 700,
+          "tablePctVH": 77.8,
+          "tableOverflowPx": 0,
+          "rowsFull": 13,
+          "rowsPart": 1,
+          "rowsEq": 13.47,
+          "avgRowH": 47.9,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 0,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 134,
+          "sumEllipsized": false,
+          "sumText": "1–50 of ≤148 · 20 launches",
+          "covBadgeText": "Verifying",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 2,
+          "visibleUnitCount": 3,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": true,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 26,
+              "right": 557,
+              "width": 531
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 557,
+              "right": 675,
+              "width": 118
+            },
+            {
+              "idx": 2,
+              "key": "executed",
+              "label": "Executed",
+              "left": 675,
+              "right": 787,
+              "width": 112
+            },
+            {
+              "idx": 3,
+              "key": "launch",
+              "label": "Launch",
+              "left": 787,
+              "right": 1016,
+              "width": 229
+            },
+            {
+              "idx": 4,
+              "key": "tags",
+              "label": "Differentiating tags",
+              "left": 1016,
+              "right": 1370,
+              "width": 354
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1370,
+              "right": 1414,
+              "width": 44
+            }
+          ],
+          "execLeftMinusScenLeftPx": 649,
+          "avgTitleEndToExecPx": 228,
+          "avgScenEmptyRightPx": 102,
+          "avgTagsEmptyRightPx": 110,
+          "count148InChrome": 1,
+          "chromeSummary": "1–50 of ≤148 · 20 launches Verifying Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Page 1 · 1–50 · Click name or double-click row to inspect · Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C spec:iso20022:pacs008"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:batch",
+                "C owner_team:margin-eng"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:contract",
+                "C owner_team:post-trade"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C layer:ui"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L instrument_type:IRS",
+                "L run_type:regression"
+              ],
+              "caseTags": [
+                "C layer:api",
+                "C owner_team:risk-core"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1390,
+          "canvasW": 1388,
+          "docOverflowPx": 0,
+          "leftW": 458,
+          "rightW": 930,
+          "maxProseMeasureW": 886,
+          "logCardW": 886,
+          "logBodyW": 884,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 6,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "101–138 of 138",
+          "splitSumScrollW": 94,
+          "splitSumClientW": 94,
+          "splitSumEllipsized": false,
+          "covBadgeText": "Exact",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(239, 239, 233)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+          "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": 886,
+          "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+          "backInVp": true,
+          "rpInVp": true
+        }
+      },
+      "v321": {
+        "browse": {
+          "vw": 1440,
+          "vh": 900,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1404,
+          "canvasW": 1402,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1402,
+          "tableH": 700,
+          "tablePctVH": 77.8,
+          "tableOverflowPx": 0,
+          "rowsFull": 12,
+          "rowsPart": 1,
+          "rowsEq": 12.71,
+          "avgRowH": 51.4,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 13,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 138,
+          "sumEllipsized": false,
+          "sumText": "Showing 1–50 · at most 148 matches (20 launches)",
+          "covBadgeText": "Up to 148 (verifying)",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 0,
+          "visibleUnitCount": 0,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": false,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Launch",
+            "Differentiating tags",
+            "Executed",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 19,
+              "right": 594,
+              "width": 575
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 594,
+              "right": 698,
+              "width": 104
+            },
+            {
+              "idx": 2,
+              "key": "launch",
+              "label": "Launch",
+              "left": 698,
+              "right": 944,
+              "width": 245
+            },
+            {
+              "idx": 3,
+              "key": "differentiating tags",
+              "label": "Differentiating tags",
+              "left": 944,
+              "right": 1259,
+              "width": 315
+            },
+            {
+              "idx": 4,
+              "key": "executed",
+              "label": "Executed",
+              "left": 1259,
+              "right": 1373,
+              "width": 114
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1373,
+              "right": 1421,
+              "width": 48
+            }
+          ],
+          "execLeftMinusScenLeftPx": 1240,
+          "avgTitleEndToExecPx": 814,
+          "avgScenEmptyRightPx": 141,
+          "avgTagsEmptyRightPx": 184,
+          "count148InChrome": 3,
+          "chromeSummary": "Showing 1–50 · at most 148 matches (20 launches) Up to 148 (verifying) Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Showing 1–50 (≤148 candidates) Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p0"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p1"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p2"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L eod-critical"
+              ],
+              "caseTags": [
+                "C priority:p0"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p1"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1404,
+          "canvasW": 1402,
+          "docOverflowPx": 0,
+          "leftW": 477,
+          "rightW": 925,
+          "maxProseMeasureW": null,
+          "logCardW": 889,
+          "logBodyW": 887,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 6,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "Showing 101–138 · 138 matched (20 launches)",
+          "splitSumScrollW": 264,
+          "splitSumClientW": 259,
+          "splitSumEllipsized": true,
+          "covBadgeText": "Exact count",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(250, 250, 248)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset",
+          "inactiveCardBg": "rgba(0, 0, 0, 0)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": null,
+          "kpiRibbonText": null,
+          "backInVp": true,
+          "rpInVp": true
+        }
+      }
+    },
+    "1728x1117": {
+      "v33": {
+        "browse": {
+          "vw": 1728,
+          "vh": 1117,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1668,
+          "canvasW": 1666,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1666,
+          "tableH": 874,
+          "tablePctVH": 78.2,
+          "tableOverflowPx": 0,
+          "rowsFull": 18,
+          "rowsPart": 1,
+          "rowsEq": 18.18,
+          "avgRowH": 46.2,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 0,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 134,
+          "sumEllipsized": false,
+          "sumText": "1–50 of ≤148 · 20 launches",
+          "covBadgeText": "Verifying",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 2,
+          "visibleUnitCount": 3,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": true,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 31,
+              "right": 723,
+              "width": 692
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 723,
+              "right": 841,
+              "width": 118
+            },
+            {
+              "idx": 2,
+              "key": "executed",
+              "label": "Executed",
+              "left": 841,
+              "right": 953,
+              "width": 112
+            },
+            {
+              "idx": 3,
+              "key": "launch",
+              "label": "Launch",
+              "left": 953,
+              "right": 1228,
+              "width": 275
+            },
+            {
+              "idx": 4,
+              "key": "tags",
+              "label": "Differentiating tags",
+              "left": 1228,
+              "right": 1653,
+              "width": 425
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1653,
+              "right": 1697,
+              "width": 44
+            }
+          ],
+          "execLeftMinusScenLeftPx": 810,
+          "avgTitleEndToExecPx": 358,
+          "avgScenEmptyRightPx": 232,
+          "avgTagsEmptyRightPx": 181,
+          "count148InChrome": 1,
+          "chromeSummary": "1–50 of ≤148 · 20 launches Verifying Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Page 1 · 1–50 · Click name or double-click row to inspect · Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C spec:iso20022:pacs008"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:batch",
+                "C owner_team:margin-eng"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:contract",
+                "C owner_team:post-trade"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C layer:ui"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L instrument_type:IRS",
+                "L run_type:regression"
+              ],
+              "caseTags": [
+                "C layer:api",
+                "C owner_team:risk-core"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1668,
+          "canvasW": 1666,
+          "docOverflowPx": 0,
+          "leftW": 512,
+          "rightW": 1154,
+          "maxProseMeasureW": 980,
+          "logCardW": 980,
+          "logBodyW": 978,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 8,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "101–138 of 138",
+          "splitSumScrollW": 94,
+          "splitSumClientW": 94,
+          "splitSumEllipsized": false,
+          "covBadgeText": "Exact",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(239, 239, 233)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+          "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": 980,
+          "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+          "backInVp": true,
+          "rpInVp": true
+        }
+      },
+      "v321": {
+        "browse": {
+          "vw": 1728,
+          "vh": 1117,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1685,
+          "canvasW": 1683,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1683,
+          "tableH": 894,
+          "tablePctVH": 80,
+          "tableOverflowPx": 0,
+          "rowsFull": 17,
+          "rowsPart": 1,
+          "rowsEq": 17.37,
+          "avgRowH": 49.8,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 18,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 138,
+          "sumEllipsized": false,
+          "sumText": "Showing 1–50 · at most 148 matches (20 launches)",
+          "covBadgeText": "Up to 148 (verifying)",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 0,
+          "visibleUnitCount": 0,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": false,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Launch",
+            "Differentiating tags",
+            "Executed",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 23,
+              "right": 766,
+              "width": 744
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 766,
+              "right": 870,
+              "width": 104
+            },
+            {
+              "idx": 2,
+              "key": "launch",
+              "label": "Launch",
+              "left": 870,
+              "right": 1165,
+              "width": 294
+            },
+            {
+              "idx": 3,
+              "key": "differentiating tags",
+              "label": "Differentiating tags",
+              "left": 1165,
+              "right": 1543,
+              "width": 379
+            },
+            {
+              "idx": 4,
+              "key": "executed",
+              "label": "Executed",
+              "left": 1543,
+              "right": 1657,
+              "width": 114
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1657,
+              "right": 1705,
+              "width": 48
+            }
+          ],
+          "execLeftMinusScenLeftPx": 1520,
+          "avgTitleEndToExecPx": 1062,
+          "avgScenEmptyRightPx": 277,
+          "avgTagsEmptyRightPx": 111,
+          "count148InChrome": 3,
+          "chromeSummary": "Showing 1–50 · at most 148 matches (20 launches) Up to 148 (verifying) Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Showing 1–50 (≤148 candidates) Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C spec:iso20022:pacs008"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p1",
+                "C layer:batch"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p2",
+                "C layer:contract"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C layer:ui"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L build:rel:2026.12.05-rc1",
+                "L instrument_type:IRS"
+              ],
+              "caseTags": [
+                "C priority:p1",
+                "C layer:api"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1685,
+          "canvasW": 1683,
+          "docOverflowPx": 0,
+          "leftW": 540,
+          "rightW": 1143,
+          "maxProseMeasureW": null,
+          "logCardW": 1107,
+          "logBodyW": 1105,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 9,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "Showing 101–138 · 138 matched (20 launches)",
+          "splitSumScrollW": 264,
+          "splitSumClientW": 264,
+          "splitSumEllipsized": false,
+          "covBadgeText": "Exact count",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(250, 250, 248)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset",
+          "inactiveCardBg": "rgba(0, 0, 0, 0)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": null,
+          "kpiRibbonText": null,
+          "backInVp": true,
+          "rpInVp": true
+        }
+      }
+    },
+    "1920x1080": {
+      "v33": {
+        "browse": {
+          "vw": 1920,
+          "vh": 1080,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1680,
+          "canvasW": 1678,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1678,
+          "tableH": 874,
+          "tablePctVH": 80.9,
+          "tableOverflowPx": 0,
+          "rowsFull": 18,
+          "rowsPart": 1,
+          "rowsEq": 18.18,
+          "avgRowH": 46.2,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 0,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 134,
+          "sumEllipsized": false,
+          "sumText": "1–50 of ≤148 · 20 launches",
+          "covBadgeText": "Verifying",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 2,
+          "visibleUnitCount": 3,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": true,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 121,
+              "right": 820,
+              "width": 699
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 820,
+              "right": 938,
+              "width": 118
+            },
+            {
+              "idx": 2,
+              "key": "executed",
+              "label": "Executed",
+              "left": 938,
+              "right": 1050,
+              "width": 112
+            },
+            {
+              "idx": 3,
+              "key": "launch",
+              "label": "Launch",
+              "left": 1050,
+              "right": 1327,
+              "width": 277
+            },
+            {
+              "idx": 4,
+              "key": "tags",
+              "label": "Differentiating tags",
+              "left": 1327,
+              "right": 1755,
+              "width": 428
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1755,
+              "right": 1799,
+              "width": 44
+            }
+          ],
+          "execLeftMinusScenLeftPx": 817,
+          "avgTitleEndToExecPx": 364,
+          "avgScenEmptyRightPx": 238,
+          "avgTagsEmptyRightPx": 184,
+          "count148InChrome": 1,
+          "chromeSummary": "1–50 of ≤148 · 20 launches Verifying Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Page 1 · 1–50 · Click name or double-click row to inspect · Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C spec:iso20022:pacs008"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:batch",
+                "C owner_team:margin-eng"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C layer:contract",
+                "C owner_team:post-trade"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L run_type:system",
+                "L env:sit"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C layer:ui"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L instrument_type:IRS",
+                "L run_type:regression"
+              ],
+              "caseTags": [
+                "C layer:api",
+                "C owner_team:risk-core"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1680,
+          "canvasW": 1678,
+          "docOverflowPx": 0,
+          "leftW": 512,
+          "rightW": 1166,
+          "maxProseMeasureW": 980,
+          "logCardW": 980,
+          "logBodyW": 978,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 8,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "101–138 of 138",
+          "splitSumScrollW": 94,
+          "splitSumClientW": 94,
+          "splitSumEllipsized": false,
+          "covBadgeText": "Exact",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(239, 239, 233)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+          "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": 980,
+          "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+          "backInVp": true,
+          "rpInVp": true
+        }
+      },
+      "v321": {
+        "browse": {
+          "vw": 1920,
+          "vh": 1080,
+          "docOverflowPx": 0,
+          "layoutMode": "browse",
+          "sheetW": 1800,
+          "canvasW": 1798,
+          "headerH": 111,
+          "band3H": 34,
+          "tableW": 1798,
+          "tableH": 880,
+          "tablePctVH": 81.5,
+          "tableOverflowPx": 0,
+          "rowsFull": 17,
+          "rowsPart": 0,
+          "rowsEq": 17,
+          "avgRowH": 49.8,
+          "rpClip": 0,
+          "mixedLC": 0,
+          "statusWraps": 17,
+          "execMaxLines": 2,
+          "clippedHdr": [],
+          "dupTestIds": [],
+          "sortW": 138,
+          "sumEllipsized": false,
+          "sumText": "Showing 1–50 · at most 148 matches (20 launches)",
+          "covBadgeText": "Up to 148 (verifying)",
+          "hasObjectObject": false,
+          "trailingOrphanAnd": false,
+          "visibleAndCount": 0,
+          "visibleUnitCount": 0,
+          "overflowBtnText": null,
+          "pillNextOverlap": 0,
+          "totalRenderedRows": 50
+        },
+        "scan": {
+          "isV33": false,
+          "colOrder": [
+            "Scenario",
+            "Status",
+            "Launch",
+            "Differentiating tags",
+            "Executed",
+            "RP"
+          ],
+          "cols": [
+            {
+              "idx": 0,
+              "key": "scenario",
+              "label": "Scenario",
+              "left": 61,
+              "right": 874,
+              "width": 813
+            },
+            {
+              "idx": 1,
+              "key": "status",
+              "label": "Status",
+              "left": 874,
+              "right": 978,
+              "width": 104
+            },
+            {
+              "idx": 2,
+              "key": "launch",
+              "label": "Launch",
+              "left": 978,
+              "right": 1292,
+              "width": 315
+            },
+            {
+              "idx": 3,
+              "key": "differentiating tags",
+              "label": "Differentiating tags",
+              "left": 1292,
+              "right": 1697,
+              "width": 405
+            },
+            {
+              "idx": 4,
+              "key": "executed",
+              "label": "Executed",
+              "left": 1697,
+              "right": 1811,
+              "width": 114
+            },
+            {
+              "idx": 5,
+              "key": "rp",
+              "label": "RP",
+              "left": 1811,
+              "right": 1859,
+              "width": 48
+            }
+          ],
+          "execLeftMinusScenLeftPx": 1636,
+          "avgTitleEndToExecPx": 1163,
+          "avgScenEmptyRightPx": 332,
+          "avgTagsEmptyRightPx": 137,
+          "count148InChrome": 3,
+          "chromeSummary": "Showing 1–50 · at most 148 matches (20 launches) Up to 148 (verifying) Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+          "chromeFooter": "Showing 1–50 (≤148 candidates) Mock dataset (324 simulated rows)",
+          "sampleTags": [
+            {
+              "row": "fte-row-4301-91001",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C spec:iso20022:pacs008"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91002",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p1",
+                "C layer:batch"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91003",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p2",
+                "C layer:contract"
+              ]
+            },
+            {
+              "row": "fte-row-4301-91004",
+              "launchTags": [
+                "L eod-critical",
+                "L build:rel:2026.12.05-rc1"
+              ],
+              "caseTags": [
+                "C priority:p0",
+                "C layer:ui"
+              ]
+            },
+            {
+              "row": "fte-row-4302-91005",
+              "launchTags": [
+                "L build:rel:2026.12.05-rc1",
+                "L instrument_type:IRS"
+              ],
+              "caseTags": [
+                "C priority:p1",
+                "C layer:api"
+              ]
+            }
+          ]
+        },
+        "detail": {
+          "layoutMode": "split",
+          "sheetW": 1800,
+          "canvasW": 1798,
+          "docOverflowPx": 0,
+          "leftW": 540,
+          "rightW": 1258,
+          "maxProseMeasureW": null,
+          "logCardW": 1222,
+          "logBodyW": 1220,
+          "stickyFootH": 41,
+          "leftVisibleFullRows": 9,
+          "leftVisiblePartialRows": 1,
+          "leftCTagsChecked": 12,
+          "leftCTagsTruncated": [],
+          "splitSumText": "Showing 101–138 · 138 matched (20 launches)",
+          "splitSumScrollW": 264,
+          "splitSumClientW": 264,
+          "splitSumEllipsized": false,
+          "covBadgeText": "Exact count",
+          "h2BoxShadow": "none",
+          "hasIdentityTestId": true,
+          "leftRailBg": "rgb(250, 250, 248)",
+          "scrollBg": "rgba(0, 0, 0, 0)",
+          "activeCardBg": "rgb(255, 255, 255)",
+          "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset",
+          "inactiveCardBg": "rgba(0, 0, 0, 0)",
+          "inspectorBg": "rgb(255, 255, 255)",
+          "kpiRibbonW": null,
+          "kpiRibbonText": null,
+          "backInVp": true,
+          "rpInVp": true
+        }
+      }
+    }
+  },
+  "viewportMatrix": [
+    {
+      "viewportId": "1280x720",
+      "phys": "1280x720",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "flagship",
+      "vw": 1280,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1235,
+      "canvasW": 1233,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1233,
+      "tableH": 520,
+      "tablePctVH": 72.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 8,
+      "rowsPart": 1,
+      "rowsEq": 8.75,
+      "avgRowH": 52.5,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1280x720",
+      "phys": "1280x720",
+      "zoomPct": 100,
+      "harness": "open",
+      "preset": "flagship",
+      "vw": 1280,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1235,
+      "canvasW": 1233,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1233,
+      "tableH": 490,
+      "tablePctVH": 68.1,
+      "tableOverflowPx": 0,
+      "rowsFull": 8,
+      "rowsPart": 0,
+      "rowsEq": 8,
+      "avgRowH": 52.5,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1280x720",
+      "phys": "1280x720",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "orQuery",
+      "vw": 1280,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1235,
+      "canvasW": 1233,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1233,
+      "tableH": 520,
+      "tablePctVH": 72.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 8,
+      "rowsPart": 1,
+      "rowsEq": 8.75,
+      "avgRowH": 52.5,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤113 · 15 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 3,
+      "visibleUnitCount": 4,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1280x720",
+      "phys": "1280x720",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "heavy",
+      "vw": 1280,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1235,
+      "canvasW": 1233,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1233,
+      "tableH": 520,
+      "tablePctVH": 72.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 1,
+      "rowsPart": 0,
+      "rowsEq": 1,
+      "avgRowH": 62.3,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–1 of 1 · 1 launch",
+      "covBadgeText": "Exact",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 3,
+      "visibleUnitCount": 4,
+      "overflowBtnText": "+8 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 1,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900",
+      "phys": "1440x900",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "flagship",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1390,
+      "canvasW": 1388,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1388,
+      "tableH": 700,
+      "tablePctVH": 77.8,
+      "tableOverflowPx": 0,
+      "rowsFull": 13,
+      "rowsPart": 1,
+      "rowsEq": 13.47,
+      "avgRowH": 47.9,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900",
+      "phys": "1440x900",
+      "zoomPct": 100,
+      "harness": "open",
+      "preset": "flagship",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1390,
+      "canvasW": 1388,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1388,
+      "tableH": 670,
+      "tablePctVH": 74.4,
+      "tableOverflowPx": 0,
+      "rowsFull": 12,
+      "rowsPart": 1,
+      "rowsEq": 12.79,
+      "avgRowH": 47.9,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900",
+      "phys": "1440x900",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "orQuery",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1390,
+      "canvasW": 1388,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1388,
+      "tableH": 700,
+      "tablePctVH": 77.8,
+      "tableOverflowPx": 0,
+      "rowsFull": 13,
+      "rowsPart": 1,
+      "rowsEq": 13.47,
+      "avgRowH": 47.9,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤113 · 15 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 3,
+      "visibleUnitCount": 4,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900",
+      "phys": "1440x900",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "heavy",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1390,
+      "canvasW": 1388,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1388,
+      "tableH": 700,
+      "tablePctVH": 77.8,
+      "tableOverflowPx": 0,
+      "rowsFull": 1,
+      "rowsPart": 0,
+      "rowsEq": 1,
+      "avgRowH": 46.8,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–1 of 1 · 1 launch",
+      "covBadgeText": "Exact",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 4,
+      "visibleUnitCount": 5,
+      "overflowBtnText": "+7 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 1,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1728x1117",
+      "phys": "1728x1117",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "flagship",
+      "vw": 1728,
+      "vh": 1117,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1668,
+      "canvasW": 1666,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1666,
+      "tableH": 874,
+      "tablePctVH": 78.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 18,
+      "rowsPart": 1,
+      "rowsEq": 18.18,
+      "avgRowH": 46.2,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1728x1117",
+      "phys": "1728x1117",
+      "zoomPct": 100,
+      "harness": "open",
+      "preset": "flagship",
+      "vw": 1728,
+      "vh": 1117,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1668,
+      "canvasW": 1666,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1666,
+      "tableH": 874,
+      "tablePctVH": 78.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 18,
+      "rowsPart": 1,
+      "rowsEq": 18.18,
+      "avgRowH": 46.2,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1728x1117",
+      "phys": "1728x1117",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "orQuery",
+      "vw": 1728,
+      "vh": 1117,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1668,
+      "canvasW": 1666,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1666,
+      "tableH": 874,
+      "tablePctVH": 78.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 18,
+      "rowsPart": 1,
+      "rowsEq": 18.18,
+      "avgRowH": 46.2,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤113 · 15 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 3,
+      "visibleUnitCount": 4,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1728x1117",
+      "phys": "1728x1117",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "heavy",
+      "vw": 1728,
+      "vh": 1117,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1668,
+      "canvasW": 1666,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1666,
+      "tableH": 874,
+      "tablePctVH": 78.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 1,
+      "rowsPart": 0,
+      "rowsEq": 1,
+      "avgRowH": 46.8,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–1 of 1 · 1 launch",
+      "covBadgeText": "Exact",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 6,
+      "visibleUnitCount": 7,
+      "overflowBtnText": "+5 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 1,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080",
+      "phys": "1920x1080",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "flagship",
+      "vw": 1920,
+      "vh": 1080,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1680,
+      "canvasW": 1678,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1678,
+      "tableH": 874,
+      "tablePctVH": 80.9,
+      "tableOverflowPx": 0,
+      "rowsFull": 18,
+      "rowsPart": 1,
+      "rowsEq": 18.18,
+      "avgRowH": 46.2,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080",
+      "phys": "1920x1080",
+      "zoomPct": 100,
+      "harness": "open",
+      "preset": "flagship",
+      "vw": 1920,
+      "vh": 1080,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1680,
+      "canvasW": 1678,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1678,
+      "tableH": 850,
+      "tablePctVH": 78.7,
+      "tableOverflowPx": 0,
+      "rowsFull": 17,
+      "rowsPart": 1,
+      "rowsEq": 17.62,
+      "avgRowH": 46.2,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080",
+      "phys": "1920x1080",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "orQuery",
+      "vw": 1920,
+      "vh": 1080,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1680,
+      "canvasW": 1678,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1678,
+      "tableH": 874,
+      "tablePctVH": 80.9,
+      "tableOverflowPx": 0,
+      "rowsFull": 18,
+      "rowsPart": 1,
+      "rowsEq": 18.18,
+      "avgRowH": 46.2,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤113 · 15 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 3,
+      "visibleUnitCount": 4,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080",
+      "phys": "1920x1080",
+      "zoomPct": 100,
+      "harness": "collapsed",
+      "preset": "heavy",
+      "vw": 1920,
+      "vh": 1080,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1680,
+      "canvasW": 1678,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1678,
+      "tableH": 874,
+      "tablePctVH": 80.9,
+      "tableOverflowPx": 0,
+      "rowsFull": 1,
+      "rowsPart": 0,
+      "rowsEq": 1,
+      "avgRowH": 46.8,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–1 of 1 · 1 launch",
+      "covBadgeText": "Exact",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 6,
+      "visibleUnitCount": 7,
+      "overflowBtnText": "+5 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 1,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "phys": "1280x720",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "flagship",
+      "vw": 1024,
+      "vh": 576,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1016,
+      "canvasW": 1014,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1014,
+      "tableH": 382,
+      "tablePctVH": 66.3,
+      "tableOverflowPx": 0,
+      "rowsFull": 5,
+      "rowsPart": 1,
+      "rowsEq": 5.31,
+      "avgRowH": 63.3,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": true,
+      "clean": true
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "phys": "1280x720",
+      "zoomPct": 125,
+      "harness": "open",
+      "preset": "flagship",
+      "vw": 1024,
+      "vh": 576,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1016,
+      "canvasW": 1014,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1014,
+      "tableH": 352,
+      "tablePctVH": 61.1,
+      "tableOverflowPx": 0,
+      "rowsFull": 4,
+      "rowsPart": 1,
+      "rowsEq": 4.87,
+      "avgRowH": 63.3,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": true,
+      "clean": true
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "phys": "1280x720",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "orQuery",
+      "vw": 1024,
+      "vh": 576,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1016,
+      "canvasW": 1014,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1014,
+      "tableH": 382,
+      "tablePctVH": 66.3,
+      "tableOverflowPx": 0,
+      "rowsFull": 5,
+      "rowsPart": 1,
+      "rowsEq": 5.31,
+      "avgRowH": 63.3,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤113 · 15 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": "+1 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": true,
+      "clean": true
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "phys": "1280x720",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "heavy",
+      "vw": 1024,
+      "vh": 576,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1016,
+      "canvasW": 1014,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1014,
+      "tableH": 382,
+      "tablePctVH": 66.3,
+      "tableOverflowPx": 0,
+      "rowsFull": 1,
+      "rowsPart": 0,
+      "rowsEq": 1,
+      "avgRowH": 62.3,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–1 of 1 · 1 launch",
+      "covBadgeText": "Exact",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": "+9 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 1,
+      "allowStatWrap": true,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "phys": "1440x900",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "flagship",
+      "vw": 1152,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1112,
+      "canvasW": 1110,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1110,
+      "tableH": 520,
+      "tablePctVH": 72.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 7,
+      "rowsPart": 1,
+      "rowsEq": 7.1,
+      "avgRowH": 58.6,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "phys": "1440x900",
+      "zoomPct": 125,
+      "harness": "open",
+      "preset": "flagship",
+      "vw": 1152,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1112,
+      "canvasW": 1110,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1110,
+      "tableH": 490,
+      "tablePctVH": 68.1,
+      "tableOverflowPx": 0,
+      "rowsFull": 6,
+      "rowsPart": 1,
+      "rowsEq": 6.74,
+      "avgRowH": 58.6,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "phys": "1440x900",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "orQuery",
+      "vw": 1152,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1112,
+      "canvasW": 1110,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1110,
+      "tableH": 520,
+      "tablePctVH": 72.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 7,
+      "rowsPart": 1,
+      "rowsEq": 7.1,
+      "avgRowH": 58.6,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤113 · 15 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": "+1 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "phys": "1440x900",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "heavy",
+      "vw": 1152,
+      "vh": 720,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1112,
+      "canvasW": 1110,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1110,
+      "tableH": 520,
+      "tablePctVH": 72.2,
+      "tableOverflowPx": 0,
+      "rowsFull": 1,
+      "rowsPart": 0,
+      "rowsEq": 1,
+      "avgRowH": 62.3,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–1 of 1 · 1 launch",
+      "covBadgeText": "Exact",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": "+9 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 1,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "phys": "1920x1080",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "flagship",
+      "vw": 1536,
+      "vh": 864,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1482,
+      "canvasW": 1480,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1480,
+      "tableH": 664,
+      "tablePctVH": 76.9,
+      "tableOverflowPx": 0,
+      "rowsFull": 12,
+      "rowsPart": 1,
+      "rowsEq": 12.65,
+      "avgRowH": 47.9,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "phys": "1920x1080",
+      "zoomPct": 125,
+      "harness": "open",
+      "preset": "flagship",
+      "vw": 1536,
+      "vh": 864,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1482,
+      "canvasW": 1480,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1480,
+      "tableH": 634,
+      "tablePctVH": 73.4,
+      "tableOverflowPx": 0,
+      "rowsFull": 11,
+      "rowsPart": 1,
+      "rowsEq": 11.95,
+      "avgRowH": 47.9,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 2,
+      "visibleUnitCount": 3,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "phys": "1920x1080",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "orQuery",
+      "vw": 1536,
+      "vh": 864,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1482,
+      "canvasW": 1480,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1480,
+      "tableH": 664,
+      "tablePctVH": 76.9,
+      "tableOverflowPx": 0,
+      "rowsFull": 12,
+      "rowsPart": 1,
+      "rowsEq": 12.65,
+      "avgRowH": 47.9,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–50 of ≤113 · 15 launches",
+      "covBadgeText": "Verifying",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 3,
+      "visibleUnitCount": 4,
+      "overflowBtnText": null,
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 50,
+      "allowStatWrap": false,
+      "clean": true
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "phys": "1920x1080",
+      "zoomPct": 125,
+      "harness": "collapsed",
+      "preset": "heavy",
+      "vw": 1536,
+      "vh": 864,
+      "docOverflowPx": 0,
+      "layoutMode": "browse",
+      "sheetW": 1482,
+      "canvasW": 1480,
+      "headerH": 111,
+      "band3H": 34,
+      "tableW": 1480,
+      "tableH": 664,
+      "tablePctVH": 76.9,
+      "tableOverflowPx": 0,
+      "rowsFull": 1,
+      "rowsPart": 0,
+      "rowsEq": 1,
+      "avgRowH": 46.8,
+      "rpClip": 0,
+      "mixedLC": 0,
+      "statusWraps": 0,
+      "execMaxLines": 2,
+      "clippedHdr": [],
+      "dupTestIds": [],
+      "sortW": 134,
+      "sumEllipsized": false,
+      "sumText": "1–1 of 1 · 1 launch",
+      "covBadgeText": "Exact",
+      "hasObjectObject": false,
+      "trailingOrphanAnd": false,
+      "visibleAndCount": 5,
+      "visibleUnitCount": 6,
+      "overflowBtnText": "+6 more ▾",
+      "pillNextOverlap": 0,
+      "totalRenderedRows": 1,
+      "allowStatWrap": false,
+      "clean": true
+    }
+  ],
+  "popoverAudit": [
+    {
+      "viewportId": "1280x720",
+      "popover": "status",
+      "visible": true,
+      "w": 288,
+      "h": 205,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 7.7
+    },
+    {
+      "viewportId": "1280x720",
+      "popover": "window",
+      "visible": true,
+      "w": 288,
+      "h": 122,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 4
+    },
+    {
+      "viewportId": "1280x720",
+      "popover": "lattr",
+      "visible": true,
+      "w": 356,
+      "h": 313,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 15.6
+    },
+    {
+      "viewportId": "1280x720",
+      "popover": "iattr",
+      "visible": true,
+      "w": 356,
+      "h": 225,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 10.7
+    },
+    {
+      "viewportId": "1440x900",
+      "popover": "status",
+      "visible": true,
+      "w": 288,
+      "h": 205,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 5.1
+    },
+    {
+      "viewportId": "1440x900",
+      "popover": "window",
+      "visible": true,
+      "w": 288,
+      "h": 122,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 2.7
+    },
+    {
+      "viewportId": "1440x900",
+      "popover": "lattr",
+      "visible": true,
+      "w": 356,
+      "h": 313,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 10.3
+    },
+    {
+      "viewportId": "1440x900",
+      "popover": "iattr",
+      "visible": true,
+      "w": 356,
+      "h": 225,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 7
+    },
+    {
+      "viewportId": "1728x1117",
+      "popover": "status",
+      "visible": true,
+      "w": 288,
+      "h": 205,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 3.4
+    },
+    {
+      "viewportId": "1728x1117",
+      "popover": "window",
+      "visible": true,
+      "w": 288,
+      "h": 122,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 1.7
+    },
+    {
+      "viewportId": "1728x1117",
+      "popover": "lattr",
+      "visible": true,
+      "w": 356,
+      "h": 313,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 6.9
+    },
+    {
+      "viewportId": "1728x1117",
+      "popover": "iattr",
+      "visible": true,
+      "w": 356,
+      "h": 225,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 4.7
+    },
+    {
+      "viewportId": "1920x1080",
+      "popover": "status",
+      "visible": true,
+      "w": 288,
+      "h": 205,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 3.4
+    },
+    {
+      "viewportId": "1920x1080",
+      "popover": "window",
+      "visible": true,
+      "w": 288,
+      "h": 122,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 1.7
+    },
+    {
+      "viewportId": "1920x1080",
+      "popover": "lattr",
+      "visible": true,
+      "w": 356,
+      "h": 313,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 6.8
+    },
+    {
+      "viewportId": "1920x1080",
+      "popover": "iattr",
+      "visible": true,
+      "w": 356,
+      "h": 225,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 4.6
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "popover": "status",
+      "visible": true,
+      "w": 288,
+      "h": 205,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 12.8
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "popover": "window",
+      "visible": true,
+      "w": 288,
+      "h": 122,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 6.6
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "popover": "lattr",
+      "visible": true,
+      "w": 356,
+      "h": 313,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 25.6
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "popover": "iattr",
+      "visible": true,
+      "w": 356,
+      "h": 225,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 17.7
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "popover": "status",
+      "visible": true,
+      "w": 288,
+      "h": 205,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 8.6
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "popover": "window",
+      "visible": true,
+      "w": 288,
+      "h": 122,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 4.4
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "popover": "lattr",
+      "visible": true,
+      "w": 356,
+      "h": 313,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 17.2
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "popover": "iattr",
+      "visible": true,
+      "w": 356,
+      "h": 225,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 11.9
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "popover": "status",
+      "visible": true,
+      "w": 288,
+      "h": 205,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 5.1
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "popover": "window",
+      "visible": true,
+      "w": 288,
+      "h": 122,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 2.6
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "popover": "lattr",
+      "visible": true,
+      "w": 356,
+      "h": 313,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 10.1
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "popover": "iattr",
+      "visible": true,
+      "w": 356,
+      "h": 225,
+      "clippedLeftPx": 0,
+      "clippedRightPx": 0,
+      "clippedBottomPx": 0,
+      "occPct": 6.9
+    }
+  ],
+  "detailGeometry": [
+    {
+      "viewportId": "1280x720",
+      "expected": "split",
+      "modeMatchesExpected": true,
+      "layoutMode": "split",
+      "sheetW": 1235,
+      "canvasW": 1233,
+      "docOverflowPx": 0,
+      "leftW": 407,
+      "rightW": 826,
+      "maxProseMeasureW": 782,
+      "logCardW": 782,
+      "logBodyW": 780,
+      "stickyFootH": 41,
+      "leftVisibleFullRows": 4,
+      "leftVisiblePartialRows": 1,
+      "leftCTagsChecked": 12,
+      "leftCTagsTruncated": [],
+      "splitSumText": "101–138 of 138",
+      "splitSumScrollW": 94,
+      "splitSumClientW": 94,
+      "splitSumEllipsized": false,
+      "covBadgeText": "Exact",
+      "h2BoxShadow": "none",
+      "hasIdentityTestId": true,
+      "leftRailBg": "rgb(239, 239, 233)",
+      "scrollBg": "rgba(0, 0, 0, 0)",
+      "activeCardBg": "rgb(255, 255, 255)",
+      "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+      "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+      "inspectorBg": "rgb(255, 255, 255)",
+      "kpiRibbonW": 782,
+      "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+      "backInVp": true,
+      "rpInVp": true
+    },
+    {
+      "viewportId": "1440x900",
+      "expected": "split",
+      "modeMatchesExpected": true,
+      "layoutMode": "split",
+      "sheetW": 1390,
+      "canvasW": 1388,
+      "docOverflowPx": 0,
+      "leftW": 458,
+      "rightW": 930,
+      "maxProseMeasureW": 886,
+      "logCardW": 886,
+      "logBodyW": 884,
+      "stickyFootH": 41,
+      "leftVisibleFullRows": 6,
+      "leftVisiblePartialRows": 1,
+      "leftCTagsChecked": 12,
+      "leftCTagsTruncated": [],
+      "splitSumText": "101–138 of 138",
+      "splitSumScrollW": 94,
+      "splitSumClientW": 94,
+      "splitSumEllipsized": false,
+      "covBadgeText": "Exact",
+      "h2BoxShadow": "none",
+      "hasIdentityTestId": true,
+      "leftRailBg": "rgb(239, 239, 233)",
+      "scrollBg": "rgba(0, 0, 0, 0)",
+      "activeCardBg": "rgb(255, 255, 255)",
+      "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+      "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+      "inspectorBg": "rgb(255, 255, 255)",
+      "kpiRibbonW": 886,
+      "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+      "backInVp": true,
+      "rpInVp": true
+    },
+    {
+      "viewportId": "1728x1117",
+      "expected": "split",
+      "modeMatchesExpected": true,
+      "layoutMode": "split",
+      "sheetW": 1668,
+      "canvasW": 1666,
+      "docOverflowPx": 0,
+      "leftW": 512,
+      "rightW": 1154,
+      "maxProseMeasureW": 980,
+      "logCardW": 980,
+      "logBodyW": 978,
+      "stickyFootH": 41,
+      "leftVisibleFullRows": 8,
+      "leftVisiblePartialRows": 1,
+      "leftCTagsChecked": 12,
+      "leftCTagsTruncated": [],
+      "splitSumText": "101–138 of 138",
+      "splitSumScrollW": 94,
+      "splitSumClientW": 94,
+      "splitSumEllipsized": false,
+      "covBadgeText": "Exact",
+      "h2BoxShadow": "none",
+      "hasIdentityTestId": true,
+      "leftRailBg": "rgb(239, 239, 233)",
+      "scrollBg": "rgba(0, 0, 0, 0)",
+      "activeCardBg": "rgb(255, 255, 255)",
+      "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+      "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+      "inspectorBg": "rgb(255, 255, 255)",
+      "kpiRibbonW": 980,
+      "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+      "backInVp": true,
+      "rpInVp": true
+    },
+    {
+      "viewportId": "1920x1080",
+      "expected": "split",
+      "modeMatchesExpected": true,
+      "layoutMode": "split",
+      "sheetW": 1680,
+      "canvasW": 1678,
+      "docOverflowPx": 0,
+      "leftW": 512,
+      "rightW": 1166,
+      "maxProseMeasureW": 980,
+      "logCardW": 980,
+      "logBodyW": 978,
+      "stickyFootH": 41,
+      "leftVisibleFullRows": 8,
+      "leftVisiblePartialRows": 1,
+      "leftCTagsChecked": 12,
+      "leftCTagsTruncated": [],
+      "splitSumText": "101–138 of 138",
+      "splitSumScrollW": 94,
+      "splitSumClientW": 94,
+      "splitSumEllipsized": false,
+      "covBadgeText": "Exact",
+      "h2BoxShadow": "none",
+      "hasIdentityTestId": true,
+      "leftRailBg": "rgb(239, 239, 233)",
+      "scrollBg": "rgba(0, 0, 0, 0)",
+      "activeCardBg": "rgb(255, 255, 255)",
+      "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+      "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+      "inspectorBg": "rgb(255, 255, 255)",
+      "kpiRibbonW": 980,
+      "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+      "backInVp": true,
+      "rpInVp": true
+    },
+    {
+      "viewportId": "1280x720_z125",
+      "expected": "overlay",
+      "modeMatchesExpected": true,
+      "layoutMode": "overlay",
+      "sheetW": 1016,
+      "canvasW": 1014,
+      "docOverflowPx": 0,
+      "leftW": 0,
+      "rightW": 780,
+      "maxProseMeasureW": 735,
+      "logCardW": 735,
+      "logBodyW": 733,
+      "stickyFootH": 41,
+      "leftVisibleFullRows": 0,
+      "leftVisiblePartialRows": 0,
+      "leftCTagsChecked": 0,
+      "leftCTagsTruncated": [],
+      "splitSumText": "101–138 of 138 · 20 launches",
+      "splitSumScrollW": 174,
+      "splitSumClientW": 174,
+      "splitSumEllipsized": false,
+      "covBadgeText": "Exact",
+      "h2BoxShadow": "none",
+      "hasIdentityTestId": true,
+      "leftRailBg": "rgb(255, 255, 255)",
+      "scrollBg": "rgba(0, 0, 0, 0)",
+      "activeCardBg": null,
+      "activeCardShadow": null,
+      "inactiveCardBg": null,
+      "inspectorBg": "rgb(255, 255, 255)",
+      "kpiRibbonW": 735,
+      "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+      "backInVp": true,
+      "rpInVp": true
+    },
+    {
+      "viewportId": "1440x900_z125",
+      "expected": "overlay",
+      "modeMatchesExpected": true,
+      "layoutMode": "overlay",
+      "sheetW": 1112,
+      "canvasW": 1110,
+      "docOverflowPx": 0,
+      "leftW": 0,
+      "rightW": 780,
+      "maxProseMeasureW": 735,
+      "logCardW": 735,
+      "logBodyW": 733,
+      "stickyFootH": 41,
+      "leftVisibleFullRows": 0,
+      "leftVisiblePartialRows": 0,
+      "leftCTagsChecked": 0,
+      "leftCTagsTruncated": [],
+      "splitSumText": "101–138 of 138 · 20 launches",
+      "splitSumScrollW": 174,
+      "splitSumClientW": 174,
+      "splitSumEllipsized": false,
+      "covBadgeText": "Exact",
+      "h2BoxShadow": "none",
+      "hasIdentityTestId": true,
+      "leftRailBg": "rgb(255, 255, 255)",
+      "scrollBg": "rgba(0, 0, 0, 0)",
+      "activeCardBg": null,
+      "activeCardShadow": null,
+      "inactiveCardBg": null,
+      "inspectorBg": "rgb(255, 255, 255)",
+      "kpiRibbonW": 735,
+      "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+      "backInVp": true,
+      "rpInVp": true
+    },
+    {
+      "viewportId": "1920x1080_z125",
+      "expected": "split",
+      "modeMatchesExpected": true,
+      "layoutMode": "split",
+      "sheetW": 1482,
+      "canvasW": 1480,
+      "docOverflowPx": 0,
+      "leftW": 488,
+      "rightW": 992,
+      "maxProseMeasureW": 948,
+      "logCardW": 948,
+      "logBodyW": 946,
+      "stickyFootH": 41,
+      "leftVisibleFullRows": 6,
+      "leftVisiblePartialRows": 1,
+      "leftCTagsChecked": 12,
+      "leftCTagsTruncated": [],
+      "splitSumText": "101–138 of 138",
+      "splitSumScrollW": 94,
+      "splitSumClientW": 94,
+      "splitSumEllipsized": false,
+      "covBadgeText": "Exact",
+      "h2BoxShadow": "none",
+      "hasIdentityTestId": true,
+      "leftRailBg": "rgb(239, 239, 233)",
+      "scrollBg": "rgba(0, 0, 0, 0)",
+      "activeCardBg": "rgb(255, 255, 255)",
+      "activeCardShadow": "rgb(47, 84, 120) 3px 0px 0px 0px inset, rgba(21, 35, 52, 0.03) 0px 1px 0px 0px, rgba(21, 35, 52, 0.043) 0px 1px 3px 0px",
+      "inactiveCardBg": "color(srgb 1 1 1 / 0.44)",
+      "inspectorBg": "rgb(255, 255, 255)",
+      "kpiRibbonW": 948,
+      "kpiRibbonText": "Failed TI · To Investigate USD/JPY Duration 9.9s · Single attempt",
+      "backInVp": true,
+      "rpInVp": true
+    }
+  ],
+  "liveDynamicResize": {
+    "s1": {
+      "vw": 1440,
+      "mode": "split",
+      "canvasW": 1388,
+      "itemId": 91110,
+      "draft": "resize-draft-v33",
+      "page": 3,
+      "inspVisible": true
+    },
+    "s2": {
+      "vw": 1152,
+      "mode": "overlay",
+      "canvasW": 1110,
+      "itemId": 91110,
+      "draft": "resize-draft-v33",
+      "page": 3,
+      "inspVisible": true
+    },
+    "s3": {
+      "vw": 1440,
+      "mode": "split",
+      "canvasW": 1388,
+      "itemId": 91110,
+      "draft": "resize-draft-v33",
+      "page": 3,
+      "inspVisible": true
+    },
+    "afterBack": {
+      "scrollTop": 440,
+      "focus": "fte-row-link-4314-91110",
+      "draft": "resize-draft-v33",
+      "page": 3
+    },
+    "deltaPx": 0,
+    "pass": true
+  },
+  "finalChecks": {
+    "final01_scanOrder": {
+      "colOrder1440": [
+        "Scenario",
+        "Status",
+        "Executed",
+        "Launch",
+        "Differentiating tags",
+        "RP"
+      ],
+      "expectedOrder": [
+        "SCENARIO",
+        "STATUS",
+        "EXECUTED",
+        "LAUNCH",
+        "TAGS",
+        "RP"
+      ],
+      "execDist1440": {
+        "v321": 1240,
+        "v33": 649
+      },
+      "execDist1920": {
+        "v321": 1636,
+        "v33": 817
+      },
+      "titleGap1440": {
+        "v321": 814,
+        "v33": 228
+      },
+      "titleGap1920": {
+        "v321": 1163,
+        "v33": 364
+      },
+      "sortCheck": {
+        "total": 5,
+        "enabled": [
+          "startTime_desc"
+        ]
+      },
+      "pass": true
+    },
+    "final02_statusAndSpace": {
+      "matrixWrapsAtGe1152": [],
+      "wrapsAt1024": [
+        {
+          "preset": "flagship",
+          "wraps": 0
+        },
+        {
+          "preset": "flagship",
+          "wraps": 0
+        },
+        {
+          "preset": "orQuery",
+          "wraps": 0
+        },
+        {
+          "preset": "heavy",
+          "wraps": 0
+        }
+      ],
+      "interrupted1440": {
+        "checked": 50,
+        "wrapped": 0,
+        "clipped": 0,
+        "examples": []
+      },
+      "interrupted1280": {
+        "wrapped": 0,
+        "clipped": 0
+      },
+      "scenEmptyRight1440": {
+        "v321": 141,
+        "v33": 102
+      },
+      "tagsEmptyRight1440": {
+        "v321": 184,
+        "v33": 110
+      },
+      "tagsEmptyRight1920": {
+        "v321": 137,
+        "v33": 184
+      }
+    },
+    "final03_dblclick": {
+      "hintText": "Click name or double-click row to inspect",
+      "dblPlainOpen": {
+        "open": true,
+        "itemId": 91001,
+        "launchId": 4301,
+        "selection": ""
+      },
+      "dblTextSpan": {
+        "open": true,
+        "itemId": 91002,
+        "selection": ""
+      },
+      "singleClickOpen": true,
+      "enterOpen": true,
+      "spaceOpen": true,
+      "selectableGuard": {
+        "testCaseId": {
+          "found": true,
+          "opened": false,
+          "selectedTxt": "MRG",
+          "pass": true
+        },
+        "itemId": {
+          "found": true,
+          "opened": false,
+          "selectedTxt": "91001",
+          "pass": true
+        },
+        "launchId": {
+          "found": true,
+          "opened": false,
+          "selectedTxt": "4301",
+          "pass": true
+        },
+        "paramsLabel": {
+          "found": true,
+          "opened": false,
+          "selectedTxt": "",
+          "pass": true
+        }
+      },
+      "rpDblOpened": false,
+      "tagDblOpened": false,
+      "dragOpened": false,
+      "dragSel": "sys-test-share",
+      "unavailDbl": {
+        "rowKey": "4314:91106",
+        "rowErrVisible": true,
+        "inspectorOpened": false
+      },
+      "pass": true
+    },
+    "final05_semanticTags": {
+      "clearingFlagship": [
+        {
+          "key": "4301:91001",
+          "tcid": "TC-MRG-0101",
+          "launch": [
+            "L run_type:system",
+            "L env:sit"
+          ],
+          "case": [
+            "C priority:p0",
+            "C spec:iso20022:pacs008"
+          ],
+          "more": [
+            "+4L",
+            "+3C"
+          ]
+        },
+        {
+          "key": "4301:91002",
+          "tcid": "TC-MRG-0108",
+          "launch": [
+            "L run_type:system",
+            "L env:sit"
+          ],
+          "case": [
+            "C layer:batch",
+            "C owner_team:margin-eng"
+          ],
+          "more": [
+            "+4L",
+            "+2C"
+          ]
+        },
+        {
+          "key": "4302:91005",
+          "tcid": "TC-MRG-LONG-0001",
+          "launch": [
+            "L instrument_type:IRS",
+            "L run_type:regression"
+          ],
+          "case": [
+            "C layer:api",
+            "C owner_team:risk-core"
+          ],
+          "more": [
+            "+4L",
+            "+2C"
+          ]
+        },
+        {
+          "key": "4301:91008",
+          "tcid": "TC-MRG-0108",
+          "launch": [
+            "L run_type:system",
+            "L env:sit"
+          ],
+          "case": [
+            "C layer:ui",
+            "C priority:p1"
+          ],
+          "more": [
+            "+4L",
+            "+3C"
+          ]
+        },
+        {
+          "key": "4303:91011",
+          "tcid": "TC-MRG-0115",
+          "launch": [
+            "L instrument_type:BOND",
+            "L run_type:regression"
+          ],
+          "case": [
+            "C layer:contract",
+            "C owner_team:post-trade"
+          ],
+          "more": [
+            "+4L",
+            "+2C"
+          ]
+        }
+      ],
+      "clearingTcid": [
+        {
+          "key": "4301:93001",
+          "tcid": "TC-SET-0412",
+          "launch": [
+            "L env:sit",
+            "L run_type:system"
+          ],
+          "case": [
+            "C component:Settlement",
+            "C layer:contract"
+          ],
+          "more": [
+            "+4L",
+            "+3C"
+          ]
+        },
+        {
+          "key": "4301:93002",
+          "tcid": "TC-SET-0412",
+          "launch": [
+            "L env:sit",
+            "L run_type:system"
+          ],
+          "case": [
+            "C component:Settlement",
+            "C layer:contract"
+          ],
+          "more": [
+            "+4L",
+            "+3C"
+          ]
+        },
+        {
+          "key": "4302:93003",
+          "tcid": "TC-SET-0412",
+          "launch": [
+            "L instrument_type:IRS",
+            "L env:sit"
+          ],
+          "case": [
+            "C component:Settlement",
+            "C layer:contract"
+          ],
+          "more": [
+            "+4L",
+            "+3C"
+          ]
+        },
+        {
+          "key": "4303:93004",
+          "tcid": "TC-SET-0412",
+          "launch": [
+            "L instrument_type:BOND",
+            "L env:sit"
+          ],
+          "case": [
+            "C component:Settlement",
+            "C layer:contract"
+          ],
+          "more": [
+            "+4L",
+            "+3C"
+          ]
+        }
+      ],
+      "clearingP3": [
+        {
+          "key": "4314:91103",
+          "tcid": "TC-MRG-0244",
+          "launch": [
+            "L instrument_type:EQUITY",
+            "L run_type:regression"
+          ],
+          "case": [
+            "C layer:contract",
+            "C owner_team:post-trade"
+          ],
+          "more": [
+            "+3L",
+            "+2C"
+          ]
+        },
+        {
+          "key": "4314:91104",
+          "tcid": "TC-MRG-0244",
+          "launch": [
+            "L instrument_type:EQUITY",
+            "L run_type:regression"
+          ],
+          "case": [
+            "C layer:ui",
+            "C priority:p1"
+          ],
+          "more": [
+            "+3L",
+            "+2C"
+          ]
+        },
+        {
+          "key": "4314:91106",
+          "tcid": "TC-MRG-0244",
+          "launch": [
+            "L instrument_type:EQUITY",
+            "L run_type:regression"
+          ],
+          "case": [
+            "C layer:batch",
+            "C owner_team:margin-eng"
+          ],
+          "more": [
+            "+3L",
+            "+3C"
+          ]
+        }
+      ],
+      "paymentsApi": [
+        {
+          "key": "2122:50001",
+          "tcid": "PAY-AUTH-004",
+          "launch": [
+            "L service:checkout",
+            "L region:eu-west"
+          ],
+          "case": [
+            "C endpoint:v2/charges",
+            "C protocol:grpc"
+          ],
+          "more": [
+            "+5L",
+            "+3C"
+          ]
+        },
+        {
+          "key": "2122:50002",
+          "tcid": "pay-auth-004",
+          "launch": [
+            "L service:checkout",
+            "L region:eu-west"
+          ],
+          "case": [
+            "C endpoint:v2/refunds",
+            "C protocol:rest"
+          ],
+          "more": [
+            "+5L",
+            "+2C"
+          ]
+        },
+        {
+          "key": "2121:50008",
+          "tcid": "PAY-WH-019",
+          "launch": [
+            "L service:webhooks",
+            "L region:ap-east"
+          ],
+          "case": [
+            "C endpoint:v2/refunds",
+            "C protocol:grpc"
+          ],
+          "more": [
+            "+3L",
+            "+2C"
+          ]
+        },
+        {
+          "key": "2120:50015",
+          "tcid": "PAY-WH-120",
+          "launch": [
+            "L service:oauth",
+            "L region:us-east"
+          ],
+          "case": [
+            "C protocol:grpc",
+            "C severity:high"
+          ],
+          "more": [
+            "+3L",
+            "+3C"
+          ]
+        }
+      ],
+      "paymentsSummary": {
+        "sum": "1–50 of 72 · newest 18/21 launches",
+        "badge": "Bounded",
+        "dupCount": 2
+      },
+      "narrow1152Sample": [
+        {
+          "key": "4301:91001",
+          "tcid": "TC-MRG-0101",
+          "launch": [
+            "L run_type:system"
+          ],
+          "case": [
+            "C priority:p0"
+          ],
+          "more": [
+            "+5L",
+            "+4C"
+          ]
+        },
+        {
+          "key": "4302:91005",
+          "tcid": "TC-MRG-LONG-0001",
+          "launch": [
+            "L instrument_type:IRS"
+          ],
+          "case": [
+            "C layer:api"
+          ],
+          "more": [
+            "+5L",
+            "+3C"
+          ]
+        }
+      ],
+      "has2L2CAt1440": true,
+      "noFlagBuildFirstOnIndep": true,
+      "pass": true
+    },
+    "final06_orAndModel": {
+      "orClearing": {
+        "found": true,
+        "text": "L env: sit × OR uat ×",
+        "vals": [
+          "sit",
+          "uat"
+        ],
+        "andSeps": 3
+      },
+      "afterRemoveOne": {
+        "draftLattr": [
+          "cycle_id:20261205-001",
+          "env:sit"
+        ],
+        "appliedLattr": [
+          "cycle_id:20261205-001",
+          "env:sit",
+          "env:uat"
+        ],
+        "stillUnifiedChip": true,
+        "hasPendingClass": true,
+        "hasIsRemoveVal": true,
+        "hasRestoreBtn": true,
+        "dirty": true
+      },
+      "afterRestore": [
+        "cycle_id:20261205-001",
+        "env:sit",
+        "env:uat"
+      ],
+      "orPayments": {
+        "found": true,
+        "text": "L branch: main × OR release/4.8 ×",
+        "vals": [
+          "main",
+          "release/4.8"
+        ]
+      },
+      "logicCues": {
+        "en": {
+          "lCue": "Same key matches either (OR) · Different keys all match (AND)",
+          "lPopOr": true,
+          "cCue": "All Case tags must match (AND) · Case’s own tags only"
+        },
+        "zh-CN": {
+          "lCue": "相同键任一匹配（或）· 不同键全部匹配（且）",
+          "lPopOr": true,
+          "cCue": "所有用例标签必须同时匹配（且）· 仅限用例自身标签"
+        },
+        "zh-TW": {
+          "lCue": "相同鍵任一配對（或）· 不同鍵全部配對（且）",
+          "lPopOr": true,
+          "cCue": "所有用例標籤必須同時配對（且）· 僅限用例自身標籤"
+        }
+      },
+      "orphanAndChecks": [
+        {
+          "w": 1280,
+          "h": 720,
+          "loc": "en",
+          "hdrH": 111,
+          "b3H": 34,
+          "trailingOrphanAnd": false,
+          "overflowBtn": "+8 more ▾",
+          "visUnits": 4,
+          "visAnds": 3
+        },
+        {
+          "w": 1440,
+          "h": 900,
+          "loc": "en",
+          "hdrH": 111,
+          "b3H": 34,
+          "trailingOrphanAnd": false,
+          "overflowBtn": "+7 more ▾",
+          "visUnits": 5,
+          "visAnds": 4
+        },
+        {
+          "w": 1152,
+          "h": 720,
+          "loc": "en",
+          "hdrH": 111,
+          "b3H": 34,
+          "trailingOrphanAnd": false,
+          "overflowBtn": "+9 more ▾",
+          "visUnits": 3,
+          "visAnds": 2
+        },
+        {
+          "w": 1024,
+          "h": 576,
+          "loc": "en",
+          "hdrH": 111,
+          "b3H": 34,
+          "trailingOrphanAnd": false,
+          "overflowBtn": "+9 more ▾",
+          "visUnits": 3,
+          "visAnds": 2
+        },
+        {
+          "w": 1440,
+          "h": 900,
+          "loc": "zh-TW",
+          "hdrH": 111,
+          "b3H": 34,
+          "trailingOrphanAnd": false,
+          "overflowBtn": "+6 項 ▾",
+          "visUnits": 6,
+          "visAnds": 5
+        }
+      ],
+      "pass": true
+    },
+    "final07_consecUnavail": {
+      "docUrlBoot": {
+        "page": 3,
+        "fromIndex": 101,
+        "simState": "consec_unavail",
+        "selectedItem": 91108,
+        "inspVisible": true
+      },
+      "start108": {
+        "page": 3,
+        "itemId": 91108,
+        "simState": "consec_unavail"
+      },
+      "after109": {
+        "bannerVis": true,
+        "bannerText": "Requested execution is unavailable Open in RP ↗ REQUESTED Row 109 · #4315 / #91109 · TC-MRG-0249 You do not have permission to view execution #91109. Other results remain available. STILL SHOWING Row 108 · #4315 / #91108 — Recompute vega margin charge following volatility surface refresh Skip to next available → Stay on Row 108 Close preview",
+        "retainedVis": true,
+        "retainedBadge": "Previous execution — Row 108 (#4315 / #91108)",
+        "stillItem": 91108,
+        "ariaCurrentKey": "fte-row-4315-91108",
+        "unavailBadges": [
+          "fte-split-unavail-4315-91109"
+        ]
+      },
+      "after110": {
+        "bannerText": "Requested execution is unavailable Open in RP ↗ REQUESTED Row 110 · #4314 / #91110 · TC-MRG-0210 Execution #91110 could not be found — it may have been deleted in ReportPortal. Not replaced with another execution. STILL SHOWING Row 108 · #4315 / #91108 — Recompute vega margin charge following volatility surface refresh Skip to next available → Stay on Row 108 Close preview",
+        "stillItem": 91108,
+        "unavailBadges": [
+          "fte-split-unavail-4315-91109",
+          "fte-split-unavail-4314-91110"
+        ],
+        "scrollVis": {
+          "r108": {
+            "top": 542,
+            "bot": 644,
+            "scTop": 150,
+            "scBot": 850,
+            "vis": true
+          },
+          "r109": {
+            "top": 647,
+            "bot": 747,
+            "scTop": 150,
+            "scBot": 850,
+            "vis": true
+          },
+          "r110": {
+            "top": 750,
+            "bot": 850,
+            "scTop": 150,
+            "scBot": 850,
+            "vis": true
+          }
+        }
+      },
+      "afterSkip": {
+        "itemId": 91111,
+        "bannerVis": false,
+        "retainedVis": false
+      },
+      "prevHit110": {
+        "bannerVis": true,
+        "bannerText": "Requested execution is unavailable Open in RP ↗ REQUESTED Row 110 · #4314 / #91110 · TC-MRG-0210 Execution #91110 could not be found — it may have been deleted in ReportPortal. Not replaced with another execution. STILL SHOWING Row 111 · #4314 / #91111 — Validate end-of-day initial margin recalculation after curve shift ← Skip to previous available Stay on Row 111 Close preview",
+        "skipBtnText": "← Skip to previous available"
+      },
+      "afterSkipBack": 91108,
+      "afterStay": {
+        "itemId": 91108,
+        "bannerVis": false,
+        "retainedVis": false
+      },
+      "afterClosePreview": {
+        "inspVis": false,
+        "page": 3,
+        "tableVis": true
+      },
+      "row101Item": 91101,
+      "splitClick106": {
+        "bannerVis": true,
+        "bannerText": "Requested execution is unavailable Open in RP ↗ REQUESTED Row 106 · #4314 / #91106 · TC-MRG-0244 Execution #91106 could not be found — it ma",
+        "retainedVis": true,
+        "stillItem": 91101
+      },
+      "pass": true
+    },
+    "final08_visualEconomy": {
+      "count148Browse1440": {
+        "v321": 3,
+        "v33": 1
+      },
+      "v33BrowseSummary": "1–50 of ≤148 · 20 launches Verifying Sort Newest first Oldest first (pending verification) Scenario A → Z (pending verification) Scenario Z → A (pending verification) Status (pending verification)",
+      "v33BrowseFooter": "Page 1 · 1–50 · Click name or double-click row to inspect · Mock dataset (324 simulated rows)",
+      "splitSubbarChecks": [
+        {
+          "vp": "1280x720",
+          "loc": "en",
+          "preset": "flagship",
+          "text": "1–50 of ≤148",
+          "sw": 78,
+          "cw": 78,
+          "ellipsized": false,
+          "badge": "Verifying",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1280x720",
+          "loc": "en",
+          "preset": "page3",
+          "text": "101–138 of 138",
+          "sw": 94,
+          "cw": 94,
+          "ellipsized": false,
+          "badge": "Exact",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1280x720",
+          "loc": "zh-CN",
+          "preset": "flagship",
+          "text": "1–50 / ≤148",
+          "sw": 76,
+          "cw": 76,
+          "ellipsized": false,
+          "badge": "核验中",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1280x720",
+          "loc": "zh-CN",
+          "preset": "page3",
+          "text": "101–138 / 138",
+          "sw": 82,
+          "cw": 82,
+          "ellipsized": false,
+          "badge": "精确",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1280x720",
+          "loc": "zh-TW",
+          "preset": "flagship",
+          "text": "1–50 / ≤148",
+          "sw": 72,
+          "cw": 72,
+          "ellipsized": false,
+          "badge": "核驗中",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1280x720",
+          "loc": "zh-TW",
+          "preset": "page3",
+          "text": "101–138 / 138",
+          "sw": 82,
+          "cw": 82,
+          "ellipsized": false,
+          "badge": "精確",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1440x900",
+          "loc": "en",
+          "preset": "flagship",
+          "text": "1–50 of ≤148",
+          "sw": 78,
+          "cw": 78,
+          "ellipsized": false,
+          "badge": "Verifying",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1440x900",
+          "loc": "en",
+          "preset": "page3",
+          "text": "101–138 of 138",
+          "sw": 94,
+          "cw": 94,
+          "ellipsized": false,
+          "badge": "Exact",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1440x900",
+          "loc": "zh-CN",
+          "preset": "flagship",
+          "text": "1–50 / ≤148",
+          "sw": 76,
+          "cw": 76,
+          "ellipsized": false,
+          "badge": "核验中",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1440x900",
+          "loc": "zh-CN",
+          "preset": "page3",
+          "text": "101–138 / 138",
+          "sw": 82,
+          "cw": 82,
+          "ellipsized": false,
+          "badge": "精确",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1440x900",
+          "loc": "zh-TW",
+          "preset": "flagship",
+          "text": "1–50 / ≤148",
+          "sw": 72,
+          "cw": 72,
+          "ellipsized": false,
+          "badge": "核驗中",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1440x900",
+          "loc": "zh-TW",
+          "preset": "page3",
+          "text": "101–138 / 138",
+          "sw": 82,
+          "cw": 82,
+          "ellipsized": false,
+          "badge": "精確",
+          "badgeClipped": false,
+          "barOverflow": 0
+        },
+        {
+          "vp": "1280x720",
+          "loc": "en",
+          "preset": "partial_cap",
+          "text": "1–50 of ≤148",
+          "sw": 78,
+          "cw": 78,
+          "ellipsized": false,
+          "badge": "Verifying"
+        },
+        {
+          "vp": "1280x720",
+          "loc": "en",
+          "preset": "partial_launch_fail",
+          "text": "1–50 shown",
+          "sw": 70,
+          "cw": 70,
+          "ellipsized": false,
+          "badge": "Incomplete"
+        }
+      ],
+      "anySplitEllipsisNormal": false,
+      "anySplitEllipsisPartial": false,
+      "multiRibbon": {
+        "itemId": 91001,
+        "text": "Failed TI · To Investigate HKD · IRS 3 attempts Shared launch Final duration 4.2s Cumulative 10.4s Retry overhead 6.2s",
+        "launchTagHdr": []
+      },
+      "singleRibbon": {
+        "itemId": 91002,
+        "retries": 0,
+        "text": "Failed PB · Product Bug slice=1 Shared launch Duration 2.1s · Single attempt"
+      },
+      "pass": true
+    }
+  },
+  "coreRegressions": {
+    "p3Return6Point": {
+      "returns": [
+        {
+          "id": 91110,
+          "method": "back",
+          "openedOk": true,
+          "deltaPx": 0,
+          "focusOk": true,
+          "draftOk": true,
+          "pageOk": true,
+          "noRefetch": true
+        },
+        {
+          "id": 91111,
+          "method": "altLeft",
+          "openedOk": true,
+          "deltaPx": 0,
+          "focusOk": true,
+          "draftOk": true,
+          "pageOk": true,
+          "noRefetch": true
+        },
+        {
+          "id": 91113,
+          "method": "esc",
+          "openedOk": true,
+          "deltaPx": 0,
+          "focusOk": true,
+          "draftOk": true,
+          "pageOk": true,
+          "noRefetch": true
+        }
+      ],
+      "ctxPopVis": true,
+      "pass": true
+    },
+    "expandLongLog": {
+      "logInfo": {
+        "lines": 22,
+        "hasOvfX": true,
+        "horizScrollPx": 297,
+        "docOvf": 0
+      },
+      "expInfo": {
+        "mode": "expand",
+        "dirtyBadge": "Unapplied draft kept",
+        "bandsHidden": true,
+        "docOvf": 0
+      },
+      "modeAfterEsc1": "split",
+      "closedAfterEsc2": true,
+      "pass": true
+    },
+    "siblingsDupCase": {
+      "sibInfo": {
+        "visible": true,
+        "text": "SAME TEST CASE ID ON THIS PAGE (3 IN LAUNCH #4314) ● #91103 account=OMNIBUS-A · Failed 11.4s viewing #91104 account=OMNIBUS-B · Failed 12.1s View #91106 account=OMNIBUS-C · Failed · (unavailable) 13.6s View On this page only · Full-launch duplicate check is omitted in fast search preview. Open the launch in ReportPortal for complete cardinality."
+      },
+      "dupBrowse": 5,
+      "dupSplit": 5,
+      "upperCnt": 14,
+      "lowerCnt": 3,
+      "pass": true
+    },
+    "keyboardAndDashboard": {
+      "dashHit": {
+        "hasPjRoot": true,
+        "btnTop": 86,
+        "btnClickable": true,
+        "inpClickable": true
+      },
+      "ariaState": {
+        "role": "dialog",
+        "modal": "true",
+        "bgInert": true,
+        "bgAriaHidden": true
+      },
+      "tabEscaped": false,
+      "slashFocused": true,
+      "inputGuardVal": "jke",
+      "jk": [
+        91001,
+        91002,
+        91001
+      ],
+      "triggerReturn": {
+        "closed": true,
+        "focus": "pj-open-cross-search-btn"
+      },
+      "pass": true
+    },
+    "errorStates": {
+      "ok409Mod": true,
+      "ok409Del": true,
+      "pCap": {
+        "acc": "upper_bound",
+        "sum": "1–50 of ≤148 · 200 launches",
+        "badge": "Verifying"
+      },
+      "pFail": {
+        "acc": "partial_coverage",
+        "total": null,
+        "ub": null,
+        "sum": "1–50 shown · 12/20 launches",
+        "badge": "Incomplete"
+      },
+      "ok429": true,
+      "ok410": true,
+      "ok504": true,
+      "ok502": true,
+      "cancelOk": true,
+      "ok403": true,
+      "pass": true
+    }
+  },
+  "localesThemesDensities": [
+    {
+      "locale": "en",
+      "theme": "light",
+      "density": "compact",
+      "htmlLang": "en-GB",
+      "expLang": "en-GB",
+      "hdrH": 111,
+      "avgRowH": 47.9,
+      "rows": "13+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadge": "Verifying",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "density": "comfortable",
+      "htmlLang": "en-GB",
+      "expLang": "en-GB",
+      "hdrH": 111,
+      "avgRowH": 58.3,
+      "rows": "11+0",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadge": "Verifying",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "density": "compact",
+      "htmlLang": "en-GB",
+      "expLang": "en-GB",
+      "hdrH": 111,
+      "avgRowH": 47.9,
+      "rows": "13+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadge": "Verifying",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "density": "comfortable",
+      "htmlLang": "en-GB",
+      "expLang": "en-GB",
+      "hdrH": 111,
+      "avgRowH": 58.3,
+      "rows": "11+0",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 of ≤148 · 20 launches",
+      "covBadge": "Verifying",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-CN",
+      "theme": "light",
+      "density": "compact",
+      "htmlLang": "zh-CN",
+      "expLang": "zh-CN",
+      "hdrH": 111,
+      "avgRowH": 48.6,
+      "rows": "13+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 条 · 20 次运行",
+      "covBadge": "核验中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-CN",
+      "theme": "light",
+      "density": "comfortable",
+      "htmlLang": "zh-CN",
+      "expLang": "zh-CN",
+      "hdrH": 111,
+      "avgRowH": 59.2,
+      "rows": "10+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 条 · 20 次运行",
+      "covBadge": "核验中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-CN",
+      "theme": "dark",
+      "density": "compact",
+      "htmlLang": "zh-CN",
+      "expLang": "zh-CN",
+      "hdrH": 111,
+      "avgRowH": 48.6,
+      "rows": "13+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 条 · 20 次运行",
+      "covBadge": "核验中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-CN",
+      "theme": "dark",
+      "density": "comfortable",
+      "htmlLang": "zh-CN",
+      "expLang": "zh-CN",
+      "hdrH": 111,
+      "avgRowH": 59.2,
+      "rows": "10+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 条 · 20 次运行",
+      "covBadge": "核验中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-TW",
+      "theme": "light",
+      "density": "compact",
+      "htmlLang": "zh-HK",
+      "expLang": "zh-HK",
+      "hdrH": 111,
+      "avgRowH": 48.6,
+      "rows": "13+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 條 · 20 次運行",
+      "covBadge": "核驗中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-TW",
+      "theme": "light",
+      "density": "comfortable",
+      "htmlLang": "zh-HK",
+      "expLang": "zh-HK",
+      "hdrH": 111,
+      "avgRowH": 59.2,
+      "rows": "10+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 條 · 20 次運行",
+      "covBadge": "核驗中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-TW",
+      "theme": "dark",
+      "density": "compact",
+      "htmlLang": "zh-HK",
+      "expLang": "zh-HK",
+      "hdrH": 111,
+      "avgRowH": 48.6,
+      "rows": "13+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 條 · 20 次運行",
+      "covBadge": "核驗中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    },
+    {
+      "locale": "zh-TW",
+      "theme": "dark",
+      "density": "comfortable",
+      "htmlLang": "zh-HK",
+      "expLang": "zh-HK",
+      "hdrH": 111,
+      "avgRowH": 59.2,
+      "rows": "10+1",
+      "docOvf": 0,
+      "tblOvf": 0,
+      "statusWraps": 0,
+      "sumText": "1–50 / ≤148 條 · 20 次運行",
+      "covBadge": "核驗中",
+      "rawKey": null,
+      "jargon": null,
+      "pass": true
+    }
+  ],
+  "contrastAudit": [
+    {
+      "theme": "light",
+      "total": 25,
+      "passed": 25,
+      "fails": [],
+      "samples": [
+        {
+          "name": "contextPill",
+          "found": true,
+          "ratio": 5.72,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(36,101,75)",
+          "bg": "rgb(229,235,231)",
+          "fontSize": "11px",
+          "text": "Dashboard preserved · #4235"
+        },
+        {
+          "name": "searchBtn",
+          "found": true,
+          "ratio": 15.32,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(255,255,255)",
+          "bg": "rgb(23,38,56)",
+          "fontSize": "12px",
+          "text": "Search"
+        },
+        {
+          "name": "rowLink",
+          "found": true,
+          "ratio": 15.88,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(22,35,51)",
+          "bg": "rgb(255,255,255)",
+          "fontSize": "12.5px",
+          "text": "Calculate intraday variation mar"
+        },
+        {
+          "name": "launchPill",
+          "found": true,
+          "ratio": 9.64,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(31,68,104)",
+          "bg": "rgb(250,250,248)",
+          "fontSize": "11.5px",
+          "text": "LLaunch3▾"
+        },
+        {
+          "name": "casePill",
+          "found": true,
+          "ratio": 9.52,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(78,56,109)",
+          "bg": "rgb(250,250,248)",
+          "fontSize": "11.5px",
+          "text": "CCase1▾"
+        },
+        {
+          "name": "orChipKey",
+          "found": true,
+          "ratio": 9.01,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(31,68,104)",
+          "bg": "rgb(237,243,249)",
+          "fontSize": "10.5px",
+          "text": "env:"
+        },
+        {
+          "name": "orChipVal",
+          "found": true,
+          "ratio": 9.01,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(31,68,104)",
+          "bg": "rgb(237,243,249)",
+          "fontSize": "10.5px",
+          "text": "sit"
+        },
+        {
+          "name": "orChipKw",
+          "found": true,
+          "ratio": 8.63,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(255,255,255)",
+          "bg": "rgb(39,78,117)",
+          "fontSize": "9px",
+          "text": "OR"
+        },
+        {
+          "name": "andSep",
+          "found": true,
+          "ratio": 6,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(80,98,118)",
+          "bg": "rgb(250,250,248)",
+          "fontSize": "9px",
+          "text": "AND"
+        },
+        {
+          "name": "coverageBadge",
+          "found": true,
+          "ratio": 8.43,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(39,72,106)",
+          "bg": "rgb(239,242,245)",
+          "fontSize": "10px",
+          "text": "Verifying"
+        },
+        {
+          "name": "statusFailed",
+          "found": true,
+          "ratio": 6.07,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(150,60,53)",
+          "bg": "rgb(245,237,236)",
+          "fontSize": "11px",
+          "text": "Failed"
+        },
+        {
+          "name": "defectTag",
+          "found": true,
+          "ratio": 6.11,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(120,82,20)",
+          "bg": "rgb(245,239,230)",
+          "fontSize": "10px",
+          "text": "TI"
+        },
+        {
+          "name": "tableHeader",
+          "found": true,
+          "ratio": 5.68,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(80,98,118)",
+          "bg": "rgb(243,244,241)",
+          "fontSize": "11px",
+          "text": "Scenario"
+        },
+        {
+          "name": "dblClickHint",
+          "found": true,
+          "ratio": 6,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(80,98,118)",
+          "bg": "rgb(250,250,248)",
+          "fontSize": "11px",
+          "text": "Click name or double-click row t"
+        },
+        {
+          "name": "splitInactiveTitle",
+          "found": true,
+          "ratio": 6.84,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(65,83,103)",
+          "bg": "rgb(239,239,233)",
+          "fontSize": "12px",
+          "text": "Cap cross-currency basis spread "
+        },
+        {
+          "name": "splitActiveTitle",
+          "found": true,
+          "ratio": 15.88,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(22,35,51)",
+          "bg": "rgb(255,255,255)",
+          "fontSize": "12px",
+          "text": "Recompute vega margin charge fol"
+        },
+        {
+          "name": "splitMicroTag",
+          "found": true,
+          "ratio": 9.01,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(31,68,104)",
+          "bg": "rgb(237,243,249)",
+          "fontSize": "9.5px",
+          "text": "Lenv:uat"
+        },
+        {
+          "name": "splitUnavailBadge",
+          "found": true,
+          "ratio": 5.29,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(150,60,53)",
+          "bg": "rgb(231,222,216)",
+          "fontSize": "9.5px",
+          "text": "Unavailable"
+        },
+        {
+          "name": "mismatchTitle",
+          "found": true,
+          "ratio": 6.07,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(150,60,53)",
+          "bg": "rgb(245,237,236)",
+          "fontSize": "12.5px",
+          "text": "Requested execution is unavailab"
+        },
+        {
+          "name": "mismatchReqLbl",
+          "found": true,
+          "ratio": 8.4,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(255,255,255)",
+          "bg": "rgb(139,45,38)",
+          "fontSize": "10px",
+          "text": "Requested"
+        },
+        {
+          "name": "mismatchCurLbl",
+          "found": true,
+          "ratio": 7.9,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(65,83,103)",
+          "bg": "rgb(255,255,255)",
+          "fontSize": "10px",
+          "text": "Still showing"
+        },
+        {
+          "name": "mismatchReason",
+          "found": true,
+          "ratio": 6.84,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(65,83,103)",
+          "bg": "rgb(245,237,236)",
+          "fontSize": "11px",
+          "text": "You do not have permission to vi"
+        },
+        {
+          "name": "retainedBadge",
+          "found": true,
+          "ratio": 7.09,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(65,83,103)",
+          "bg": "rgb(242,243,239)",
+          "fontSize": "10.5px",
+          "text": "Previous execution — Row 108 (#4"
+        },
+        {
+          "name": "logBodyText",
+          "found": true,
+          "ratio": 13.04,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(220,230,240)",
+          "bg": "rgb(20,32,45)",
+          "fontSize": "11.5px",
+          "text": "[INFO] 00:00.112Loaded curve sna"
+        },
+        {
+          "name": "boundedBadge",
+          "found": true,
+          "ratio": 6.11,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(120,82,20)",
+          "bg": "rgb(245,239,230)",
+          "fontSize": "10px",
+          "text": "Bounded"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "total": 25,
+      "passed": 25,
+      "fails": [],
+      "samples": [
+        {
+          "name": "contextPill",
+          "found": true,
+          "ratio": 6.13,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(107,196,150)",
+          "bg": "rgb(33,52,58)",
+          "fontSize": "11px",
+          "text": "Dashboard preserved · #4235"
+        },
+        {
+          "name": "searchBtn",
+          "found": true,
+          "ratio": 7.02,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(243,247,252)",
+          "bg": "rgb(46,86,132)",
+          "fontSize": "12px",
+          "text": "Search"
+        },
+        {
+          "name": "rowLink",
+          "found": true,
+          "ratio": 15.27,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(232,238,245)",
+          "bg": "rgb(17,24,34)",
+          "fontSize": "12.5px",
+          "text": "Calculate intraday variation mar"
+        },
+        {
+          "name": "launchPill",
+          "found": true,
+          "ratio": 9.54,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(164,200,239)",
+          "bg": "rgb(22,31,44)",
+          "fontSize": "11.5px",
+          "text": "LLaunch3▾"
+        },
+        {
+          "name": "casePill",
+          "found": true,
+          "ratio": 9.85,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(212,190,244)",
+          "bg": "rgb(22,31,44)",
+          "fontSize": "11.5px",
+          "text": "CCase1▾"
+        },
+        {
+          "name": "orChipKey",
+          "found": true,
+          "ratio": 7.87,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(164,200,239)",
+          "bg": "rgb(30,47,67)",
+          "fontSize": "10.5px",
+          "text": "env:"
+        },
+        {
+          "name": "orChipVal",
+          "found": true,
+          "ratio": 7.87,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(164,200,239)",
+          "bg": "rgb(30,47,67)",
+          "fontSize": "10.5px",
+          "text": "sit"
+        },
+        {
+          "name": "orChipKw",
+          "found": true,
+          "ratio": 6.7,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(238,245,252)",
+          "bg": "rgb(46,88,133)",
+          "fontSize": "9px",
+          "text": "OR"
+        },
+        {
+          "name": "andSep",
+          "found": true,
+          "ratio": 6.19,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(141,160,182)",
+          "bg": "rgb(22,31,44)",
+          "fontSize": "9px",
+          "text": "AND"
+        },
+        {
+          "name": "coverageBadge",
+          "found": true,
+          "ratio": 7.37,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(145,188,232)",
+          "bg": "rgb(30,41,56)",
+          "fontSize": "10px",
+          "text": "Verifying"
+        },
+        {
+          "name": "statusFailed",
+          "found": true,
+          "ratio": 6.58,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(243,149,140)",
+          "bg": "rgb(48,38,45)",
+          "fontSize": "11px",
+          "text": "Failed"
+        },
+        {
+          "name": "defectTag",
+          "found": true,
+          "ratio": 7.37,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(231,184,101)",
+          "bg": "rgb(47,46,43)",
+          "fontSize": "10px",
+          "text": "TI"
+        },
+        {
+          "name": "tableHeader",
+          "found": true,
+          "ratio": 6.33,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(141,160,182)",
+          "bg": "rgb(20,29,41)",
+          "fontSize": "11px",
+          "text": "Scenario"
+        },
+        {
+          "name": "dblClickHint",
+          "found": true,
+          "ratio": 6.19,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(141,160,182)",
+          "bg": "rgb(22,31,44)",
+          "fontSize": "11px",
+          "text": "Click name or double-click row t"
+        },
+        {
+          "name": "splitInactiveTitle",
+          "found": true,
+          "ratio": 10.48,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(181,196,212)",
+          "bg": "rgb(13,19,28)",
+          "fontSize": "12px",
+          "text": "Cap cross-currency basis spread "
+        },
+        {
+          "name": "splitActiveTitle",
+          "found": true,
+          "ratio": 15.27,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(232,238,245)",
+          "bg": "rgb(17,24,34)",
+          "fontSize": "12px",
+          "text": "Recompute vega margin charge fol"
+        },
+        {
+          "name": "splitMicroTag",
+          "found": true,
+          "ratio": 8.98,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(164,200,239)",
+          "bg": "rgb(23,36,54)",
+          "fontSize": "9.5px",
+          "text": "Lenv:uat"
+        },
+        {
+          "name": "splitUnavailBadge",
+          "found": true,
+          "ratio": 6.95,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(243,149,140)",
+          "bg": "rgb(45,34,40)",
+          "fontSize": "9.5px",
+          "text": "Unavailable"
+        },
+        {
+          "name": "mismatchTitle",
+          "found": true,
+          "ratio": 6.58,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(243,149,140)",
+          "bg": "rgb(48,38,45)",
+          "fontSize": "12.5px",
+          "text": "Requested execution is unavailab"
+        },
+        {
+          "name": "mismatchReqLbl",
+          "found": true,
+          "ratio": 7.89,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(255,255,255)",
+          "bg": "rgb(155,36,28)",
+          "fontSize": "10px",
+          "text": "Requested"
+        },
+        {
+          "name": "mismatchCurLbl",
+          "found": true,
+          "ratio": 12.89,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(232,238,245)",
+          "bg": "rgb(28,39,55)",
+          "fontSize": "10px",
+          "text": "Still showing"
+        },
+        {
+          "name": "mismatchReason",
+          "found": true,
+          "ratio": 8.19,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(181,196,212)",
+          "bg": "rgb(48,38,45)",
+          "fontSize": "11px",
+          "text": "You do not have permission to vi"
+        },
+        {
+          "name": "retainedBadge",
+          "found": true,
+          "ratio": 8.47,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(181,196,212)",
+          "bg": "rgb(28,39,55)",
+          "fontSize": "10.5px",
+          "text": "Previous execution — Row 108 (#4"
+        },
+        {
+          "name": "logBodyText",
+          "found": true,
+          "ratio": 15.42,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(220,230,240)",
+          "bg": "rgb(8,13,20)",
+          "fontSize": "11.5px",
+          "text": "[INFO] 00:00.112Loaded curve sna"
+        },
+        {
+          "name": "boundedBadge",
+          "found": true,
+          "ratio": 7.37,
+          "req": 4.5,
+          "aa": true,
+          "fg": "rgb(231,184,101)",
+          "bg": "rgb(47,46,43)",
+          "fontSize": "10px",
+          "text": "Bounded"
+        }
+      ]
+    }
+  ],
+  "screenshotsCaptured": [
+    "v33_hub_1440.png",
+    "v33_1280x720_browse.png",
+    "v33_1280x720_split_p3.png",
+    "v33_1440x900_browse.png",
+    "v33_1440x900_split_p3.png",
+    "v33_1728x1117_split_p3.png",
+    "v33_1920x1080_browse.png",
+    "v33_1920x1080_split_p3.png",
+    "v33_1440x900_or_query.png",
+    "v33_1440x900_heavy_overflow.png",
+    "v33_1280_zoom125_browse.png",
+    "v33_1440_zoom125_browse.png",
+    "v33_payments_pathd_1440.png",
+    "v33_1440x900_or_popover.png",
+    "v33_1440x900_consec_unavail.png",
+    "v33_dark_consec_unavail_1440.png",
+    "v33_1440x900_expand_longlog.png",
+    "v33_zhCN_browse_1440.png",
+    "v33_dark_zhTW_split_1440.png"
+  ],
+  "errors": {
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "externalRequests": [],
+    "failedRequests": [],
+    "httpErrors": []
+  },
+  "serverRequestCount": 716,
+  "v331PatchChecks": {
+    "def001_contrast": {
+      "lightReq": 8.4,
+      "lightCur": 7.9,
+      "darkReq": 7.89,
+      "darkCur": 12.89,
+      "pass": true
+    },
+    "def002_splitCardClick": {
+      "card2Cursor": "pointer",
+      "splitSelGuards": {
+        "testCaseId": {
+          "found": true,
+          "stayedOn91001": true,
+          "cur": 91001,
+          "pass": true
+        },
+        "launchId": {
+          "found": true,
+          "stayedOn91001": true,
+          "cur": 91001,
+          "pass": true
+        },
+        "paramsLabel": {
+          "found": true,
+          "stayedOn91001": true,
+          "cur": 91001,
+          "pass": true
+        }
+      },
+      "dragStayed": true,
+      "bodyClickOpened": 91001,
+      "pass": false
+    },
+    "def003_scrollIntoView": {
+      "r109Vis": true,
+      "r110Vis": true,
+      "detail": {
+        "r108": {
+          "top": 542,
+          "bot": 644,
+          "scTop": 150,
+          "scBot": 850,
+          "vis": true
+        },
+        "r109": {
+          "top": 647,
+          "bot": 747,
+          "scTop": 150,
+          "scBot": 850,
+          "vis": true
+        },
+        "r110": {
+          "top": 750,
+          "bot": 850,
+          "scTop": 150,
+          "scBot": 850,
+          "vis": true
+        }
+      },
+      "pass": true
+    },
+    "def004_boundedBadge": {
+      "text": "Bounded",
+      "cls": "meta-badge cov-bounded",
+      "hasCovBounded": true,
+      "title": "72 matching executions in newest 18 of 21 launches",
+      "lightRatio": 6.11,
+      "darkRatio": 7.37,
+      "pass": true
+    },
+    "def005_splitBordersAndMeasure": {
+      "splitTagBorders": {
+        "activeBorder": "rgba(31, 68, 104, 0.24)",
+        "inactiveDiffBorder": "rgba(0, 0, 0, 0)",
+        "inactiveDiffFontWeight": "540"
+      },
+      "measure1920": {
+        "proseW": 980,
+        "logW": 980,
+        "bannerW": 980,
+        "rightEdgeDeltaPx": 16
+      },
+      "expand1920W": {
+        "containerW": 1678,
+        "bannerW": 1626
+      },
+      "pass": false
+    },
+    "def006_testidsAndHub": {
+      "pgTestIds": {
+        "hasPrev": true,
+        "hasNext": true,
+        "legacyPrev": 0,
+        "legacyNext": 0
+      },
+      "hubCaption": {
+        "has111": true,
+        "has1160": true,
+        "has980": true,
+        "stale1180": true,
+        "stale110": true
+      },
+      "pass": false
+    },
+    "qa_cjkRowNum": {
+      "zh-CN": {
+        "sample": "请求的执行记录不可用 在 RP 打开 ↗ 请求目标 第 109 行 · #4315 / #91109 · TC-MRG-0249 您无权查看执行记录 #91109，可继续浏览其他结果。 下方仍显示 第 108 行 · #4315 / #91108 — Recompute vega",
+        "hasHardcodedRow": false,
+        "hasLocalized109": true
+      },
+      "zh-TW": {
+        "sample": "要求的執行紀錄無法取得 在 RP 開啟 ↗ 要求目標 第 109 列 · #4315 / #91109 · TC-MRG-0249 您沒有權限檢視執行紀錄 #91109，可繼續查閱其他結果。 下方仍顯示 第 108 列 · #4315 / #91108 — Recompute v",
+        "hasHardcodedRow": false,
+        "hasLocalized109": true
+      },
+      "pass": true
+    },
+    "qa_chipContig": {
+      "chipContig": [
+        {
+          "w": 1024,
+          "total": 12,
+          "firstHidden": 3,
+          "anyVisAfterHidden": false
+        },
+        {
+          "w": 1152,
+          "total": 12,
+          "firstHidden": 3,
+          "anyVisAfterHidden": false
+        },
+        {
+          "w": 1280,
+          "total": 12,
+          "firstHidden": 4,
+          "anyVisAfterHidden": false
+        },
+        {
+          "w": 1440,
+          "total": 12,
+          "firstHidden": 5,
+          "anyVisAfterHidden": false
+        }
+      ],
+      "pass": true
+    }
+  }
+}

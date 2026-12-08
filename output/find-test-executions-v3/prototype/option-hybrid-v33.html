@@ -1,0 +1,3773 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-density="compact" data-harness="open">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Find Test Executions — V3.2 Final (Refined)</title>
+  <link rel="stylesheet" href="./shared-tokens.css" />
+  <style>
+    /* =====================================================================
+       V3.2 Final · Refined (option-hybrid-v33.html)
+       Addresses FINAL-01..FINAL-08 over preserved V3.2.1 baseline.
+       ===================================================================== */
+
+    .hyb-backdrop {
+      position: fixed;
+      top: var(--harness-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: var(--backdrop);
+      backdrop-filter: blur(2.5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+    }
+
+    /* FINAL-04: Calibrated max-width (1680px) prevents ultra-wide 1920px sprawl while keeping high density */
+    .hyb-sheet {
+      width: min(96.5vw, 1680px);
+      height: calc(100vh - var(--harness-h) - 14px);
+      max-height: 1060px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .hyb-sheet.is-entering {
+      animation: hybSheetIn var(--dur-panel) var(--ease-ui);
+    }
+    @keyframes hybSheetIn {
+      from { opacity: 0; transform: translateY(7px) scale(0.994); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Fixed-height 3-band unified command header (36 + 40 + 34 = 110px) ── */
+    .hyb-header {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-2);
+      position: relative;
+      z-index: 30;
+    }
+
+    /* Band 1 (36px) */
+    .hyb-band-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 36px;
+      padding: 0 13px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+    }
+    .hyb-top-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .hyb-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 680;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hyb-title svg { color: var(--slate); flex-shrink: 0; }
+    .hyb-v-tag {
+      font-size: 10px;
+      font-weight: 660;
+      letter-spacing: 0.02em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--wash);
+      color: var(--accent);
+      border: 1px solid var(--wash-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hyb-sep-v {
+      width: 1px;
+      height: 14px;
+      background: var(--line);
+      flex-shrink: 0;
+    }
+
+    .hyb-ctx-wrap {
+      position: relative;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+    .hyb-ctx-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      max-width: 340px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+    }
+    .hyb-ctx-pill:hover { border-color: var(--green); }
+    .hyb-ctx-pill:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .hyb-ctx-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hyb-ctx-pill svg { flex-shrink: 0; }
+
+    .hyb-top-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Band 2: Search Command Bar (40px) */
+    .hyb-band-cmd {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 13px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .hyb-cmd-box {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
+    }
+    .hyb-cmd-box:focus-within {
+      border-color: var(--slate);
+      box-shadow: var(--focus-ring);
+    }
+    .hyb-mode-sel {
+      height: 100%;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background-color: var(--surface-2);
+      background-image: var(--select-chev);
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      padding: 0 23px 0 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      flex-shrink: 0;
+    }
+    .hyb-mode-sel:focus { outline: none; }
+    .hyb-exact-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 6px;
+      margin-left: 6px;
+      border-radius: 4px;
+      background: var(--wash);
+      border: 1px solid var(--wash-border);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 640;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hyb-query-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0 9px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .hyb-query-input.is-mono { font-family: var(--mono); font-size: 12px; }
+    .hyb-query-input:focus { outline: none; }
+    .hyb-query-input::placeholder { color: var(--ink-4); }
+    .hyb-clear-q {
+      width: 22px;
+      height: 22px;
+      margin-right: 4px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hyb-clear-q:hover { background: var(--surface-3); color: var(--ink); }
+    .hyb-clear-q:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+    .hyb-search-btn {
+      height: 30px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 620;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .hyb-search-btn.is-dirty {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--attention-glyph);
+    }
+    .hyb-dirty-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--attention-glyph);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Band 3: Quiet Facet Controls + Single-Line Logical Chip Tray (34px, FINAL-06 & FINAL-08) */
+    .hyb-band-facets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      background: var(--surface-2);
+    }
+    .hyb-pills-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .hyb-pill-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .hyb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 560;
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+      transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+    }
+    .hyb-pill:hover { background: var(--surface-3); color: var(--ink); border-color: var(--line-2); }
+    .hyb-pill:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .hyb-pill[aria-expanded='true'] {
+      border-color: var(--slate);
+      background: var(--wash);
+      color: var(--ink);
+    }
+    .hyb-pill.has-val:not(.is-launch):not(.is-case) {
+      border-color: var(--line-2);
+      color: var(--ink);
+    }
+    .hyb-pill.is-launch {
+      border-color: var(--ltag-border);
+      color: var(--ltag-fg);
+      background: color-mix(in srgb, var(--ltag-bg) 42%, var(--surface));
+    }
+    .hyb-pill.is-launch:hover,
+    .hyb-pill.is-launch[aria-expanded='true'] {
+      background: var(--ltag-bg);
+      border-color: var(--ltag-badge-bg);
+    }
+    .hyb-pill.is-case {
+      border-color: var(--itag-border);
+      color: var(--itag-fg);
+      background: color-mix(in srgb, var(--itag-bg) 42%, var(--surface));
+    }
+    .hyb-pill.is-case:hover,
+    .hyb-pill.is-case[aria-expanded='true'] {
+      background: var(--itag-bg);
+      border-color: var(--itag-badge-bg);
+    }
+    .hyb-pill-pip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 9.5px;
+      font-weight: 760;
+      line-height: 1;
+    }
+    .hyb-pill.is-launch .hyb-pill-pip { background: var(--ltag-badge-bg); color: var(--ltag-badge-fg); }
+    .hyb-pill.is-case .hyb-pill-pip { background: var(--itag-badge-bg); color: var(--itag-badge-fg); }
+    .hyb-pill-cnt {
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-3);
+      padding: 0 3px;
+      min-width: 14px;
+      height: 14px;
+      line-height: 14px;
+      text-align: center;
+      border-radius: 999px;
+      background: var(--surface-3);
+    }
+    .hyb-pill.is-launch .hyb-pill-cnt { background: var(--ltag-badge-bg); color: var(--ltag-badge-fg); }
+    .hyb-pill.is-case .hyb-pill-cnt { background: var(--itag-badge-bg); color: var(--itag-badge-fg); }
+    .hyb-pill-diff {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--attention-glyph);
+      border: 1.5px solid var(--surface-2);
+    }
+    .hyb-pill .chev { font-size: 9px; opacity: 0.68; }
+
+    /* Single-line bounded chip tray + logical AND / OR tokens (HYB-04 + FINAL-06) */
+    .hyb-chips-zone {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+    .hyb-chips-track {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 3px;
+      overflow: hidden;
+    }
+    .hyb-chips-track .tag-chip,
+    .hyb-chips-track .hyb-or-chip {
+      height: 21px;
+      font-size: 10.5px;
+      line-height: 1;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .hyb-chips-track .tag-chip {
+      padding: 0 6px;
+      max-width: 225px;
+    }
+    .hyb-chips-track .tag-chip-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .hyb-chips-track .is-overflow-hidden {
+      display: none !important;
+    }
+
+    /* FINAL-06: Quiet restrained AND separator between distinct keys/groups */
+    .hyb-op-and {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      opacity: 0.72;
+      padding: 0 1px;
+      user-select: none;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    /* FINAL-06: Unified compound same-key Launch OR chip: [L] env: [sit ×] OR [uat ×] */
+    .hyb-or-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      min-height: 22px;
+      padding: 1px 5px 1px 3px;
+      border-radius: 6px;
+      border: 1px solid var(--ltag-border);
+      background: var(--ltag-bg);
+      color: var(--ltag-fg);
+      font-size: 11px;
+      max-width: 100%;
+    }
+    .hyb-or-chip.has-pending {
+      border-style: dashed;
+      border-color: var(--draft-border);
+      background: color-mix(in srgb, var(--ltag-bg) 72%, var(--draft-bg));
+    }
+    .hyb-or-key {
+      font-weight: 560;
+      opacity: 0.88;
+      margin-left: 1px;
+    }
+    .hyb-or-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      padding: 0 2px 0 4px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--surface) 76%, var(--ltag-bg));
+      border: 1px solid color-mix(in srgb, var(--ltag-border) 68%, transparent);
+      font-weight: 660;
+      color: var(--ltag-fg);
+      line-height: 15px;
+    }
+    .hyb-or-val.is-add {
+      border-style: dashed;
+      border-color: var(--draft-border);
+      background: var(--draft-bg);
+      color: var(--draft-fg);
+    }
+    .hyb-or-val.is-remove {
+      text-decoration: line-through;
+      opacity: 0.65;
+      border-style: dashed;
+    }
+    .hyb-or-val .tag-chip-x {
+      width: 13px;
+      height: 13px;
+      font-size: 11px;
+      line-height: 1;
+      margin-left: 1px;
+    }
+    .hyb-or-kw {
+      font-size: 9px;
+      font-weight: 760;
+      letter-spacing: 0.03em;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: var(--ltag-badge-bg);
+      color: var(--ltag-badge-fg);
+      line-height: 14px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .hyb-logic-cue {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 560;
+      line-height: 1.3;
+    }
+    .hyb-logic-cue.is-launch {
+      background: color-mix(in srgb, var(--ltag-bg) 72%, var(--surface));
+      color: var(--ltag-fg);
+      border: 1px solid var(--ltag-border);
+    }
+    .hyb-logic-cue.is-case {
+      background: color-mix(in srgb, var(--itag-bg) 72%, var(--surface));
+      color: var(--itag-fg);
+      border: 1px solid var(--itag-border);
+    }
+
+    .tag-err {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 560;
+      color: var(--critical);
+      line-height: 1.32;
+    }
+    .fte-rp-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 12px;
+      font-weight: 640;
+      text-decoration: none;
+      transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+    }
+    .fte-rp-link:hover {
+      border-color: var(--line-2);
+      background: var(--surface-3);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .fte-rp-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .insp-dash-safe {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .hyb-chip-more-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .hyb-chip-more-wrap[hidden] { display: none !important; }
+    .hyb-chip-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 21px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 10.5px;
+      font-weight: 660;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hyb-chip-more:hover,
+    .hyb-chip-more[aria-expanded='true'] {
+      background: var(--wash);
+      border-color: var(--slate);
+      color: var(--ink);
+    }
+    .hyb-chip-more:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .hyb-chip-more.has-draft {
+      border-style: dashed;
+      border-color: var(--draft-border);
+      background: var(--draft-bg);
+      color: var(--draft-fg);
+    }
+    .hyb-no-chips {
+      font-size: 11px;
+      color: var(--ink-4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hyb-draft-trail {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      padding-left: 4px;
+    }
+    .hyb-dirty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--draft-bg);
+      border: 1px dashed var(--draft-border);
+      color: var(--draft-fg);
+      font-size: 10.5px;
+      font-weight: 660;
+      white-space: nowrap;
+    }
+
+    .hyb-sheet[data-layout-mode='expand'] .hyb-band-cmd,
+    .hyb-sheet[data-layout-mode='expand'] .hyb-band-facets {
+      display: none;
+    }
+
+    /* ── Floating Popovers ── */
+    .hyb-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 50;
+      width: 356px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-pop);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .hyb-popover.narrow { width: 288px; }
+    .hyb-popover.wide { width: 452px; }
+    .hyb-popover.is-launch { border-top: 2.5px solid var(--ltag-badge-bg); }
+    .hyb-popover.is-case { border-top: 2.5px solid var(--itag-badge-bg); }
+    .hyb-popover.is-right { left: auto; right: 0; }
+    .hyb-popover.is-entering { animation: hybPopIn 120ms var(--ease-ui); }
+    @keyframes hybPopIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hyb-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 670;
+      color: var(--ink);
+    }
+    .hyb-pop-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 620;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+    .hyb-pop-note {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      line-height: 1.35;
+    }
+    .hyb-pop-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .hyb-pop-text {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .hyb-pop-text:focus { outline: none; border-color: var(--slate); box-shadow: var(--focus-ring); }
+    .hyb-pop-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      max-height: 136px;
+      overflow-y: auto;
+    }
+    .hyb-pop-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+    }
+    .hyb-pop-group:first-of-type { border-top: 0; padding-top: 0; }
+    .hyb-pop-group-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 680;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .hyb-group-and-div {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 2px 0 -2px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .hyb-group-and-div::before,
+    .hyb-group-and-div::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    .hyb-ctx-dl {
+      display: grid;
+      grid-template-columns: 102px minmax(0, 1fr);
+      gap: 5px 8px;
+      font-size: 11.5px;
+      margin: 0;
+    }
+    .hyb-ctx-dl dt { color: var(--ink-3); font-weight: 560; }
+    .hyb-ctx-dl dd { margin: 0; color: var(--ink); font-weight: 580; min-width: 0; overflow-wrap: anywhere; }
+
+    .hyb-val-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: var(--critical-bg);
+      border-bottom: 1px solid var(--critical-line);
+      color: var(--critical);
+      font-size: 11.5px;
+      font-weight: 560;
+      flex-shrink: 0;
+    }
+
+    /* ── Adaptive Canvas (Measured via ResizeObserver, SPLIT_MIN_WIDTH = 1160px) ── */
+    .hyb-canvas {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .hyb-results-pane {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+
+    /* FINAL-04: Receding warm-slate sunken left rail for unmistakable figure-ground contrast */
+    .hyb-canvas[data-layout-mode='split'] .hyb-results-pane {
+      flex: 0 0 clamp(396px, 33%, 512px);
+      width: clamp(396px, 33%, 512px);
+      background: var(--sunken);
+      border-right: 1px solid var(--line-2);
+    }
+
+    /* Results status / sort bar (FINAL-08: concise, zero repetition, zero split ellipsis!) */
+    .hyb-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 31px;
+      padding: 3px 13px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .hyb-canvas[data-layout-mode='split'] .hyb-subbar {
+      background: var(--surface-2);
+      padding: 3px 10px;
+    }
+    .hyb-summary-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      overflow: hidden;
+    }
+    .hyb-summary-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 0 1 auto;
+      color: var(--ink);
+      font-weight: 630;
+    }
+    .hyb-summary-wrap .meta-badge { flex-shrink: 0; }
+    .hyb-canvas[data-layout-mode='split'] .hyb-summary-wrap { gap: 5px; font-size: 11.5px; }
+    .hyb-canvas[data-layout-mode='split'] .hyb-summary-wrap .meta-badge { font-size: 10px; padding: 0 5px; }
+
+    .hyb-sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    .hyb-sort-select {
+      height: 23px;
+      font-size: 11.5px;
+      max-width: 134px;
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+    .hyb-canvas[data-layout-mode='split'] .hyb-sort-select {
+      max-width: 114px;
+      font-size: 11px;
+    }
+    .hyb-canvas[data-layout-mode='split'] .hyb-sort-lbl { display: none; }
+
+    .hyb-loading-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 13px;
+      background: var(--wash);
+      border-bottom: 1px solid var(--wash-border);
+      font-size: 12px;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .hyb-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--line-2);
+      border-top-color: var(--slate);
+      animation: hybSpin 680ms linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes hybSpin { to { transform: rotate(360deg); } }
+
+    .hyb-scroll {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* ── Full-Width Browse Table (FINAL-01 & FINAL-02: Scenario | Status | Executed | Launch | Tags | RP) ── */
+    .hyb-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: var(--font-table);
+    }
+    .hyb-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--table-head-bg);
+      border-bottom: 1px solid var(--line-2);
+      padding: 6px var(--cell-px);
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 680;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hyb-table thead th:first-child { padding-left: 13px; }
+    .hyb-table thead th.is-center { text-align: center; }
+    .hyb-col-stat { width: 118px; }
+    .hyb-col-exec { width: 112px; }
+    .hyb-col-lnch { width: 16.5%; }
+    .hyb-col-tags { width: 25.5%; }
+    .hyb-col-rp   { width: 44px; }
+
+    .hyb-table tbody tr.hyb-browse-row {
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 90ms var(--ease-ui);
+    }
+    .hyb-table tbody tr.hyb-browse-row:hover { background: var(--table-row-hover); }
+    .hyb-table tbody tr.hyb-browse-row.is-active { background: var(--table-row-active); }
+    .hyb-table tbody tr.hyb-browse-row.is-unavail-row {
+      background: color-mix(in srgb, var(--critical-bg) 36%, var(--surface));
+    }
+    .hyb-table tbody tr.is-returning { animation: hybReturnPulse 920ms var(--ease-ui); }
+    @keyframes hybReturnPulse {
+      0% { background: color-mix(in srgb, var(--slate) 20%, var(--surface)); }
+      100% { background: transparent; }
+    }
+    .hyb-table tbody td {
+      padding: var(--row-py) var(--cell-px);
+      vertical-align: top;
+      min-width: 0;
+    }
+    .hyb-table tbody td:first-child { padding-left: 13px; }
+    .hyb-table tbody td.is-center { text-align: center; vertical-align: middle; }
+
+    /* FINAL-03: Copyable tokens override pointer cursor so users can highlight/copy IDs without opening detail */
+    .hyb-selectable {
+      cursor: text;
+      user-select: text;
+    }
+
+    .hyb-sc-btn {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: var(--font-table);
+      font-weight: 560;
+      line-height: 1.32;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    .hyb-sc-btn:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .hyb-sc-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 3px; }
+    .hyb-sc-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px 6px;
+      margin-top: 2px;
+      font-size: var(--font-sub);
+      color: var(--ink-3);
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .hyb-tcid {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      overflow-wrap: anywhere;
+    }
+    .hyb-param-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      height: 15px;
+      border-radius: 3px;
+      background: var(--surface-3);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    /* FINAL-02: Single-line Status + Defect grouping across desktop viewports */
+    .hyb-stat-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .hyb-stat-inline .status-pill {
+      padding: 1.5px 6px;
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hyb-stat-inline .def-tag {
+      padding: 0.5px 4px;
+      font-size: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hyb-exec-time {
+      font-size: 11.5px;
+      color: var(--ink);
+      white-space: nowrap;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+    .hyb-exec-dur {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .hyb-lnch-name {
+      font-size: 12px;
+      font-weight: 540;
+      color: var(--ink);
+      line-height: 1.28;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    .hyb-lnch-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Semantic differentiating micro-tags (FINAL-05) */
+    .hyb-table .row-tag {
+      max-width: 162px;
+    }
+    .row-tag.is-diff { font-weight: 600; }
+    .row-tag.launch.is-diff { border-color: var(--ltag-badge-bg); }
+    .row-tag.case.is-diff { border-color: var(--itag-badge-bg); }
+    .row-tag.is-folded-only {
+      background: transparent;
+      border: 1px dashed var(--line-2);
+      color: var(--ink-3);
+      font-size: 10px;
+    }
+
+    .hyb-row-err-tr td {
+      padding: 0 var(--cell-px) 7px 13px;
+      border-top: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .hyb-row-err {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: var(--radius-xs);
+      background: var(--attention-bg);
+      border: 1px solid var(--attention-line);
+      color: var(--attention);
+      font-size: 11.5px;
+      line-height: 1.32;
+    }
+    .hyb-row-err a { color: inherit; font-weight: 650; text-decoration: underline; white-space: nowrap; }
+
+    /* ── Split Mode Compact List (FINAL-04 figure-ground + FINAL-08 low-clutter economy) ── */
+    .hyb-split-list {
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+      gap: 3px;
+    }
+    .hyb-split-item {
+      position: relative;
+      padding: calc(var(--row-py) + 2px) 9px calc(var(--row-py) + 2px) 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: color-mix(in srgb, var(--surface) 44%, transparent);
+      cursor: pointer;
+      transition: background 90ms var(--ease-ui), border-color 90ms var(--ease-ui), box-shadow 90ms var(--ease-ui);
+    }
+    .hyb-split-item:hover {
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border-color: var(--line);
+    }
+    /* Elevated active item stands crisply forward from receding sunken rail */
+    .hyb-split-item.is-active {
+      background: var(--surface);
+      border-color: var(--wash-border);
+      box-shadow: inset 3px 0 0 var(--slate), var(--shadow-1);
+    }
+    /* FINAL-07: Distinct failed-attempt warning marker (never confused with active viewed row!) */
+    .hyb-split-item.is-unavailable-attempt {
+      background: color-mix(in srgb, var(--critical-bg) 52%, var(--surface));
+      border-color: var(--critical-line);
+      box-shadow: inset 3px 0 0 var(--critical);
+    }
+    .hyb-split-r1 {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .hyb-split-title {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 540;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    .hyb-split-item:hover .hyb-split-title { color: var(--ink); }
+    .hyb-split-item.is-active .hyb-split-title {
+      color: var(--ink);
+      font-weight: 660;
+    }
+    .hyb-split-title:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .hyb-split-title:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 3px; }
+    .hyb-split-st {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .hyb-split-r2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2.5px;
+      font-size: 10.5px;
+      color: var(--ink-3);
+      min-width: 0;
+    }
+    .hyb-split-lnch {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hyb-split-time {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hyb-split-r3 {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px 5px;
+      margin-top: 2.5px;
+      min-width: 0;
+    }
+    /* Quiet low-border micro-tags inside Split list reduce visual competition with right Inspector */
+    .hyb-split-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px 4px;
+      margin-top: 3px;
+      min-width: 0;
+    }
+    .hyb-split-tags .row-tag {
+      font-size: 9.5px;
+      height: 16px;
+      max-width: 100%;
+      border-color: transparent;
+    }
+    .hyb-split-item.is-active .hyb-split-tags .row-tag.launch { border-color: var(--ltag-border); }
+    .hyb-split-item.is-active .hyb-split-tags .row-tag.case { border-color: var(--itag-border); }
+    /* DEF-V33-005: Keep inactive Split row differentiating tags calm so active card leads */
+    .hyb-split-item:not(.is-active) .hyb-split-tags .row-tag.is-diff {
+      border-color: transparent;
+      font-weight: 540;
+      opacity: 0.86;
+    }
+    /* DEF-V33-004: Cautious amber semantic tone for bounded Path D coverage pill */
+    .meta-badge.cov-bounded {
+      background: var(--attention-bg);
+      color: var(--attention);
+      border-color: var(--attention-line);
+    }
+
+    .hyb-unavail-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      height: 15px;
+      border-radius: 3px;
+      background: var(--critical-bg);
+      border: 1px solid var(--critical-line);
+      color: var(--critical);
+      font-size: 9.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ── Elevated Evidence Inspector Pane (FINAL-04 + FINAL-07 + FINAL-08) ── */
+    .hyb-inspector {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+    .hyb-canvas[data-layout-mode='split'] .hyb-inspector {
+      box-shadow: -4px 0 18px rgb(15 23 34 / 0.045);
+    }
+    .hyb-inspector.is-entering { animation: hybInspIn 150ms var(--ease-ui); }
+    @keyframes hybInspIn {
+      from { opacity: 0.72; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .hyb-overlay-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: var(--scrim-soft);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .hyb-overlay-scrim .hyb-inspector {
+      flex: 0 0 min(780px, 93%);
+      width: min(780px, 93%);
+      border-left: 1px solid var(--line-strong);
+      box-shadow: -14px 0 38px rgb(15 23 34 / 0.18);
+    }
+
+    .hyb-insp-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 39px;
+      padding: 0 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line-2);
+      flex-shrink: 0;
+    }
+    .hyb-insp-bar-l,
+    .hyb-insp-bar-r {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .hyb-insp-pos {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hyb-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .hyb-stepper button {
+      height: 24px;
+      padding: 0 8px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .hyb-stepper button + button { border-left: 1px solid var(--line); }
+    .hyb-stepper button:hover:not(:disabled) { background: var(--surface-3); color: var(--ink); }
+    .hyb-stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hyb-stepper button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--slate); }
+
+    .hyb-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: var(--radius-xs);
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+    }
+    .hyb-seg button {
+      height: 20px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 11px;
+      font-weight: 620;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+    }
+    .hyb-seg button[aria-pressed='true'] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-1);
+    }
+    .hyb-seg button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+    .hyb-insp-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 22px 22px;
+    }
+    .hyb-canvas[data-layout-mode='expand'] .hyb-insp-scroll {
+      padding: 18px 26px 24px;
+    }
+
+    /* FINAL-04: Aligned 980px Swiss editorial reading measure across metadata & logs in Split */
+    .hyb-insp-measure,
+    .hyb-insp-log-measure {
+      max-width: 980px;
+    }
+    .hyb-canvas[data-layout-mode='expand'] .hyb-insp-measure,
+    .hyb-canvas[data-layout-mode='expand'] .hyb-insp-log-measure {
+      max-width: none;
+    }
+
+    /* FINAL-07: Target-Mismatch Banner + Visually Framed Retained Previous Execution */
+    .hyb-mismatch-banner {
+      max-width: 980px;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--critical-bg);
+      border: 1px solid var(--critical-line);
+      border-left: 3.5px solid var(--critical);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hyb-canvas[data-layout-mode='expand'] .hyb-mismatch-banner { max-width: none; }
+    .hyb-mismatch-banner:focus { outline: none; }
+    .hyb-mismatch-banner:focus-visible { box-shadow: var(--focus-ring); }
+    .hyb-mismatch-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 680;
+      color: var(--critical);
+    }
+    .hyb-mismatch-rows {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 10px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      align-items: baseline;
+    }
+    .hyb-mismatch-lbl {
+      font-size: 10px;
+      font-weight: 720;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    /* DEF-V33-001: >= 7.4:1 AAA contrast in BOTH Light (#8b2d26/#fff) and Dark (#9b241c/#fff) */
+    .hyb-mismatch-lbl.is-req {
+      background: #8b2d26;
+      color: #ffffff;
+    }
+    :root[data-theme='dark'] .hyb-mismatch-lbl.is-req {
+      background: #9b241c;
+      color: #ffffff;
+    }
+    .hyb-mismatch-lbl.is-cur {
+      background: var(--surface);
+      border: 1px solid var(--line-2);
+      color: var(--ink-2);
+    }
+    :root[data-theme='dark'] .hyb-mismatch-lbl.is-cur {
+      background: var(--surface-3);
+      color: var(--ink);
+    }
+    .hyb-mismatch-val {
+      color: var(--ink);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .hyb-mismatch-reason {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-top: 1px;
+    }
+    .hyb-mismatch-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--critical-line);
+    }
+
+    .hyb-retained-frame {
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      padding: 12px 15px 15px;
+      background: color-mix(in srgb, var(--surface-2) 62%, var(--surface));
+      opacity: 0.88;
+      transition: opacity 140ms var(--ease-ui);
+    }
+    .hyb-retained-frame:hover { opacity: 1; }
+    .hyb-retained-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      background: var(--surface-3);
+      border: 1px solid var(--line-2);
+      font-size: 10.5px;
+      font-weight: 660;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* FINAL-08: Calm deduplicated Inspector header & inline status/timing ribbon */
+    .hyb-insp-head { margin-bottom: 12px; }
+    .hyb-insp-eyebrow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 560;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .hyb-insp-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 680;
+      letter-spacing: -0.018em;
+      line-height: 1.32;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    .hyb-insp-title:focus { outline: none; box-shadow: none; }
+    html.hyb-kbd .hyb-insp-title:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+    .hyb-insp-idline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    .hyb-insp-idline code {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+      user-select: text;
+      overflow-wrap: anywhere;
+    }
+
+    /* Compact cohesive inline Status + Timing ribbon (replaces sprawled 3-col 1200px box!) */
+    .hyb-kpi-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--wash-border);
+      background: var(--wash);
+    }
+    .hyb-kpi-ribbon.is-warn {
+      border-color: var(--attention-line);
+      background: var(--attention-bg);
+    }
+    .hyb-kpi-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .hyb-kpi-metrics {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hyb-kpi-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    .hyb-kpi-stat strong {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 680;
+      color: var(--ink);
+    }
+    .hyb-kpi-single-note {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .hyb-insp-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+    .hyb-insp-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Dark slate log viewer + horizontal overflow gradient hint */
+    .hyb-log-card {
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--log-bg);
+    }
+    .hyb-log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #1b2a3a;
+      border-bottom: 1px solid rgb(255 255 255 / 0.10);
+      color: var(--log-ink);
+      font-size: 11px;
+      font-weight: 620;
+    }
+    .hyb-log-meta { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .hyb-log-cnt {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #c2d2e3;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgb(255 255 255 / 0.10);
+    }
+    .hyb-log-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .hyb-log-btn {
+      height: 21px;
+      padding: 0 7px;
+      border-radius: 4px;
+      border: 1px solid rgb(255 255 255 / 0.16);
+      background: rgb(255 255 255 / 0.06);
+      color: var(--log-ink);
+      font-size: 10.5px;
+      font-weight: 560;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hyb-log-btn:hover { background: rgb(255 255 255 / 0.14); }
+    .hyb-log-btn:focus-visible { outline: 2px solid #91bce8; outline-offset: 1px; }
+    .hyb-log-scroll-wrap { position: relative; min-width: 0; }
+    .hyb-log-scroll-wrap.has-overflow-x::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 28px;
+      pointer-events: none;
+      background: linear-gradient(to right, rgb(20 32 45 / 0), rgb(20 32 45 / 0.94));
+    }
+    .hyb-log-body {
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.52;
+      color: var(--log-ink);
+      max-height: 320px;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+    .hyb-canvas[data-layout-mode='expand'] .hyb-log-body {
+      max-height: calc(100vh - var(--harness-h) - 245px);
+      min-height: 300px;
+      font-size: 12px;
+      line-height: 1.56;
+    }
+    .hyb-log-body.is-wrap .hyb-log-ln {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    .hyb-log-body.is-nowrap .hyb-log-ln { white-space: pre; }
+    .hyb-log-ln { padding: 1.5px 0; }
+    .hyb-log-ln.ERROR { color: var(--log-err); }
+    .hyb-log-ln.WARN  { color: var(--log-warn); }
+    .hyb-log-ln .ts { color: var(--log-muted); user-select: none; margin-right: 6px; }
+
+    .hyb-tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .hyb-tag-matched { font-weight: 660; box-shadow: inset 0 0 0 1px currentColor; }
+    .hyb-tag-matched-mark { font-size: 9.5px; margin-left: 3px; opacity: 0.85; }
+
+    .hyb-preview-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 11px;
+      line-height: 1.38;
+      color: var(--ink-3);
+    }
+    .hyb-sib-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+    }
+    .hyb-sib-row:first-of-type { border-top: 0; }
+    .hyb-kbd-hint {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      font-family: var(--mono);
+    }
+
+    /* Clean single-line Inspector sticky footer */
+    .hyb-inspector .insp-sticky-foot {
+      flex-wrap: nowrap;
+      padding: 7px 16px;
+      gap: 8px;
+      min-height: 40px;
+    }
+    .hyb-inspector .insp-sticky-foot .btn {
+      white-space: nowrap;
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.5px;
+    }
+    .hyb-insp-foot-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .hyb-insp-foot-meta .insp-dash-safe {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .hyb-foot-hint {
+      font-size: 11px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .hyb-foot-dot {
+      color: var(--ink-4);
+      user-select: none;
+    }
+
+    .hyb-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 24px;
+      gap: 8px;
+      color: var(--ink-2);
+    }
+    .hyb-empty h3 { margin: 0; font-size: 15px; font-weight: 660; color: var(--ink); }
+    .hyb-empty p { margin: 0; font-size: 12.5px; max-width: 460px; line-height: 1.48; color: var(--ink-3); }
+    .hyb-empty-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+
+    /* Responsive adjustments — preserve single-line Status+Defect down to 1280px+ (FINAL-02) */
+    @media (max-width: 1460px) {
+      .hyb-canvas[data-layout-mode='split'] .hyb-kbd-hint,
+      .hyb-canvas[data-layout-mode='overlay'] .hyb-kbd-hint { display: none; }
+    }
+    @media (max-width: 1220px) {
+      .hyb-ctx-pill { max-width: 240px; }
+      .hyb-col-stat { width: 110px; }
+      .hyb-col-exec { width: 106px; }
+      .hyb-col-lnch { width: 17%; }
+      .hyb-col-tags { width: 23%; }
+      .hyb-col-rp   { width: 42px; }
+      .hyb-foot-mock { display: none; }
+    }
+    @media (max-width: 1060px) {
+      .hyb-backdrop { padding: 4px; }
+      .hyb-sheet {
+        width: calc(100vw - 8px);
+        height: calc(100vh - var(--harness-h) - 8px);
+        border-radius: 8px;
+      }
+      .hyb-band-top, .hyb-band-cmd, .hyb-band-facets { padding: 0 9px; }
+      .hyb-ctx-pill { max-width: 196px; font-size: 10.5px; }
+      .hyb-v-tag { display: none; }
+      .hyb-kbd-hint, .hyb-foot-hint, .hyb-foot-dot { display: none; }
+      .hyb-col-stat { width: 102px; }
+      .hyb-col-exec { width: 98px; }
+      .hyb-stat-inline { flex-wrap: wrap; }
+    }
+    @media (max-width: 860px) {
+      .hyb-ctx-wrap, .fte-hide-narrow { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root"></div>
+
+  <script src="./shared-data.js"></script>
+  <script src="./shared-i18n.js"></script>
+  <script src="./shared-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var V3 = window.FTE_V3;
+      var DATA = window.FTE_V3_DATA;
+      var I18N = window.FTE_V3_I18N;
+      var esc = V3.esc;
+      var IC = V3.ICONS;
+
+      // HYB-02 + FINAL-04: Measured container-width thresholds on .hyb-canvas (NOT window.innerWidth!)
+      var SPLIT_MIN_WIDTH = 1160;
+      var EXPAND_TWOCOL_MIN = 1020;
+      var DUAL_TAGS_MIN = 1220;
+
+      // FINAL-07: Optional runtime-only consecutive unavailable overlay (NEVER mutates shared-data.js!)
+      // Clearing P3: Row 109 (4315:91109 forbidden_403) + Row 110 (4314:91110 deleted_404) -> Row 111 available
+      // payments-api P1: Row 19 (2118:50031 deleted_404) + Row 20 (2118:50032 forbidden_403) -> Row 21 available
+      var EXTRA_UNAVAIL = {
+        'clearing:4314:91110': 'deleted_404',
+        'payments-api:2118:50032': 'forbidden_403'
+      };
+
+      function getEffectiveUnavailable(state, row) {
+        if (!row) return null;
+        if (row.unavailable) return row.unavailable;
+        if (state.simState === 'consec_unavail') {
+          return EXTRA_UNAVAIL[state.project + ':' + row.launchId + ':' + row.itemId] || null;
+        }
+        return null;
+      }
+
+      function estimateCanvasWidth() {
+        var vw = window.innerWidth || 1440;
+        if (vw <= 1060) return Math.max(320, vw - 10);
+        return Math.min(Math.round(vw * 0.965), 1680) - 2;
+      }
+
+      var measuredCanvasWidth = estimateCanvasWidth();
+      var canvasResizeObserver = null;
+      var observedCanvasEl = null;
+      var lastRenderedSplitCapable = measuredCanvasWidth >= SPLIT_MIN_WIDTH;
+      var lastRenderedTwoCol = measuredCanvasWidth >= EXPAND_TWOCOL_MIN;
+      var lastRenderedDualTags = measuredCanvasWidth >= DUAL_TAGS_MIN;
+
+      // FINAL-03: Drag distance guard so text selection never accidentally triggers double-click row open
+      var pointerDownPos = null;
+      var lastDragEndMs = 0;
+
+      function canSplitInContainer() {
+        return measuredCanvasWidth >= SPLIT_MIN_WIDTH;
+      }
+
+      function computeLayoutMode(state) {
+        if (!state.activeDetail) return 'browse';
+        if (state.detailMode === 'expand') return 'expand';
+        if (state.detailMode === 'overlay') return 'overlay';
+        return canSplitInContainer() ? 'split' : 'overlay';
+      }
+
+      // ── FINAL-05: Generic Semantic-Discriminability Tag Scorer ────────────
+      // Strictly domain-neutral (ZERO clearing keywords/dictionaries!).
+      // Uses ONLY structural shape + page-level key cardinality + sibling variance.
+      function classifyTagStructure(rawTag) {
+        var p = V3.parseTag(rawTag);
+        if (!p.ok || p.isBare) {
+          return { isBare: true, isOpaque: false, key: null, val: rawTag, valLen: rawTag.length };
+        }
+        var v = p.value || '';
+        var hasExtraColon = v.indexOf(':') !== -1;
+        var hasMultiDotVersion = /\d+\.\d+\.\d+/.test(v);
+        var hasLongDate = /(?:^|[^0-9])(19|20)\d{6}(?:[^0-9]|$)/.test(v);
+        var hasHexHash = /(?:^|[:/_\-.])[0-9a-f]{6,}$/i.test(v) && /\d/.test(v);
+        var isVeryLong = v.length > 20;
+        var isOpaque = hasExtraColon || hasMultiDotVersion || hasLongDate || hasHexHash || isVeryLong;
+        return { isBare: false, isOpaque: isOpaque, key: p.key, val: v, valLen: v.length };
+      }
+
+      function rankSemanticTags(rows, appliedQuery) {
+        var map = {};
+        if (!rows || !rows.length) return map;
+        var n = rows.length;
+        var app = appliedQuery || V3.emptyQuery();
+
+        var lattrKeyCounts = {};
+        var appliedLattrSet = {};
+        (app.lattr || []).forEach(function (t) {
+          appliedLattrSet[t] = true;
+          var p = V3.parseTag(t);
+          if (p.ok && !p.isBare) lattrKeyCounts[p.key] = (lattrKeyCounts[p.key] || 0) + 1;
+        });
+
+        var singleLaunchSet = {};
+        var multiLaunchKeySet = {};
+        (app.lattr || []).forEach(function (t) {
+          var p = V3.parseTag(t);
+          if (p.ok && !p.isBare && lattrKeyCounts[p.key] > 1) multiLaunchKeySet[p.key] = true;
+          else singleLaunchSet[t] = true;
+        });
+        var singleCaseSet = {};
+        (app.iattr || []).forEach(function (t) { singleCaseSet[t] = true; });
+
+        // Frequency per exact tag & distinct value cardinality per key across visible page
+        var freq = { launch: {}, case: {} };
+        var keyVals = { launch: {}, case: {} };
+        var byName = {};
+        var byTcid = {};
+
+        rows.forEach(function (r, idx) {
+          ['launch', 'case'].forEach(function (sc) {
+            var list = sc === 'launch' ? (r.launchAttrs || []) : (r.itemAttrs || []);
+            var seen = {};
+            list.forEach(function (tag) {
+              if (seen[tag]) return;
+              seen[tag] = true;
+              freq[sc][tag] = (freq[sc][tag] || 0) + 1;
+              var st = classifyTagStructure(tag);
+              if (!st.isBare && st.key) {
+                if (!keyVals[sc][st.key]) keyVals[sc][st.key] = {};
+                keyVals[sc][st.key][st.val] = true;
+              }
+            });
+          });
+          if (r.name) {
+            if (!byName[r.name]) byName[r.name] = [];
+            byName[r.name].push(idx);
+          }
+          if (r.testCaseId) {
+            if (!byTcid[r.testCaseId]) byTcid[r.testCaseId] = [];
+            byTcid[r.testCaseId].push(idx);
+          }
+        });
+
+        function semanticScore(tag, sc) {
+          var st = classifyTagStructure(tag);
+          var f = freq[sc][tag] || 1;
+          var score = 0;
+
+          if (st.isBare) {
+            // Bare boolean flags are low semantic density compared to categorical key:value pairs
+            score -= 30;
+          } else {
+            var distinct = st.key && keyVals[sc][st.key] ? Object.keys(keyVals[sc][st.key]).length : 1;
+            if (st.isOpaque) {
+              // Build versions, release IDs, SHA hashes, multi-colon tokens, timestamps
+              score -= 28;
+            } else if (st.valLen <= 16) {
+              score += 24;
+              if (distinct >= 2 && distinct <= 12) {
+                // Multi-valued categorical attribute sweet spot (peaks at 3..8 distinct short values)
+                score += 26;
+                if (distinct >= 3 && distinct <= 8) score += Math.min(18, distinct * 3.5);
+                else if (distinct === 2) score += 7;
+                else score += 9;
+              } else if (distinct > 12) {
+                score -= 10; // High-cardinality pseudo-identifier
+              }
+              // Concise scannable value slight lift
+              if (st.valLen <= 10) score += 4;
+            } else {
+              score += 4;
+            }
+          }
+
+          if (n > 1 && f < n) {
+            var ratio = f / n;
+            // Information balance bonus (rewards non-trivial splits over 98%/2% skew)
+            var balance = Math.max(0, 1 - Math.abs(ratio - 0.32) / 0.68);
+            score += balance * 10;
+          }
+          return score;
+        }
+
+        function scoreScope(row, sc, sibIndices) {
+          var rawList = sc === 'launch' ? (row.launchAttrs || []) : (row.itemAttrs || []);
+          var singleSet = sc === 'launch' ? singleLaunchSet : singleCaseSet;
+          var hasSibs = sibIndices.length > 1;
+          var sibCounts = null;
+
+          if (hasSibs) {
+            sibCounts = {};
+            sibIndices.forEach(function (si) {
+              var sList = sc === 'launch' ? (rows[si].launchAttrs || []) : (rows[si].itemAttrs || []);
+              var seenS = {};
+              sList.forEach(function (t) {
+                if (!seenS[t]) { sibCounts[t] = (sibCounts[t] || 0) + 1; seenS[t] = true; }
+              });
+            });
+          }
+
+          var ranked = [];
+          var folded = [];
+          rawList.forEach(function (tag, origIdx) {
+            if (singleSet[tag]) {
+              folded.push(tag);
+              return;
+            }
+            var p = V3.parseTag(tag);
+            var f = freq[sc][tag] || 1;
+            var isOrMatch = Boolean(sc === 'launch' && p.ok && !p.isBare && multiLaunchKeySet[p.key] && appliedLattrSet[tag]);
+            var isSiblingDiff = Boolean(hasSibs && sibCounts && (sibCounts[tag] || 0) < sibIndices.length);
+            var tier;
+            if (isSiblingDiff) tier = 0;
+            else if (isOrMatch) tier = 1;
+            else if (n > 1 && f < n) tier = 2;
+            else tier = 3;
+
+            ranked.push({
+              tag: tag,
+              tier: tier,
+              score: semanticScore(tag, sc),
+              freq: f,
+              isOrMatch: isOrMatch,
+              isSiblingDiff: isSiblingDiff,
+              origIdx: origIdx
+            });
+          });
+
+          ranked.sort(function (a, b) {
+            if (a.tier !== b.tier) return a.tier - b.tier;
+            if (a.isOrMatch !== b.isOrMatch) return a.isOrMatch ? -1 : 1;
+            if (Math.abs(b.score - a.score) > 0.01) return b.score - a.score;
+            if (a.freq !== b.freq) return a.freq - b.freq;
+            return a.origIdx - b.origIdx;
+          });
+
+          return {
+            ranked: ranked,
+            rankedTags: ranked.map(function (x) { return x.tag; }),
+            folded: folded,
+            all: rawList.slice()
+          };
+        }
+
+        rows.forEach(function (r, idx) {
+          var sSet = {};
+          var sList = [];
+          var addS = function (i) { if (!sSet[i]) { sSet[i] = true; sList.push(i); } };
+          addS(idx);
+          if (r.name && byName[r.name] && byName[r.name].length > 1) byName[r.name].forEach(addS);
+          if (r.testCaseId && byTcid[r.testCaseId] && byTcid[r.testCaseId].length > 1) byTcid[r.testCaseId].forEach(addS);
+          map[r.launchId + ':' + r.itemId] = {
+            launch: scoreScope(r, 'launch', sList),
+            case: scoreScope(r, 'case', sList),
+            siblingCount: sList.length
+          };
+        });
+        return map;
+      }
+
+      // ── FINAL-06: Group same-key Launch tags into unified compound OR chips ──
+      function groupDiffChips(chips) {
+        var lattrByKey = {};
+        chips.forEach(function (c) {
+          if (c.type === 'lattr' && c.rawTag) {
+            var p = V3.parseTag(c.rawTag);
+            if (p.ok && !p.isBare) {
+              if (!lattrByKey[p.key]) lattrByKey[p.key] = [];
+              lattrByKey[p.key].push({ chip: c, value: p.value });
+            }
+          }
+        });
+
+        var emittedOrKey = {};
+        var grouped = [];
+        chips.forEach(function (c) {
+          if (c.type === 'lattr' && c.rawTag) {
+            var p = V3.parseTag(c.rawTag);
+            if (p.ok && !p.isBare && lattrByKey[p.key] && lattrByKey[p.key].length >= 2) {
+              if (!emittedOrKey[p.key]) {
+                emittedOrKey[p.key] = true;
+                var members = lattrByKey[p.key];
+                var hasPending = members.some(function (m) { return m.chip.state !== 'applied'; });
+                grouped.push({
+                  isOrGroup: true,
+                  kind: 'launch',
+                  key: p.key,
+                  members: members,
+                  hasPending: hasPending,
+                  state: hasPending ? 'add' : 'applied'
+                });
+              }
+              return;
+            }
+          }
+          grouped.push({ isOrGroup: false, kind: c.kind, chip: c, state: c.state });
+        });
+        return grouped;
+      }
+
+      function renderChipTokenHtml(token, tr) {
+        if (token.isOrGroup) {
+          var orKw = '<span class="hyb-or-kw">' + esc(tr.t('v33.opOr')) + '</span>';
+          var parts = token.members.map(function (m) {
+            var c = m.chip;
+            var vCls = 'hyb-or-val' + (c.state === 'add' ? ' is-add' : (c.state === 'remove' ? ' is-remove' : ''));
+            var btn = c.state === 'remove'
+              ? '<button type="button" class="tag-chip-x" data-chip-restore="lattr" data-chip-val="' + esc(c.val) + '" aria-label="Restore ' + esc(c.rawTag) + '" title="' + esc(tr.t('fte.pendingRemove')) + '">↺</button>'
+              : '<button type="button" class="tag-chip-x" data-chip-remove="lattr" data-chip-val="' + esc(c.val) + '" aria-label="Remove ' + esc(c.rawTag) + '" title="' + esc(tr.t('row.dismiss')) + '">×</button>';
+            return '<span class="' + vCls + '"><span>' + esc(m.value) + '</span>' + btn + '</span>';
+          }).join(orKw);
+          var tip = token.key + ': ' + token.members.map(function (m) { return m.value; }).join(' ' + tr.t('v33.opOr') + ' ');
+          return '<span class="hyb-or-chip' + (token.hasPending ? ' has-pending' : '') + '" data-chip-unit="1" data-chip-state="' + (token.hasPending ? 'add' : 'applied') + '" data-or-key="' + esc(token.key) + '" title="' + esc(tip) + '">' +
+            '<span class="tag-scope-pip" style="background:var(--ltag-badge-bg);color:var(--ltag-badge-fg)">' + esc(tr.t('flt.scopeLaunchShort')) + '</span>' +
+            '<span class="hyb-or-key">' + esc(token.key) + ':</span>' +
+            parts +
+          '</span>';
+        }
+        var c = token.chip;
+        var pip = c.kind === 'launch'
+          ? '<span class="tag-scope-pip">' + esc(tr.t('flt.scopeLaunchShort')) + '</span>'
+          : (c.kind === 'case' ? '<span class="tag-scope-pip">' + esc(tr.t('flt.scopeCaseShort')) + '</span>' : '');
+        var cls = 'tag-chip tag-chip--' + c.kind + (c.state === 'add' ? ' tag-chip--pending-add' : (c.state === 'remove' ? ' tag-chip--pending-remove' : ''));
+        var plainText = c.rawTag || c.label || c.val || '';
+        var displayHtml = c.rawTag ? V3.formatTagHtml(c.rawTag) : esc(plainText);
+        var actionBtn = c.state === 'remove'
+          ? '<button type="button" class="tag-chip-x" data-chip-restore="' + esc(c.type) + '" data-chip-val="' + esc(c.val) + '" aria-label="Restore ' + esc(plainText) + '" title="' + esc(tr.t('fte.pendingRemove')) + '">↺</button>'
+          : '<button type="button" class="tag-chip-x" data-chip-remove="' + esc(c.type) + '" data-chip-val="' + esc(c.val) + '" aria-label="Remove ' + esc(plainText) + '" title="' + esc(tr.t('row.dismiss')) + '">×</button>';
+        var titleAttr = c.state === 'add'
+          ? tr.t('fte.pendingAdd') + ' · ' + plainText
+          : (c.state === 'remove' ? tr.t('fte.pendingRemove') + ' · ' + plainText : plainText);
+        return '<span class="' + cls + '" data-chip-unit="1" data-chip-state="' + esc(c.state) + '" title="' + esc(titleAttr) + '">' +
+          pip + '<span class="tag-chip-text">' + displayHtml + '</span>' + actionBtn +
+        '</span>';
+      }
+
+      function renderTokensWithAnd(tokens, tr) {
+        var andHtml = '<span class="hyb-op-and" data-and-sep="1" aria-hidden="true">' + esc(tr.t('v33.opAnd')) + '</span>';
+        return tokens.map(function (tok, idx) {
+          return (idx > 0 ? andHtml : '') + renderChipTokenHtml(tok, tr);
+        }).join('');
+      }
+
+      function arraysDiff(a, b) {
+        return (a || []).slice().sort().join('\u0001') !== (b || []).slice().sort().join('\u0001');
+      }
+
+      function getPillDiffFlags(state) {
+        var d = state.draft;
+        var a = state.applied || V3.emptyQuery();
+        if (!state.applied) {
+          return {
+            status: d.statuses.length > 0 || d.defects.length > 0,
+            window: d.window !== '14d_auto',
+            lattr: d.lattr.length > 0 || d.launchName.trim().length > 0 || d.includeInterrupted,
+            iattr: d.iattr.length > 0 || d.hasRetries
+          };
+        }
+        return {
+          status: arraysDiff(d.statuses, a.statuses) || arraysDiff(d.defects, a.defects),
+          window: d.window !== a.window || d.dateFrom !== a.dateFrom || d.dateTo !== a.dateTo,
+          lattr: arraysDiff(d.lattr, a.lattr) || d.launchName.trim() !== a.launchName.trim() || d.includeInterrupted !== a.includeInterrupted,
+          iattr: arraysDiff(d.iattr, a.iattr) || d.hasRetries !== a.hasRetries
+        };
+      }
+
+      // ── Custom Harness Bar adding V3.2 Final nav + consec_unavail + orQuery (zero edits to shared-engine.js!) ──
+      function renderV33HarnessBar(state, tr) {
+        var states = [
+          'normal', 'consec_unavail', 'slow', 'partial_cap', 'partial_launch_fail', 'path_d_unconfigured',
+          'err_409_deleted', 'err_409_modified', 'path_d_operator',
+          'err_429', 'err_410', 'err_504', 'err_502', 'err_403_revoked'
+        ];
+        var presets = [
+          'pick', 'flagship', 'page3', 'orQuery', 'heavy', 'longLog', 'tcid', 'empty', 'historical', 'long', 'interrupted', 'defaultEmpty'
+        ];
+        return '' +
+          '<div class="proto-bar" data-testid="proto-harness-bar" role="region" aria-label="Mock prototype simulator controls">' +
+            '<span class="proto-bar-tag">' + esc(tr.t('harness.tag')) + '</span>' +
+            '<a class="proto-bar-link" href="./index.html">' + esc(tr.t('harness.hub')) + '</a>' +
+            '<a class="proto-bar-link active" href="./option-hybrid-v33.html">' + esc(tr.t('harness.v33')) + '</a>' +
+            '<a class="proto-bar-link" href="./option-hybrid-final.html">' + esc(tr.t('harness.v32base')) + '</a>' +
+            '<a class="proto-bar-link" href="./option-a-workspace-sheet.html">' + esc(tr.t('harness.optA')) + '</a>' +
+            '<a class="proto-bar-link" href="./option-b-split-drawer.html">' + esc(tr.t('harness.optB')) + '</a>' +
+            '<a class="proto-bar-link" href="./option-c-command-focus.html">' + esc(tr.t('harness.optC')) + '</a>' +
+            '<span class="proto-bar-sep"></span>' +
+            '<label for="proto-state-sel">' + esc(tr.t('harness.state')) + '</label>' +
+            '<select id="proto-state-sel" data-testid="proto-state-select">' +
+              states.map(function (s) {
+                return '<option value="' + s + '"' + (state.simState === s ? ' selected' : '') + '>' + esc(tr.t('harness.state.' + s)) + '</option>';
+              }).join('') +
+            '</select>' +
+            '<label for="proto-preset-sel">' + esc(tr.t('harness.preset')) + '</label>' +
+            '<select id="proto-preset-sel" data-testid="proto-scenario-select">' +
+              presets.map(function (p) {
+                return '<option value="' + p + '">' + esc(tr.t('harness.preset.' + p)) + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button type="button" class="proto-bar-btn' + (state.noSuggestions ? ' on' : '') + '" data-testid="proto-nosuggest-toggle" aria-pressed="' + (state.noSuggestions ? 'true' : 'false') + '">' + esc(tr.t('harness.noSuggest')) + '</button>' +
+            '<div class="proto-bar-right">' +
+              '<span class="proto-ctx-ok" data-testid="ctx-integrity-badge"><span class="dot"></span>' + esc(tr.t('harness.ctxIntact')) + ' · #' + state.dashCtx.anchorLaunchId + '</span>' +
+              '<button type="button" class="proto-bar-btn" data-testid="proto-open-search">' + esc(tr.t('harness.openSearch')) + '</button>' +
+              '<button type="button" class="proto-bar-btn" data-testid="proto-harness-toggle" title="Collapse prototype bar">' + esc(tr.t('harness.hide')) + '</button>' +
+            '</div>' +
+          '</div>' +
+          (!state.searchOpen
+            ? '<button type="button" class="proto-restore-pill" data-testid="proto-harness-restore">' + esc(tr.t('harness.show')) + '</button>'
+            : '');
+      }
+
+      // ── Popovers ──────────────────────────────────────────────────────────
+      function renderContextPopover(state, tr) {
+        var p = DATA.projects[state.project];
+        var ctx = state.dashCtx;
+        var wsLabel = tr.t('dash.nav.' + (ctx.workspace || 'failures'));
+        var localTxt = state.localQ.trim() ? ('“' + state.localQ.trim() + '”') : tr.t('ctx.localNone');
+        return '' +
+          '<div class="hyb-popover' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-context" role="region" aria-label="' + esc(tr.t('hyb.ctxDetailTitle')) + '">' +
+            '<div class="hyb-pop-head">' +
+              '<span style="display:inline-flex;align-items:center;gap:5px;color:var(--green)">' + IC.lock + ' ' + esc(tr.t('hyb.ctxDetailTitle')) + '</span>' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover" aria-label="' + esc(tr.t('fte.close')) + '">' + IC.close + '</button>' +
+            '</div>' +
+            '<div class="hyb-pop-note">' + esc(tr.t('hyb.ctxDetailSub')) + '</div>' +
+            '<dl class="hyb-ctx-dl">' +
+              '<dt>' + esc(tr.t('hyb.ctxProject')) + '</dt><dd class="mono">' + esc(p.label) + '</dd>' +
+              '<dt>' + esc(tr.t('hyb.ctxWorkspace')) + '</dt><dd>' + esc(wsLabel) + '</dd>' +
+              '<dt>' + esc(tr.t('hyb.ctxScope')) + '</dt><dd>' + esc(ctx.scope) + '</dd>' +
+              '<dt>' + esc(tr.t('hyb.ctxAnchor')) + '</dt><dd class="mono">#' + ctx.anchorLaunchId + '</dd>' +
+              '<dt>' + esc(tr.t('hyb.ctxBaseline')) + '</dt><dd class="mono">#' + ctx.baselineLaunchId + '</dd>' +
+              '<dt>' + esc(tr.t('hyb.ctxLocalFilter')) + '</dt><dd>' + esc(localTxt) + '</dd>' +
+            '</dl>' +
+          '</div>';
+      }
+
+      function renderStatusPopover(state, tr) {
+        var d = state.draft;
+        var statuses = ['FAILED', 'PASSED', 'SKIPPED', 'INTERRUPTED'];
+        var defects = [
+          { code: 'TO_INVESTIGATE', short: 'TI' },
+          { code: 'PRODUCT_BUG', short: 'PB' },
+          { code: 'AUTOMATION_BUG', short: 'AB' },
+          { code: 'SYSTEM_ISSUE', short: 'SI' }
+        ];
+        return '' +
+          '<div class="hyb-popover narrow' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-status" role="region" aria-label="' + esc(tr.t('flt.status')) + '">' +
+            '<div class="hyb-pop-head">' +
+              '<span>' + esc(tr.t('flt.status')) + '</span>' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover" aria-label="' + esc(tr.t('fte.done')) + '">' + IC.close + '</button>' +
+            '</div>' +
+            '<div class="status-toggle-grid">' +
+              statuses.map(function (st) {
+                var on = d.statuses.indexOf(st) !== -1;
+                return '<button type="button" class="status-toggle st-' + st + '" data-testid="fte-status-' + st + '" data-toggle-status="' + st + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(tr.t('st.' + st)) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div style="padding-top:6px;border-top:1px solid var(--line)">' +
+              '<span class="hyb-pop-lbl">' + esc(tr.t('flt.defect')) + ' · ' + esc(tr.t('flt.defectHint')) + '</span>' +
+              '<div class="status-toggle-grid">' +
+                defects.map(function (df) {
+                  var on = d.defects.indexOf(df.code) !== -1;
+                  return '<button type="button" class="def-toggle" data-toggle-defect="' + df.code + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + df.short + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="hyb-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderWindowPopover(state, tr) {
+        var d = state.draft;
+        return '' +
+          '<div class="hyb-popover narrow' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-window" role="region" aria-label="' + esc(tr.t('flt.window')) + '">' +
+            '<div class="hyb-pop-head">' +
+              '<span>' + esc(tr.t('flt.window')) + '</span>' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover" aria-label="' + esc(tr.t('fte.done')) + '">' + IC.close + '</button>' +
+            '</div>' +
+            '<select class="pj-select" style="width:100%" data-testid="fte-window-select" aria-label="' + esc(tr.t('flt.window')) + '">' +
+              ['14d_auto', '24h', '7d', '14d', '30d', '90d', 'custom'].map(function (w) {
+                return '<option value="' + w + '"' + (d.window === w ? ' selected' : '') + '>' + esc(tr.t('flt.win.' + w)) + '</option>';
+              }).join('') +
+            '</select>' +
+            (d.window === 'custom'
+              ? '<div class="fte-date-row">' +
+                  '<input type="date" data-testid="fte-date-from" value="' + esc(d.dateFrom) + '" aria-label="From date" />' +
+                  '<input type="date" data-testid="fte-date-to" value="' + esc(d.dateTo) + '" aria-label="To date" />' +
+                '</div>'
+              : '') +
+            '<div class="hyb-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderLaunchPopover(state, tr, api) {
+        var d = state.draft;
+        var orKey = api.getActiveOrKey();
+        var sug = V3.renderSuggestionsHtml(state.project, 'launch', state.lattrDraftInput, d.lattr, state.noSuggestions, tr);
+        var rawLChips = d.lattr.map(function (t) {
+          var isApp = state.applied && state.applied.lattr.indexOf(t) !== -1;
+          return { kind: 'launch', state: isApp ? 'applied' : 'add', type: 'lattr', val: t, rawTag: t };
+        });
+        var groupedL = groupDiffChips(rawLChips);
+
+        return '' +
+          '<div class="hyb-popover is-launch' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-lattr" role="region" aria-label="' + esc(tr.t('flt.launchSection')) + '">' +
+            '<div class="hyb-pop-head">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;color:var(--ltag-fg)">' +
+                '<span class="hyb-pill-pip" style="background:var(--ltag-badge-bg);color:var(--ltag-badge-fg)">' + esc(tr.t('flt.scopeLaunchShort')) + '</span>' +
+                esc(tr.t('flt.launchSection')) +
+              '</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px">' +
+                '<span class="mono" style="font-size:10.5px;color:var(--ltag-fg)">' + d.lattr.length + ' / 8</span>' +
+                '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover" aria-label="' + esc(tr.t('fte.done')) + '">' + IC.close + '</button>' +
+              '</span>' +
+            '</div>' +
+            '<div class="hyb-logic-cue is-launch" data-testid="fte-launch-logic-cue">' + esc(tr.t('v33.launchLogicCue')) + '</div>' +
+            '<div>' +
+              '<label class="hyb-pop-lbl" for="hyb-ln-in">' + esc(tr.t('flt.launchName')) + '</label>' +
+              '<input id="hyb-ln-in" type="text" class="hyb-pop-text" data-testid="fte-launch-name-input" value="' + esc(d.launchName) + '" placeholder="' + esc(tr.t('flt.launchNamePh')) + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="hyb-pop-lbl" for="hyb-lattr-in">' + esc(tr.t('flt.launchTags')) + '</label>' +
+              '<div class="tag-input-wrap">' +
+                '<div class="tag-input-row">' +
+                  '<input id="hyb-lattr-in" type="text" data-testid="fte-lattr-input" value="' + esc(state.lattrDraftInput) + '" placeholder="' + esc(tr.t('flt.launchPh')) + '" autocomplete="off" />' +
+                  '<button type="button" class="btn btn--xs" data-testid="fte-lattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                '</div>' +
+                '<div class="tag-suggest-menu' + (state.openSuggestScope === 'launch' && sug ? ' open' : '') + '" data-testid="fte-lattr-suggestions">' + sug + '</div>' +
+              '</div>' +
+              (state.tagError.launch ? '<div class="tag-err" data-testid="fte-lattr-error" role="alert">' + esc(state.tagError.launch) + '</div>' : '') +
+              (groupedL.length ? '<div class="hyb-pop-chips" style="margin-top:6px">' + renderTokensWithAnd(groupedL, tr) + '</div>' : '') +
+              '<div class="hyb-pop-note" style="margin-top:5px">' +
+                (orKey ? '<strong style="color:var(--ltag-fg)">' + esc(tr.t('flt.orActive', { key: orKey })) + '</strong> · ' : '') +
+                esc(state.noSuggestions ? tr.t('flt.noSuggestMode') : tr.t('flt.launchRule')) +
+              '</div>' +
+            '</div>' +
+            '<label class="checkbox-row">' +
+              '<input type="checkbox" data-testid="fte-include-interrupted"' + (d.includeInterrupted ? ' checked' : '') + ' />' +
+              '<span>' + esc(tr.t('flt.includeInterrupted')) + '</span>' +
+            '</label>' +
+            '<div class="hyb-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderCasePopover(state, tr) {
+        var d = state.draft;
+        var sug = V3.renderSuggestionsHtml(state.project, 'case', state.iattrDraftInput, d.iattr, state.noSuggestions, tr);
+        var cTokens = d.iattr.map(function (t) {
+          var isApp = state.applied && state.applied.iattr.indexOf(t) !== -1;
+          return { isOrGroup: false, kind: 'case', state: isApp ? 'applied' : 'add', chip: { kind: 'case', state: isApp ? 'applied' : 'add', type: 'iattr', val: t, rawTag: t } };
+        });
+
+        return '' +
+          '<div class="hyb-popover is-case' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-iattr" role="region" aria-label="' + esc(tr.t('flt.caseSection')) + '">' +
+            '<div class="hyb-pop-head">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;color:var(--itag-fg)">' +
+                '<span class="hyb-pill-pip" style="background:var(--itag-badge-bg);color:var(--itag-badge-fg)">' + esc(tr.t('flt.scopeCaseShort')) + '</span>' +
+                esc(tr.t('flt.caseSection')) +
+              '</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px">' +
+                '<span class="mono" style="font-size:10.5px;color:var(--itag-fg)">' + d.iattr.length + ' / 5</span>' +
+                '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover" aria-label="' + esc(tr.t('fte.done')) + '">' + IC.close + '</button>' +
+              '</span>' +
+            '</div>' +
+            '<div class="hyb-logic-cue is-case" data-testid="fte-case-logic-cue">' + esc(tr.t('v33.caseLogicCue')) + '</div>' +
+            '<div>' +
+              '<label class="hyb-pop-lbl" for="hyb-iattr-in">' + esc(tr.t('flt.caseTags')) + '</label>' +
+              '<div class="tag-input-wrap">' +
+                '<div class="tag-input-row">' +
+                  '<input id="hyb-iattr-in" type="text" data-testid="fte-iattr-input" value="' + esc(state.iattrDraftInput) + '" placeholder="' + esc(tr.t('flt.casePh')) + '" autocomplete="off" />' +
+                  '<button type="button" class="btn btn--xs" data-testid="fte-iattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                '</div>' +
+                '<div class="tag-suggest-menu' + (state.openSuggestScope === 'case' && sug ? ' open' : '') + '" data-testid="fte-iattr-suggestions">' + sug + '</div>' +
+              '</div>' +
+              (state.tagError.case ? '<div class="tag-err" data-testid="fte-iattr-error" role="alert">' + esc(state.tagError.case) + '</div>' : '') +
+              (cTokens.length ? '<div class="hyb-pop-chips" style="margin-top:6px">' + renderTokensWithAnd(cTokens, tr) + '</div>' : '') +
+              (state.noSuggestions ? '<div class="hyb-pop-note" style="margin-top:5px">' + esc(tr.t('flt.noSuggestMode')) + '</div>' : '') +
+            '</div>' +
+            '<label class="checkbox-row">' +
+              '<input type="checkbox" data-testid="fte-has-retries"' + (d.hasRetries ? ' checked' : '') + ' />' +
+              '<span>' + esc(tr.t('flt.hasRetries')) + '</span>' +
+            '</label>' +
+            '<div class="hyb-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderChipsOverflowPopover(groupedTokens, rawCount, dirty, tr) {
+        var gNeutral = groupedTokens.filter(function (t) { return t.kind === 'neutral'; });
+        var gLaunch = groupedTokens.filter(function (t) { return t.kind === 'launch'; });
+        var gCase = groupedTokens.filter(function (t) { return t.kind === 'case'; });
+        var sections = [];
+        if (gNeutral.length) {
+          sections.push(
+            '<div class="hyb-pop-group">' +
+              '<div class="hyb-pop-group-h"><span>' + esc(tr.t('hyb.groupGeneral')) + '</span></div>' +
+              '<div class="hyb-pop-chips">' + renderTokensWithAnd(gNeutral, tr) + '</div>' +
+            '</div>'
+          );
+        }
+        if (gLaunch.length) {
+          sections.push(
+            '<div class="hyb-pop-group">' +
+              '<div class="hyb-pop-group-h" style="color:var(--ltag-fg)">' +
+                '<span style="display:inline-flex;align-items:center;gap:5px"><span class="hyb-pill-pip" style="background:var(--ltag-badge-bg);color:var(--ltag-badge-fg)">' + esc(tr.t('flt.scopeLaunchShort')) + '</span>' + esc(tr.t('flt.launchSection')) + '</span>' +
+              '</div>' +
+              '<div class="hyb-pop-chips">' + renderTokensWithAnd(gLaunch, tr) + '</div>' +
+            '</div>'
+          );
+        }
+        if (gCase.length) {
+          sections.push(
+            '<div class="hyb-pop-group">' +
+              '<div class="hyb-pop-group-h" style="color:var(--itag-fg)">' +
+                '<span style="display:inline-flex;align-items:center;gap:5px"><span class="hyb-pill-pip" style="background:var(--itag-badge-bg);color:var(--itag-badge-fg)">' + esc(tr.t('flt.scopeCaseShort')) + '</span>' + esc(tr.t('flt.caseSection')) + '</span>' +
+              '</div>' +
+              '<div class="hyb-pop-chips">' + renderTokensWithAnd(gCase, tr) + '</div>' +
+            '</div>'
+          );
+        }
+        var betweenDiv = '<div class="hyb-group-and-div" aria-hidden="true">' + esc(tr.t('v33.opAnd')) + '</div>';
+
+        return '' +
+          '<div class="hyb-popover wide is-right" data-testid="fte-chips-overflow-popover" role="region" aria-label="' + esc(tr.t('hyb.allFiltersTitle', { n: rawCount })) + '">' +
+            '<div class="hyb-pop-head">' +
+              '<span>' + esc(tr.t('hyb.allFiltersTitle', { n: rawCount })) + '</span>' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover" aria-label="' + esc(tr.t('fte.done')) + '">' + IC.close + '</button>' +
+            '</div>' +
+            '<div class="hyb-pop-note">' + esc(tr.t('hyb.allFiltersSub')) + '</div>' +
+            sections.join(betweenDiv) +
+            '<div class="hyb-pop-foot">' +
+              (dirty
+                ? '<button type="button" class="btn btn--xs btn--ghost" data-testid="fte-chips-discard-btn" data-action="discard-draft-pop">' + esc(tr.t('fte.discardDraft')) + '</button>'
+                : '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>') +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      // ── FINAL-05: Differentiating Row Tag Lines (up to 2L + 2C when canvas ≥1220px) ──
+      function renderDiffTagLine(scopeInfo, scope, maxShow, tr) {
+        var isLaunch = scope === 'launch';
+        var pip = tr.t(isLaunch ? 'flt.scopeLaunchShort' : 'flt.scopeCaseShort');
+        var scopeLbl = tr.t(isLaunch ? 'flt.scopeLaunch' : 'flt.scopeCase');
+        var ranked = scopeInfo.ranked || [];
+        var folded = scopeInfo.folded || [];
+        if (ranked.length === 0 && folded.length === 0) return '';
+
+        var shown = ranked.slice(0, maxShow);
+        var remRanked = ranked.slice(maxShow).map(function (x) { return x.tag; });
+        var hiddenTotal = remRanked.length + folded.length;
+
+        var parts = shown.map(function (entry) {
+          var isDiff = entry.tier === 0 || entry.tier === 1;
+          var tip = scopeLbl + ' · ' + entry.tag + (entry.isOrMatch ? ' (' + tr.t('hyb.filterMatchedTag') + ')' : '');
+          return '<span class="row-tag ' + scope + (isDiff ? ' is-diff' : '') + '" title="' + esc(tip) + '">' +
+            '<em>' + esc(pip) + '</em>' +
+            '<span class="row-tag-txt">' + esc(entry.tag) + '</span>' +
+          '</span>';
+        });
+
+        if (shown.length === 0 && folded.length > 0) {
+          var fTip = tr.t('hyb.tagsFoldedNote', { n: folded.length }) + ': ' + folded.join(', ');
+          parts.push('<span class="row-tag is-folded-only" title="' + esc(fTip) + '"><em>' + esc(pip) + '</em><span class="row-tag-txt">' + esc(folded[0]) + '</span></span>');
+          if (folded.length > 1) {
+            parts.push('<span class="row-tag more" title="' + esc(fTip) + '">+' + (folded.length - 1) + esc(pip) + '</span>');
+          }
+        } else if (hiddenTotal > 0) {
+          var tipParts = [];
+          if (remRanked.length) tipParts.push(remRanked.join(', '));
+          if (folded.length) tipParts.push(tr.t('hyb.tagsFoldedNote', { n: folded.length }) + ': ' + folded.join(', '));
+          parts.push('<span class="row-tag more" title="' + esc(tipParts.join(' · ')) + '">+' + hiddenTotal + esc(pip) + '</span>');
+        }
+
+        return '<div class="row-tag-line ' + scope + '-line">' + parts.join('') + '</div>';
+      }
+
+      function renderBrowseTagsCell(rankEntry, tr) {
+        var maxShow = measuredCanvasWidth >= DUAL_TAGS_MIN ? 2 : 1;
+        return '<div class="row-tag-lines">' +
+          renderDiffTagLine(rankEntry.launch, 'launch', maxShow, tr) +
+          renderDiffTagLine(rankEntry.case, 'case', maxShow, tr) +
+        '</div>';
+      }
+
+      // ── FINAL-08: Non-repetitive Coverage Summary & Clean Pagination Footer ──
+      function renderCleanSummary(res, tr, isSplit) {
+        var launchWord = tr.t(res.coveredLaunches === 1 ? 'sum.launchOne' : 'sum.launchOther');
+        var isCap = res.noticeKind === 'partial_cap';
+        var isBounded = res.pathKind === 'path_d_unconfigured' || res.pathKind === 'path_d_operator' || res.pathKind === 'path_d_opt_in';
+        var from = res.fromIndex;
+        var to = res.toIndex;
+        var text = '';
+        var tip = '';
+        var badgeLabel = '';
+        var badgeCls = 'cov-exact';
+        var badgeTip = '';
+
+        if (res.rows.length === 0) {
+          text = '0 · ' + res.coveredLaunches + ' ' + launchWord;
+          tip = text;
+        } else if (res.totalKind === 'partial_coverage') {
+          text = isSplit
+            ? tr.t('v33.sumSplitShown', { from: from, to: to })
+            : tr.t('v33.sumBrowseShown', { from: from, to: to, covered: res.coveredLaunches, candidates: res.candidateLaunches });
+          tip = tr.t('v33.sumBrowseShown', { from: from, to: to, covered: res.coveredLaunches, candidates: res.candidateLaunches });
+          badgeLabel = tr.t('v33.covIncomplete');
+          badgeCls = 'cov-partial';
+          badgeTip = tr.t('notice.partialLaunchFail');
+        } else if (res.totalKind === 'upper_bound') {
+          text = isSplit
+            ? tr.t('v33.sumSplitUpper', { from: from, to: to, upper: res.upperBoundTotalElements })
+            : tr.t('v33.sumBrowseUpper', { from: from, to: to, upper: res.upperBoundTotalElements, launches: res.coveredLaunches, launchWord: launchWord });
+          tip = tr.t('v33.sumBrowseUpper', { from: from, to: to, upper: res.upperBoundTotalElements, launches: res.coveredLaunches, launchWord: launchWord });
+          badgeLabel = tr.t('v33.covVerifying');
+          badgeCls = 'cov-unknown';
+          badgeTip = tr.t('cov.upperBoundTip', { upper: res.upperBoundTotalElements });
+        } else if (res.totalKind === 'unknown') {
+          text = isSplit
+            ? tr.t('v33.sumSplitShown', { from: from, to: to })
+            : tr.t('v33.sumBrowseShown', { from: from, to: to, covered: res.coveredLaunches, candidates: res.candidateLaunches });
+          tip = text;
+          badgeLabel = tr.t('v33.covUnknown');
+          badgeCls = 'cov-unknown';
+          badgeTip = tr.t('cov.unknownTip');
+        } else if (res.totalKind === 'exact_within_bounds') {
+          text = isSplit
+            ? tr.t('v33.sumSplitExact', { from: from, to: to, total: res.total })
+            : (isBounded
+                ? tr.t('v33.sumBrowseBounded', { from: from, to: to, total: res.total, covered: res.coveredLaunches, candidates: res.candidateLaunches })
+                : tr.t('v33.sumBrowseExact', { from: from, to: to, total: res.total, launches: res.coveredLaunches, launchWord: launchWord }));
+          tip = tr.t('v33.sumBrowseBounded', { from: from, to: to, total: res.total, covered: res.coveredLaunches, candidates: res.candidateLaunches });
+          badgeLabel = isCap
+            ? tr.t('v33.covPartialCap', { covered: res.coveredLaunches, candidates: res.candidateLaunches })
+            : tr.t('v33.covBounded');
+          badgeCls = isCap ? 'cov-partial' : 'cov-bounded';
+          badgeTip = isCap
+            ? tr.t('notice.partialCap', { covered: res.coveredLaunches, candidates: res.candidateLaunches })
+            : tr.t('sum.exactBounded', { total: res.total, execWord: tr.t(res.total === 1 ? 'sum.execOne' : 'sum.execOther'), covered: res.coveredLaunches, candidates: res.candidateLaunches, launchWord: launchWord });
+        } else {
+          text = isSplit
+            ? tr.t('v33.sumSplitExact', { from: from, to: to, total: res.total })
+            : tr.t('v33.sumBrowseExact', { from: from, to: to, total: res.total, launches: res.coveredLaunches, launchWord: launchWord });
+          tip = tr.t('v33.sumBrowseExact', { from: from, to: to, total: res.total, launches: res.coveredLaunches, launchWord: launchWord });
+          badgeLabel = tr.t('v33.covExact');
+          badgeCls = 'cov-exact';
+        }
+
+        var badgeHtml = '';
+        if (badgeLabel) {
+          badgeHtml += '<span class="meta-badge ' + badgeCls + '" data-testid="fte-coverage-badge" data-total-accuracy="' + esc(res.totalKind) + '"' + (badgeTip ? ' title="' + esc(badgeTip) + '"' : '') + '>' + esc(badgeLabel) + '</span>';
+        }
+        // Companion partial-cap badge when upper_bound coincides with 200/540 cap (AUD-34)
+        if (isCap && res.totalKind === 'upper_bound' && !isSplit) {
+          badgeHtml += '<span class="meta-badge cov-partial" data-testid="fte-partial-cap-badge">' + esc(tr.t('v33.covPartialCap', { covered: res.coveredLaunches, candidates: res.candidateLaunches })) + '</span>';
+        }
+        return { text: text, tip: tip, badgeHtml: badgeHtml };
+      }
+
+      function renderCleanFooter(state, res, tr, isSplit) {
+        var leftText = res.rows.length === 0
+          ? tr.t('pg.pageOnly', { page: res.page })
+          : (isSplit ? (res.fromIndex + '–' + res.toIndex) : tr.t('v33.pgClean', { page: res.page, from: res.fromIndex, to: res.toIndex }));
+
+        var pageBtns = '<button type="button" class="fte-page-btn" data-testid="fte-page-prev" data-page="' + (res.page - 1) + '" aria-label="' + esc(tr.t('pg.prev')) + '"' + (res.hasPrev ? '' : ' disabled') + '>' + (isSplit ? '←' : ('← ' + esc(tr.t('pg.prev')))) + '</button>';
+        if (res.knownPages && res.knownPages <= 7) {
+          for (var p = 1; p <= res.knownPages; p++) {
+            pageBtns += '<button type="button" class="fte-page-btn' + (p === res.page ? ' is-active' : '') + '" data-page="' + p + '"' + (p === res.page ? ' aria-current="page"' : '') + '>' + p + '</button>';
+          }
+        } else {
+          pageBtns += '<button type="button" class="fte-page-btn is-active" data-page="' + res.page + '" aria-current="page">' + res.page + '</button>';
+          if (res.hasNext) pageBtns += '<span style="padding:0 3px;color:var(--ink-4);font-size:11px">…</span>';
+        }
+        pageBtns += '<button type="button" class="fte-page-btn" data-testid="fte-page-next" data-page="' + (res.page + 1) + '" aria-label="' + esc(tr.t('pg.next')) + '"' + (res.hasNext ? '' : ' disabled') + '>' + (isSplit ? '→' : (esc(tr.t('pg.next')) + ' →')) + '</button>';
+
+        return '' +
+          '<footer class="fte-footer' + (isSplit ? ' is-compact' : '') + '">' +
+            '<div style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden">' +
+              '<span class="num" style="white-space:nowrap;font-weight:580;color:var(--ink-2)" data-testid="fte-page-info">' + esc(leftText) + '</span>' +
+              (!isSplit && res.rows.length > 0
+                ? '<span class="hyb-foot-dot" aria-hidden="true">·</span>' +
+                  '<span class="hyb-foot-hint" data-testid="fte-dblclick-hint">' + esc(tr.t('v33.dblClickHint')) + '</span>'
+                : '') +
+              (!isSplit
+                ? '<span class="hyb-foot-dot hyb-foot-mock" aria-hidden="true">·</span>' +
+                  '<span class="hyb-foot-mock" style="color:var(--ink-4);font-size:11px;white-space:nowrap">' + esc(tr.t('sum.mockNote', { rows: DATA.projects[state.project].simulatedServerMeta.simulatedRowCount })) + '</span>'
+                : '') +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:' + (isSplit ? '6px' : '10px') + ';flex-shrink:0">' +
+              '<label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--ink-3)">' +
+                (!isSplit ? '<span>' + esc(tr.t('pg.rowsPerPage')) + '</span>' : '') +
+                '<select class="pj-select" style="height:24px;font-size:11.5px" data-testid="fte-page-size-select" aria-label="' + esc(tr.t('pg.rowsPerPage')) + '">' +
+                  [25, 50, 100].map(function (sz) {
+                    return '<option value="' + sz + '"' + (state.pageSize === sz ? ' selected' : '') + '>' + sz + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</label>' +
+              '<div class="fte-pager" role="navigation" aria-label="Pagination">' + pageBtns + '</div>' +
+            '</div>' +
+          '</footer>';
+      }
+
+      // ── Header (3 strictly fixed-height bands = 110px) ────────────────────
+      function renderHeader(state, tr, api) {
+        var d = state.draft;
+        var p = DATA.projects[state.project];
+        var dirty = api.isDirty();
+        var diffs = getPillDiffFlags(state);
+        var chips = V3.buildDiffChips(d, state.applied, tr);
+        var groupedTokens = groupDiffChips(chips);
+        var stCount = d.statuses.length + d.defects.length;
+        var lCount = d.lattr.length + (d.launchName.trim() ? 1 : 0) + (d.includeInterrupted ? 1 : 0);
+        var cCount = d.iattr.length + (d.hasRetries ? 1 : 0);
+        var winLabel = d.window === '14d_auto'
+          ? tr.t('v33.pillWinDefault')
+          : (d.window === 'custom' && d.dateFrom && d.dateTo ? (d.dateFrom.slice(5) + '→' + d.dateTo.slice(5)) : tr.t('flt.win.' + d.window));
+        var isIdMode = d.mode === 'testCaseId';
+        var pop = state.activePopover;
+
+        return '' +
+          '<header class="hyb-header">' +
+            // Band 1
+            '<div class="hyb-band-top">' +
+              '<div class="hyb-top-left">' +
+                '<span class="hyb-title">' + IC.search + '<span>' + esc(tr.t('fte.title')) + '</span></span>' +
+                '<span class="hyb-v-tag">V3.2 Final</span>' +
+                '<span class="hyb-sep-v"></span>' +
+                '<select class="pj-select" style="height:24px;font-size:11.5px" data-testid="fte-project-select" aria-label="' + esc(tr.t('hyb.ctxProject')) + '">' +
+                  Object.keys(DATA.projects).map(function (k) {
+                    return '<option value="' + k + '"' + (k === state.project ? ' selected' : '') + '>' + esc(DATA.projects[k].label) + '</option>';
+                  }).join('') +
+                '</select>' +
+                '<div class="hyb-ctx-wrap">' +
+                  '<button type="button" class="hyb-ctx-pill" data-testid="fte-context-strip" data-toggle-popover="context" aria-expanded="' + (pop === 'context' ? 'true' : 'false') + '" title="' + esc(tr.t('hyb.ctxDetailTitle')) + '">' +
+                    IC.lock +
+                    '<span>' + esc(tr.t('ctx.locked')) + ' · #' + state.dashCtx.anchorLaunchId + '</span>' +
+                  '</button>' +
+                  (pop === 'context' ? renderContextPopover(state, tr) : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="hyb-top-right">' +
+                (state.harnessCollapsed
+                  ? '<button type="button" class="proto-restore-inline" data-testid="proto-harness-restore" title="Show prototype review toolbar">' + esc(tr.t('harness.show')) + '</button>'
+                  : '') +
+                '<button type="button" class="btn btn--xs" data-testid="fte-density-toggle" title="Toggle row density">' +
+                  esc(tr.t('dash.density.' + state.density)) +
+                '</button>' +
+                '<select class="pj-select" style="height:24px;font-size:11px;padding-right:22px" data-testid="fte-locale-select" aria-label="Language">' +
+                  '<option value="en"' + (state.locale === 'en' ? ' selected' : '') + '>EN</option>' +
+                  '<option value="zh-CN"' + (state.locale === 'zh-CN' ? ' selected' : '') + '>简中</option>' +
+                  '<option value="zh-TW"' + (state.locale === 'zh-TW' ? ' selected' : '') + '>繁中</option>' +
+                '</select>' +
+                '<button type="button" class="btn btn--xs btn--icon" data-testid="fte-theme-toggle" aria-label="' + esc(state.theme === 'dark' ? tr.t('dash.theme.light') : tr.t('dash.theme.dark')) + '" title="' + esc(state.theme === 'dark' ? tr.t('dash.theme.light') : tr.t('dash.theme.dark')) + '">' +
+                  (state.theme === 'dark' ? IC.sun : IC.moon) +
+                '</button>' +
+                '<button type="button" class="btn btn--xs btn--ghost fte-hide-narrow" data-testid="fte-reset-btn">' + esc(tr.t('fte.reset')) + '</button>' +
+                '<button type="button" class="btn btn--xs btn--ghost" data-testid="fte-close-btn" aria-label="' + esc(tr.t('fte.close')) + '">' + IC.close + '</button>' +
+              '</div>' +
+            '</div>' +
+
+            // Band 2
+            '<div class="hyb-band-cmd">' +
+              '<div class="hyb-cmd-box">' +
+                '<select class="hyb-mode-sel" data-testid="fte-mode-select" aria-label="Search mode">' +
+                  '<option value="scenarioName"' + (!isIdMode ? ' selected' : '') + '>' + esc(tr.t('fte.mode.scenarioName')) + '</option>' +
+                  '<option value="testCaseId"' + (isIdMode ? ' selected' : '') + '>' + esc(tr.t('fte.mode.testCaseId')) + '</option>' +
+                '</select>' +
+                (isIdMode ? '<span class="hyb-exact-badge">' + esc(tr.t('fte.mode.exactTag')) + '</span>' : '') +
+                '<input type="text" class="hyb-query-input' + (isIdMode ? ' is-mono' : '') + '" data-testid="fte-query-input" value="' + esc(d.text) + '" placeholder="' + esc(tr.t(isIdMode ? 'fte.placeholder.testCaseId' : 'fte.placeholder.scenarioName', { sample: p.sampleTcid })) + '" autocomplete="off" />' +
+                (d.text
+                  ? '<button type="button" class="hyb-clear-q" data-testid="fte-clear-query-btn" data-action="clear-query" aria-label="' + esc(tr.t('hyb.clearQuery')) + '" title="' + esc(tr.t('hyb.clearQuery')) + '">×</button>'
+                  : '') +
+              '</div>' +
+              '<button type="button" class="btn btn--primary hyb-search-btn' + (dirty ? ' is-dirty' : '') + '" data-testid="fte-search-btn">' +
+                (dirty ? '<span class="hyb-dirty-dot" aria-hidden="true"></span>' : IC.search) +
+                '<span>' + esc(tr.t('fte.search')) + '</span>' +
+              '</button>' +
+            '</div>' +
+
+            // Band 3 (FINAL-06 logical AND/OR + FINAL-08 concise pills + HYB-04 single-line tray)
+            '<div class="hyb-band-facets">' +
+              '<div class="hyb-pills-group">' +
+                '<div class="hyb-pill-wrap">' +
+                  '<button type="button" class="hyb-pill' + (stCount ? ' has-val' : '') + '" data-testid="fte-pill-status" data-toggle-popover="status" aria-expanded="' + (pop === 'status' ? 'true' : 'false') + '">' +
+                    '<span>' + esc(tr.t('v33.pillStatus')) + '</span>' +
+                    (stCount ? '<span class="hyb-pill-cnt">' + stCount + '</span>' : '') +
+                    '<span class="chev" aria-hidden="true">▾</span>' +
+                    (diffs.status ? '<span class="hyb-pill-diff" aria-hidden="true"></span>' : '') +
+                  '</button>' +
+                  (pop === 'status' ? renderStatusPopover(state, tr) : '') +
+                '</div>' +
+
+                '<div class="hyb-pill-wrap">' +
+                  '<button type="button" class="hyb-pill' + (d.window !== '14d_auto' ? ' has-val' : '') + '" data-testid="fte-pill-window" data-toggle-popover="window" aria-expanded="' + (pop === 'window' ? 'true' : 'false') + '">' +
+                    '<span>' + esc(winLabel) + '</span>' +
+                    '<span class="chev" aria-hidden="true">▾</span>' +
+                    (diffs.window ? '<span class="hyb-pill-diff" aria-hidden="true"></span>' : '') +
+                  '</button>' +
+                  (pop === 'window' ? renderWindowPopover(state, tr) : '') +
+                '</div>' +
+
+                '<div class="hyb-pill-wrap">' +
+                  '<button type="button" class="hyb-pill is-launch" data-testid="fte-pill-lattr" data-toggle-popover="lattr" aria-expanded="' + (pop === 'lattr' ? 'true' : 'false') + '">' +
+                    '<span class="hyb-pill-pip">' + esc(tr.t('flt.scopeLaunchShort')) + '</span>' +
+                    '<span>' + esc(tr.t('v33.pillLaunch')) + '</span>' +
+                    (lCount ? '<span class="hyb-pill-cnt">' + lCount + '</span>' : '') +
+                    '<span class="chev" aria-hidden="true">▾</span>' +
+                    (diffs.lattr ? '<span class="hyb-pill-diff" aria-hidden="true"></span>' : '') +
+                  '</button>' +
+                  (pop === 'lattr' ? renderLaunchPopover(state, tr, api) : '') +
+                '</div>' +
+
+                '<div class="hyb-pill-wrap">' +
+                  '<button type="button" class="hyb-pill is-case" data-testid="fte-pill-iattr" data-toggle-popover="iattr" aria-expanded="' + (pop === 'iattr' ? 'true' : 'false') + '">' +
+                    '<span class="hyb-pill-pip">' + esc(tr.t('flt.scopeCaseShort')) + '</span>' +
+                    '<span>' + esc(tr.t('v33.pillCase')) + '</span>' +
+                    (cCount ? '<span class="hyb-pill-cnt">' + cCount + '</span>' : '') +
+                    '<span class="chev" aria-hidden="true">▾</span>' +
+                    (diffs.iattr ? '<span class="hyb-pill-diff" aria-hidden="true"></span>' : '') +
+                  '</button>' +
+                  (pop === 'iattr' ? renderCasePopover(state, tr) : '') +
+                '</div>' +
+              '</div>' +
+
+              '<span class="hyb-sep-v"></span>' +
+
+              '<div class="hyb-chips-zone" data-testid="fte-chips-zone">' +
+                '<div class="hyb-chips-track" data-testid="fte-active-chips">' +
+                  (groupedTokens.length
+                    ? renderTokensWithAnd(groupedTokens, tr)
+                    : '<span class="hyb-no-chips">' + esc(tr.t('flt.win.14d_auto')) + '</span>') +
+                '</div>' +
+                '<div class="hyb-chip-more-wrap" data-chip-more-wrap' + (groupedTokens.length ? '' : ' hidden') + '>' +
+                  '<button type="button" class="hyb-chip-more" data-testid="fte-chips-overflow-btn" data-toggle-popover="chips" aria-expanded="' + (pop === 'chips' ? 'true' : 'false') + '"></button>' +
+                  (pop === 'chips' ? renderChipsOverflowPopover(groupedTokens, chips.length, dirty, tr) : '') +
+                '</div>' +
+              '</div>' +
+
+              (dirty
+                ? '<div class="hyb-draft-trail">' +
+                    '<span class="hyb-dirty-pill" data-testid="fte-dirty-indicator" title="' + esc(tr.t('fte.dirty')) + '">' +
+                      '<span class="hyb-dirty-dot" aria-hidden="true"></span>' +
+                      esc(tr.t('hyb.dirtyShort')) +
+                    '</span>' +
+                    '<button type="button" class="btn btn--xs btn--ghost" data-testid="fte-discard-draft-btn" title="' + esc(tr.t('fte.discardDraft')) + '">' + esc(tr.t('hyb.discardShort')) + '</button>' +
+                  '</div>'
+                : '') +
+            '</div>' +
+          '</header>';
+      }
+
+      // ── Full-Width Browse Table (FINAL-01: Scenario | Status | Executed | Launch | Tags | RP) ──
+      function renderBrowseTable(state, res, tagRankMap, tr) {
+        var rowsHtml = res.rows.map(function (r) {
+          var key = r.launchId + ':' + r.itemId;
+          var isAct = state.activeRowKey === key;
+          var isRet = state.lastReturnedRowKey === key;
+          var rowErr = state.rowErrors[key];
+          var isDup = r.testCaseId && res.dupTcidMap && res.dupTcidMap[r.launchId + '::' + r.testCaseId] > 1;
+          var rpUrl = '#rp-mock/' + encodeURIComponent(state.project) + '/launches/all/' + r.launchId + '/' + r.itemId;
+          var rankEntry = tagRankMap[key] || { launch: { ranked: [], folded: [] }, case: { ranked: [], folded: [] } };
+
+          return '' +
+            '<tr data-testid="fte-row-' + r.launchId + '-' + r.itemId + '" data-row-key="' + esc(key) + '" data-row-launch="' + r.launchId + '" data-row-item="' + r.itemId + '" class="hyb-browse-row' + (isAct ? ' is-active' : '') + (isRet ? ' is-returning' : '') + (rowErr ? ' is-unavail-row' : '') + '">' +
+              '<td>' +
+                '<button type="button" class="hyb-sc-btn" data-testid="fte-row-link-' + r.launchId + '-' + r.itemId + '" data-open-launch="' + r.launchId + '" data-open-item="' + r.itemId + '">' +
+                  esc(r.name) +
+                '</button>' +
+                '<div class="hyb-sc-meta">' +
+                  (r.paramsLabel ? '<span class="hyb-param-pill hyb-selectable" data-no-row-open="1">' + esc(r.paramsLabel) + '</span>' : '') +
+                  (r.testCaseId ? '<span class="hyb-tcid hyb-selectable" data-no-row-open="1">' + esc(r.testCaseId) + '</span>' : '') +
+                  '<span class="mono hyb-selectable" data-no-row-open="1" style="font-size:10px;color:var(--ink-4)">#' + r.itemId + '</span>' +
+                  (r.hasRetries ? '<span class="meta-badge">' + esc(tr.t('row.retries', { n: r.attemptCount })) + '</span>' : '') +
+                  (isDup ? '<span class="meta-badge dup" title="' + esc(tr.t('row.dupId')) + '">2× ID</span>' : '') +
+                  (rowErr ? '<span class="hyb-unavail-pill">' + esc(tr.t('v33.rowUnavailBadge')) + '</span>' : '') +
+                '</div>' +
+              '</td>' +
+              // FINAL-02: Single-line Status + Defect grouping
+              '<td>' +
+                '<div class="hyb-stat-inline">' +
+                  '<span class="status-pill ' + r.status + '">' + esc(tr.t('st.' + r.status)) + '</span>' +
+                  (r.defect ? '<span class="def-tag ' + r.defect.code + '">' + esc(r.defect.short) + '</span>' : '') +
+                '</div>' +
+              '</td>' +
+              // FINAL-01: Executed moved to column 3 right beside Status
+              '<td>' +
+                '<div class="hyb-exec-time">' + esc(tr.fmtDateTime(r.startTime)) + '</div>' +
+                '<div class="hyb-exec-dur">' + esc(tr.fmtDuration(r.finalDurationMs)) + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div class="hyb-lnch-name">' + esc(r.launchName) + '</div>' +
+                '<div class="hyb-lnch-sub">' +
+                  '<span class="mono hyb-selectable" data-no-row-open="1">#' + r.launchId + '</span>' +
+                  (r.launchShape === 'shared_system_launch' ? '<span class="meta-badge">' + esc(tr.t('row.sharedLaunch')) + '</span>' : '') +
+                  V3.renderExclusionBadge(r, tr) +
+                '</div>' +
+              '</td>' +
+              '<td>' + renderBrowseTagsCell(rankEntry, tr) + '</td>' +
+              '<td class="is-center fte-rp-col">' +
+                '<a class="fte-rp-link" href="' + rpUrl + '" title="' + esc(tr.t('row.openRp')) + '" aria-label="' + esc(tr.t('row.openRp')) + ' #' + r.itemId + '" onclick="return false;">↗</a>' +
+              '</td>' +
+            '</tr>' +
+            (rowErr
+              ? '<tr class="hyb-row-err-tr" data-testid="fte-row-error-' + r.launchId + '-' + r.itemId + '">' +
+                  '<td colspan="6"><div class="hyb-row-err" role="alert">' +
+                    '<span>' + esc(tr.t('row.err.' + rowErr, { itemId: r.itemId })) + '</span>' +
+                    '<span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">' +
+                      '<a href="' + rpUrl + '" onclick="return false;">' + esc(tr.t('row.openRp')) + '</a>' +
+                      '<button type="button" class="btn btn--xs btn--ghost" data-dismiss-row-err="' + esc(key) + '" aria-label="' + esc(tr.t('row.dismiss')) + '">×</button>' +
+                    '</span>' +
+                  '</div></td>' +
+                '</tr>'
+              : '');
+        }).join('');
+
+        return '' +
+          '<table class="hyb-table" data-testid="fte-results-table">' +
+            '<colgroup>' +
+              '<col />' +
+              '<col class="hyb-col-stat" />' +
+              '<col class="hyb-col-exec" />' +
+              '<col class="hyb-col-lnch" />' +
+              '<col class="hyb-col-tags" />' +
+              '<col class="hyb-col-rp" />' +
+            '</colgroup>' +
+            '<thead><tr>' +
+              '<th data-col="scenario">' + esc(tr.t('col.scenario')) + '</th>' +
+              '<th data-col="status">' + esc(tr.t('col.status')) + '</th>' +
+              '<th data-col="executed">' + esc(tr.t('col.executed')) + '</th>' +
+              '<th data-col="launch">' + esc(tr.t('col.launchOnly')) + '</th>' +
+              '<th data-col="tags" title="' + esc(tr.t('hyb.colTagsTip')) + '">' + esc(tr.t('hyb.colTagsTitle')) + '</th>' +
+              '<th data-col="rp" class="is-center fte-rp-col">' + esc(tr.t('col.rp')) + '</th>' +
+            '</tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>';
+      }
+
+      // ── Split-Mode Compact List (FINAL-04 sunken rail + FINAL-07 attempt marker + FINAL-08 calm micro-tags) ──
+      function renderSplitList(state, res, tagRankMap, tr) {
+        var lPip = tr.t('flt.scopeLaunchShort');
+        var cPip = tr.t('flt.scopeCaseShort');
+        var stepErr = state.inspectorStepError;
+        var errKey = stepErr ? (stepErr.launchId + ':' + stepErr.itemId) : null;
+
+        return '<div class="hyb-split-list" data-testid="fte-split-list" role="list">' +
+          res.rows.map(function (r, idx) {
+            var key = r.launchId + ':' + r.itemId;
+            var isAct = state.activeRowKey === key;
+            var rowErr = state.rowErrors[key];
+            var isFailedAttempt = Boolean(rowErr || errKey === key);
+            var isDup = r.testCaseId && res.dupTcidMap && res.dupTcidMap[r.launchId + '::' + r.testCaseId] > 1;
+            var rankEntry = tagRankMap[key] || { launch: { ranked: [] }, case: { ranked: [] } };
+            var topL = rankEntry.launch.ranked[0] || null;
+            var topC = rankEntry.case.ranked[0] || null;
+            var hasMeta = Boolean(r.paramsLabel || r.testCaseId || r.hasRetries || isDup || isFailedAttempt);
+            var hasTags = Boolean(topL || topC);
+
+            return '' +
+              '<div class="hyb-split-item' + (isAct ? ' is-active' : '') + (isFailedAttempt ? ' is-unavailable-attempt' : '') + '" role="listitem" data-testid="fte-row-' + r.launchId + '-' + r.itemId + '" data-split-launch="' + r.launchId + '" data-split-item="' + r.itemId + '" data-split-idx="' + idx + '"' + (isAct ? ' aria-current="true"' : '') + (isFailedAttempt ? ' data-attempt-unavailable="true"' : '') + '>' +
+                '<div class="hyb-split-r1">' +
+                  '<button type="button" class="hyb-split-title" data-testid="fte-row-link-' + r.launchId + '-' + r.itemId + '" data-v33-open-launch="' + r.launchId + '" data-v33-open-item="' + r.itemId + '" data-v33-open-idx="' + idx + '">' +
+                    esc(r.name) +
+                  '</button>' +
+                  '<span class="hyb-split-st">' +
+                    '<span class="status-pill ' + r.status + '" style="font-size:10px;padding:1px 5px">' + esc(tr.t('st.' + r.status)) + '</span>' +
+                    (r.defect ? '<span class="def-tag ' + r.defect.code + '" style="font-size:9.5px">' + esc(r.defect.short) + '</span>' : '') +
+                  '</span>' +
+                '</div>' +
+                '<div class="hyb-split-r2">' +
+                  '<span class="hyb-split-lnch">' +
+                    '<span style="overflow:hidden;text-overflow:ellipsis">' + esc(r.launchName) + '</span>' +
+                    '<span class="mono hyb-selectable" data-no-row-open="1">#' + r.launchId + '</span>' +
+                    V3.renderExclusionBadge(r, tr) +
+                  '</span>' +
+                  '<span class="hyb-split-time">' + esc(tr.fmtDateTime(r.startTime)) + ' · ' + esc(tr.fmtDuration(r.finalDurationMs)) + '</span>' +
+                '</div>' +
+                (hasMeta
+                  ? '<div class="hyb-split-r3">' +
+                      (isFailedAttempt ? '<span class="hyb-unavail-pill" data-testid="fte-split-unavail-' + r.launchId + '-' + r.itemId + '">' + esc(tr.t('v33.rowUnavailBadge')) + '</span>' : '') +
+                      (r.paramsLabel ? '<span class="hyb-param-pill hyb-selectable" data-no-row-open="1">' + esc(r.paramsLabel) + '</span>' : '') +
+                      (r.testCaseId ? '<span class="hyb-tcid hyb-selectable" data-no-row-open="1" style="flex-shrink:0">' + esc(r.testCaseId) + '</span>' : '') +
+                      (r.hasRetries ? '<span class="meta-badge" style="flex-shrink:0">×' + r.attemptCount + '</span>' : '') +
+                      (isDup ? '<span class="meta-badge dup" style="flex-shrink:0" title="' + esc(tr.t('row.dupId')) + '">2× ID</span>' : '') +
+                    '</div>'
+                  : '') +
+                (hasTags
+                  ? '<div class="hyb-split-tags">' +
+                      (topL ? '<span class="row-tag launch' + (topL.tier <= 1 ? ' is-diff' : '') + '" title="' + esc(topL.tag) + '"><em>' + esc(lPip) + '</em><span class="row-tag-txt">' + esc(topL.tag) + '</span></span>' : '') +
+                      (topC ? '<span class="row-tag case' + (topC.tier <= 1 ? ' is-diff' : '') + '" title="' + esc(topC.tag) + '"><em>' + esc(cPip) + '</em><span class="row-tag-txt">' + esc(topC.tag) + '</span></span>' : '') +
+                    '</div>'
+                  : '') +
+              '</div>';
+          }).join('') +
+        '</div>';
+      }
+
+      // ── FINAL-07: Find next available row skipping over consecutive unavailable rows ──
+      function findNextAvailableIndex(state, startIdx, delta) {
+        if (!state.result || !state.result.rows) return -1;
+        var rows = state.result.rows;
+        var step = delta < 0 ? -1 : 1;
+        for (var i = startIdx + step; i >= 0 && i < rows.length; i += step) {
+          if (!getEffectiveUnavailable(state, rows[i])) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function openExecutionSafe(state, api, launchId, itemId, opts) {
+        opts = opts || {};
+        var res = state.result;
+        var idxOnPage = typeof opts.targetIdx === 'number' ? opts.targetIdx : -1;
+        var rowObj = null;
+        if (res && res.rows) {
+          for (var i = 0; i < res.rows.length; i++) {
+            if (res.rows[i].launchId === launchId && res.rows[i].itemId === itemId) {
+              rowObj = res.rows[i];
+              idxOnPage = i;
+              break;
+            }
+          }
+        }
+        var extraErr = rowObj && !rowObj.unavailable ? getEffectiveUnavailable(state, rowObj) : null;
+        var effErr = (rowObj && rowObj.unavailable) || extraErr;
+        if (effErr) {
+          var key = launchId + ':' + itemId;
+          state.rowErrors[key] = effErr;
+          if ((opts.fromStepper || state.activeDetail) && state.activeDetail) {
+            var rowNum = res && idxOnPage >= 0 ? (res.fromIndex + idxOnPage) : 1;
+            var dir = opts.delta || (idxOnPage >= 0 && idxOnPage < state.activeDetail.idxOnPage ? -1 : 1);
+            state.inspectorStepError = {
+              launchId: launchId,
+              itemId: itemId,
+              testCaseId: rowObj ? rowObj.testCaseId : null,
+              name: rowObj ? rowObj.name : null,
+              idxOnPage: idxOnPage,
+              rowNumber: rowNum,
+              code: effErr,
+              direction: dir,
+              rpItemUrl: '#rp-mock/' + encodeURIComponent(state.project) + '/launches/all/' + launchId + '/' + itemId
+            };
+            api.render({ preserveScroll: true, focusSelector: '[data-testid="fte-inspector-step-error"]' });
+            return;
+          }
+          // Browse mode (no Inspector open): inline row error, zero sibling substitution
+          api.render({ preserveScroll: true, focusSelector: '[data-testid="fte-row-link-' + launchId + '-' + itemId + '"]' });
+          return;
+        }
+        api.openDetail(launchId, itemId, opts);
+      }
+
+      function stepSafe(state, api, delta) {
+        if (!state.activeDetail || !state.result || !state.result.rows) return;
+        var se = state.inspectorStepError;
+        var baseIdx = (se && ((delta > 0 && se.direction > 0) || (delta < 0 && se.direction < 0)))
+          ? se.idxOnPage
+          : state.activeDetail.idxOnPage;
+        var nextIdx = baseIdx + delta;
+        if (nextIdx < 0 || nextIdx >= state.result.rows.length) return;
+        var r = state.result.rows[nextIdx];
+        openExecutionSafe(state, api, r.launchId, r.itemId, { fromStepper: true, targetIdx: nextIdx, delta: delta });
+      }
+
+      // ── FINAL-07: Unambiguous Target-Mismatch Banner ──
+      function renderMismatchBanner(state, tr) {
+        var se = state.inspectorStepError;
+        if (!se || !state.activeDetail) return '';
+        var cur = state.activeDetail.item;
+        var curRow = state.activeDetail.rowNumber;
+        var dir = se.direction < 0 ? -1 : 1;
+        var skipIdx = findNextAvailableIndex(state, se.idxOnPage, dir);
+        var skipLabel = dir < 0 ? tr.t('v33.errSkipPrevAvail') : tr.t('v33.errSkipNextAvail');
+        var tcidPart = se.testCaseId ? (' · <code>' + esc(se.testCaseId) + '</code>') : '';
+        // Look up testCaseId if shared-engine populated inspectorStepError without it
+        if (!tcidPart && state.result && se.idxOnPage >= 0 && state.result.rows[se.idxOnPage] && state.result.rows[se.idxOnPage].testCaseId) {
+          tcidPart = ' · <code>' + esc(state.result.rows[se.idxOnPage].testCaseId) + '</code>';
+        }
+        return '' +
+          '<div class="hyb-mismatch-banner" data-testid="fte-inspector-step-error" role="alert" tabindex="-1">' +
+            '<div class="hyb-mismatch-title">' +
+              '<span style="display:inline-flex;align-items:center;gap:6px">' + IC.warn + '<span>' + esc(tr.t('v33.errMismatchHead')) + '</span></span>' +
+              '<a class="btn btn--xs btn--ghost" style="color:var(--critical)" href="' + esc(se.rpItemUrl) + '" onclick="return false;">' + esc(tr.t('row.openRp')) + '</a>' +
+            '</div>' +
+            '<div class="hyb-mismatch-rows">' +
+              '<span class="hyb-mismatch-lbl is-req">' + esc(tr.t('v33.errRequested')) + '</span>' +
+              '<div class="hyb-mismatch-val">' +
+                '<strong class="mono">' + esc(tr.t('v33.rowNum', { n: se.rowNumber })) + ' · #' + se.launchId + ' / #' + se.itemId + '</strong>' + tcidPart +
+                '<span class="hyb-mismatch-reason">' + esc(tr.t('row.err.' + se.code, { itemId: se.itemId })) + '</span>' +
+              '</div>' +
+              '<span class="hyb-mismatch-lbl is-cur">' + esc(tr.t('v33.errShowingBelow')) + '</span>' +
+              '<div class="hyb-mismatch-val">' +
+                '<span class="mono">' + esc(tr.t('v33.rowNum', { n: curRow })) + ' · #' + cur.launchId + ' / #' + cur.itemId + '</span>' +
+                '<span style="color:var(--ink-3)"> — ' + esc(cur.name.length > 68 ? (cur.name.slice(0, 68) + '…') : cur.name) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hyb-mismatch-actions">' +
+              '<button type="button" class="btn btn--xs btn--primary" data-testid="fte-skip-next-avail" data-action="skip-available" data-delta="' + dir + '"' + (skipIdx === -1 ? ' disabled title="' + esc(tr.t('v33.errNoMoreAvail')) + '"' : '') + '>' + esc(skipLabel) + '</button>' +
+              '<button type="button" class="btn btn--xs" data-testid="fte-stay-current-btn" data-action="dismiss-step-err">' + esc(tr.t('v33.errStayOn', { row: curRow })) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-testid="fte-err-close-preview" data-action="close-preview-from-err">' + esc(tr.t('v33.errClosePreview')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      // ── Honest, Deduplicated Evidence Inspector (FINAL-04 + FINAL-07 + FINAL-08 + HYB-06/07) ──
+      function renderInspectorPane(state, tr, api, layoutMode) {
+        var detail = state.activeDetail;
+        if (!detail) return '';
+        var item = detail.item;
+        var res = state.result;
+        var dirty = api.isDirty();
+        var canSplit = canSplitInContainer();
+        var isExpand = layoutMode === 'expand';
+        var isTwoCol = isExpand && measuredCanvasWidth >= EXPAND_TWOCOL_MIN;
+        var hasMismatch = Boolean(state.inspectorStepError);
+
+        var totalOnPage = res ? res.rows.length : 0;
+        var curIdx = detail.idxOnPage;
+        var se = state.inspectorStepError;
+        var canPrev = curIdx > 0 || (se && se.idxOnPage > 0);
+        var canNext = (curIdx >= 0 && curIdx < totalOnPage - 1) || (se && se.idxOnPage < totalOnPage - 1);
+
+        // HYB-07 / DIV-09: Current-page same-launch siblings ONLY
+        var pageSiblings = [];
+        if (item.testCaseId && res && res.rows) {
+          pageSiblings = res.rows.filter(function (r) {
+            return r.launchId === item.launchId && r.testCaseId === item.testCaseId;
+          });
+        }
+
+        var appL = {};
+        var appC = {};
+        if (state.applied) {
+          (state.applied.lattr || []).forEach(function (t) { appL[t] = true; });
+          (state.applied.iattr || []).forEach(function (t) { appC[t] = true; });
+        }
+
+        var logs = item.logs || [];
+        var logsBody = logs.length > 0
+          ? logs.map(function (lg) {
+              return '<div class="hyb-log-ln ' + esc(lg.level) + '"><span class="ts">[' + esc(lg.level) + '] ' + esc(lg.offset) + '</span>' + esc(lg.msg) + '</div>';
+            }).join('')
+          : '<div class="hyb-log-ln INFO" style="color:var(--log-muted)">' + esc(tr.t('insp.noLogs')) + '</div>';
+
+        var logCardHtml = '' +
+          '<section class="hyb-log-card hyb-insp-log-measure" aria-label="' + esc(tr.t('insp.logsTitle')) + '">' +
+            '<div class="hyb-log-head">' +
+              '<span class="hyb-log-meta">' +
+                '<span>' + esc(tr.t('insp.logsTitle')) + '</span>' +
+                (logs.length ? '<span class="hyb-log-cnt">' + esc(tr.t('hyb.logLines', { n: logs.length })) + '</span>' : '') +
+              '</span>' +
+              '<span class="hyb-log-actions">' +
+                '<button type="button" class="hyb-log-btn" data-testid="fte-log-wrap-toggle" data-action="toggle-log-wrap" aria-pressed="' + (state.logWrap ? 'true' : 'false') + '">' +
+                  esc(state.logWrap ? tr.t('hyb.wrapLogs') : tr.t('hyb.scrollLogs')) +
+                '</button>' +
+                (logs.length ? '<button type="button" class="hyb-log-btn" data-action="copy-logs">' + esc(tr.t('insp.copyLogs')) + '</button>' : '') +
+              '</span>' +
+            '</div>' +
+            '<div class="hyb-log-scroll-wrap" data-log-scroll-wrap>' +
+              '<div class="hyb-log-body ' + (state.logWrap ? 'is-wrap' : 'is-nowrap') + '" data-testid="fte-log-body">' +
+                logsBody +
+              '</div>' +
+            '</div>' +
+          '</section>';
+
+        var exclHtml = item.excludedFromDashboard && item.exclusionReason
+          ? '<div class="insp-box stale hyb-insp-measure">' +
+              '<div class="insp-section-h" style="color:var(--stale);margin-bottom:3px">' + esc(tr.t('insp.exclBannerTitle')) + '</div>' +
+              '<div style="font-size:12px;color:var(--ink-2);line-height:1.4">' + esc(tr.t('insp.exclBanner.' + item.exclusionReason, { rank: item.cohortRank })) + '</div>' +
+            '</div>'
+          : '';
+
+        // FINAL-04 & FINAL-08: Compact inline status + timing ribbon (no duplicate 9.9s / 9.9s / 0.00s on single-attempt runs!)
+        var timingHtml = item.hasRetries
+          ? '<span class="hyb-kpi-stat"><span>' + esc(tr.t('insp.finalDur')) + '</span><strong>' + esc(tr.fmtDuration(item.finalDurationMs)) + '</strong></span>' +
+            '<span class="hyb-kpi-stat"><span>' + esc(tr.t('insp.cumulDur')) + '</span><strong>' + esc(tr.fmtDuration(item.cumulativeDurationMs)) + '</strong></span>' +
+            '<span class="hyb-kpi-stat"><span>' + esc(tr.t('insp.retryOverhead')) + '</span><strong>' + esc(tr.fmtDuration(item.retryOverheadMs)) + '</strong></span>'
+          : '<span class="hyb-kpi-stat"><span>' + esc(tr.t('col.duration')) + '</span><strong>' + esc(tr.fmtDuration(item.finalDurationMs)) + '</strong></span>' +
+            '<span class="hyb-kpi-single-note">· ' + esc(tr.t('v33.singleAttempt')) + '</span>';
+
+        var statusRibbon = '' +
+          '<div class="hyb-kpi-ribbon hyb-insp-measure' + (pageSiblings.length > 1 ? ' is-warn' : '') + '">' +
+            '<div class="hyb-kpi-left">' +
+              '<span class="status-pill ' + item.status + '">' + esc(tr.t('st.' + item.status)) + '</span>' +
+              (item.defect ? '<span class="def-tag ' + item.defect.code + '">' + esc(item.defect.short + ' · ' + item.defect.label) + '</span>' : '') +
+              (item.paramsLabel ? '<span class="hyb-param-pill hyb-selectable">' + esc(item.paramsLabel) + '</span>' : '') +
+              (item.hasRetries ? '<span class="meta-badge">' + esc(tr.t('row.retries', { n: item.attemptCount })) + '</span>' : '') +
+              (item.launchShape === 'shared_system_launch' ? '<span class="meta-badge">' + esc(tr.t('row.sharedLaunch')) + '</span>' : '') +
+            '</div>' +
+            '<div class="hyb-kpi-metrics">' + timingHtml + '</div>' +
+          '</div>';
+
+        var retriesCard = item.retries && item.retries.length > 0
+          ? '<div class="insp-box hyb-insp-measure">' +
+              '<div class="insp-section-h">' + esc(tr.t('insp.retriesTitle', { n: item.attemptCount })) + '</div>' +
+              item.retries.map(function (rt, idx) {
+                return '<div class="insp-attempt-row">' +
+                  '<span class="mono">' + esc(tr.t('insp.attempt', { n: idx + 1 })) + ' · <span class="status-pill ' + rt.status + '">' + esc(tr.t('st.' + rt.status)) + '</span></span>' +
+                  '<span class="mono" style="color:var(--ink-3)">' + esc(tr.fmtDuration(rt.durationMs)) + '</span>' +
+                '</div>';
+              }).join('') +
+              '<div class="insp-attempt-row" style="font-weight:630">' +
+                '<span class="mono">' + esc(tr.t('insp.attempt', { n: item.attemptCount })) + ' (' + esc(tr.t('insp.finalAttempt')) + ') · <span class="status-pill ' + item.status + '">' + esc(tr.t('st.' + item.status)) + '</span></span>' +
+                '<span class="mono">' + esc(tr.fmtDuration(item.finalDurationMs)) + '</span>' +
+              '</div>' +
+            '</div>'
+          : '';
+
+        var siblingsOrPreviewCard = pageSiblings.length > 1
+          ? '<div class="insp-box warn hyb-insp-measure" data-testid="fte-page-siblings">' +
+              '<div class="insp-section-h" style="color:var(--attention)">' + esc(tr.t('hyb.pageSiblingsTitle', { n: pageSiblings.length, launchId: item.launchId })) + '</div>' +
+              pageSiblings.map(function (sib) {
+                var isCur = sib.itemId === item.itemId;
+                var sibUnavail = getEffectiveUnavailable(state, sib);
+                return '<div class="hyb-sib-row">' +
+                  '<span class="mono" style="min-width:0;overflow-wrap:anywhere">' +
+                    (isCur ? '<strong>● #' + sib.itemId + '</strong>' : '#' + sib.itemId) +
+                    (sib.paramsLabel ? ' <span class="hyb-param-pill">' + esc(sib.paramsLabel) + '</span>' : '') +
+                    ' · ' + esc(tr.t('st.' + sib.status)) +
+                    (sibUnavail ? ' · <em style="color:var(--critical)">(' + esc(tr.t('hyb.unavailableShort')) + ')</em>' : '') +
+                  '</span>' +
+                  '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
+                    '<span class="mono" style="font-size:10.5px;color:var(--ink-3)">' + esc(tr.fmtDuration(sib.finalDurationMs)) + '</span>' +
+                    (isCur
+                      ? '<span style="font-size:10.5px;font-weight:640;color:var(--attention)">' + esc(tr.t('hyb.currentRow')) + '</span>'
+                      : '<button type="button" class="btn btn--xs" data-sib-launch="' + sib.launchId + '" data-sib-item="' + sib.itemId + '">' + esc(tr.t('hyb.viewSibling')) + '</button>') +
+                  '</span>' +
+                '</div>';
+              }).join('') +
+              '<div style="font-size:11px;color:var(--attention);margin-top:6px;line-height:1.36">' + esc(tr.t('hyb.pageSiblingsNote')) + '</div>' +
+            '</div>'
+          : '<div class="hyb-preview-note hyb-insp-measure" data-testid="fte-preview-notice">' +
+              '<span style="flex-shrink:0;opacity:0.75">ⓘ</span>' +
+              '<span>' + esc(tr.t('hyb.previewNotice')) + '</span>' +
+            '</div>';
+
+        var caseTagsHtml = item.itemAttrs && item.itemAttrs.length > 0
+          ? item.itemAttrs.map(function (t) {
+              var m = Boolean(appC[t]);
+              return '<span class="tag-chip tag-chip--case' + (m ? ' hyb-tag-matched' : '') + '"' + (m ? ' title="' + esc(tr.t('hyb.filterMatchedTag')) + '"' : '') + '>' +
+                '<span class="tag-scope-pip">' + esc(tr.t('flt.scopeCaseShort')) + '</span>' +
+                '<span class="tag-chip-text wrap-token">' + V3.formatTagHtml(t) + '</span>' +
+                (m ? '<span class="hyb-tag-matched-mark" aria-hidden="true">✓</span>' : '') +
+              '</span>';
+            }).join('')
+          : '<span style="font-size:11.5px;color:var(--ink-3)">' + esc(tr.t('insp.noCaseTags')) + '</span>';
+
+        var launchTagsHtml = (item.launchAttrs || []).map(function (t) {
+          var m = Boolean(appL[t]);
+          return '<span class="tag-chip tag-chip--launch' + (m ? ' hyb-tag-matched' : '') + '"' + (m ? ' title="' + esc(tr.t('hyb.filterMatchedTag')) + '"' : '') + '>' +
+            '<span class="tag-scope-pip">' + esc(tr.t('flt.scopeLaunchShort')) + '</span>' +
+            '<span class="tag-chip-text wrap-token">' + V3.formatTagHtml(t) + '</span>' +
+            (m ? '<span class="hyb-tag-matched-mark" aria-hidden="true">✓</span>' : '') +
+          '</span>';
+        }).join('');
+
+        var tagsCard = '' +
+          '<div class="insp-box hyb-insp-measure" style="display:flex;flex-direction:column;gap:9px">' +
+            '<div>' +
+              '<div class="insp-section-h" style="color:var(--itag-fg)">' + esc(tr.t('insp.caseTagsTitle')) + '</div>' +
+              '<div class="hyb-tag-list">' + caseTagsHtml + '</div>' +
+            '</div>' +
+            '<div style="padding-top:8px;border-top:1px solid var(--line)">' +
+              '<div class="insp-section-h" style="color:var(--ltag-fg)">' + esc(tr.t('v33.launchTagsShort', { launchId: item.launchId })) + '</div>' +
+              '<div class="hyb-tag-list">' + launchTagsHtml + '</div>' +
+            '</div>' +
+          '</div>';
+
+        var suiteCard = '' +
+          '<div class="insp-box hyb-insp-measure">' +
+            '<div class="insp-section-h">' + esc(tr.t('insp.suite')) + '</div>' +
+            '<div class="mono" style="font-size:11px;color:var(--ink-2);overflow-wrap:anywhere;line-height:1.45;user-select:text">' + esc(item.suitePath) + '</div>' +
+            '<div class="mono" style="font-size:10.5px;color:var(--ink-3);margin-top:3px;overflow-wrap:anywhere;user-select:text">' + esc(item.codeRef) + '</div>' +
+          '</div>';
+
+        var modeSwitchHtml = canSplit
+          ? '<div class="hyb-seg" role="group" aria-label="Inspector layout">' +
+              '<button type="button" data-testid="fte-mode-split" data-set-detail-mode="split" aria-pressed="' + (!isExpand ? 'true' : 'false') + '">' + esc(tr.t('hyb.modeSplit')) + '</button>' +
+              '<button type="button" data-testid="fte-mode-expand" data-set-detail-mode="expand" aria-pressed="' + (isExpand ? 'true' : 'false') + '">' + esc(tr.t('hyb.modeExpand')) + '</button>' +
+            '</div>'
+          : '<div class="hyb-seg" role="group" aria-label="Inspector layout">' +
+              '<button type="button" data-testid="fte-mode-overlay" data-set-detail-mode="split" aria-pressed="' + (!isExpand ? 'true' : 'false') + '">' + esc(tr.t('hyb.modeOverlay')) + '</button>' +
+              '<button type="button" data-testid="fte-mode-expand" data-set-detail-mode="expand" aria-pressed="' + (isExpand ? 'true' : 'false') + '">' + esc(tr.t('hyb.modeExpand')) + '</button>' +
+            '</div>';
+
+        var evidenceInnerHtml = '' +
+          '<div class="hyb-insp-head hyb-insp-measure">' +
+            '<div class="hyb-insp-eyebrow">' +
+              '<span>' + esc(item.launchName) + '</span>' +
+              '<span>·</span>' +
+              '<span class="mono">' + esc(tr.fmtDateTime(item.startTime)) + '</span>' +
+            '</div>' +
+            '<h2 class="hyb-insp-title" data-testid="fte-inspector-title" tabindex="-1">' + esc(item.name) + '</h2>' +
+            '<div class="hyb-insp-idline" data-testid="fte-inspector-identity">' +
+              '<code>' + esc(state.project) + '</code>' +
+              '<span>·</span>' +
+              '<code>launch=' + item.launchId + '</code>' +
+              '<span>·</span>' +
+              '<code>item=' + item.itemId + '</code>' +
+              (item.testCaseId ? '<span>·</span><code>' + esc(item.testCaseId) + '</code>' : '') +
+            '</div>' +
+          '</div>' +
+          (isTwoCol
+            ? '<div class="hyb-insp-grid-2">' +
+                '<div class="hyb-insp-stack">' + logCardHtml + retriesCard + '</div>' +
+                '<div class="hyb-insp-stack">' + exclHtml + statusRibbon + tagsCard + suiteCard + siblingsOrPreviewCard + '</div>' +
+              '</div>'
+            : '<div class="hyb-insp-stack">' +
+                exclHtml + statusRibbon + logCardHtml + retriesCard + tagsCard + suiteCard + siblingsOrPreviewCard +
+              '</div>');
+
+        var framedEvidenceHtml = hasMismatch
+          ? '<div class="hyb-retained-frame" data-testid="fte-retained-evidence">' +
+              '<div class="hyb-retained-badge" data-testid="fte-retained-badge">' +
+                esc(tr.t('v33.retainedBanner', { row: detail.rowNumber, launchId: item.launchId, itemId: item.itemId })) +
+              '</div>' +
+              evidenceInnerHtml +
+            '</div>'
+          : evidenceInnerHtml;
+
+        var inspectorEl = '' +
+          '<aside class="hyb-inspector' + (state.animateInspector ? ' is-entering' : '') + '" data-testid="fte-inspector" aria-label="' + esc(tr.t('insp.eyebrow', { launchId: item.launchId })) + '">' +
+            '<div class="hyb-insp-bar">' +
+              '<div class="hyb-insp-bar-l">' +
+                '<button type="button" class="btn btn--xs" data-testid="fte-back-to-results">' + IC.back + ' ' + esc(tr.t('insp.back')) + '</button>' +
+                (isExpand && dirty
+                  ? '<span class="hyb-dirty-pill" data-testid="fte-expand-dirty-badge"><span class="hyb-dirty-dot"></span>' + esc(tr.t('hyb.unappliedKept')) + '</span>'
+                  : '') +
+              '</div>' +
+              '<div class="hyb-insp-bar-r">' +
+                '<span class="hyb-insp-pos">' + esc(tr.t('insp.position', { page: state.page, row: detail.rowNumber })) + '</span>' +
+                '<div class="hyb-stepper">' +
+                  '<button type="button" data-testid="fte-inspector-prev" data-v33-step="-1"' + (canPrev ? '' : ' disabled') + ' title="K / Alt+↑">↑ ' + esc(tr.t('insp.prev')) + '</button>' +
+                  '<button type="button" data-testid="fte-inspector-next" data-v33-step="1"' + (canNext ? '' : ' disabled') + ' title="J / Alt+↓">↓ ' + esc(tr.t('insp.next')) + '</button>' +
+                '</div>' +
+                modeSwitchHtml +
+              '</div>' +
+            '</div>' +
+            '<div class="hyb-insp-scroll" data-testid="fte-inspector-scroll">' +
+              renderMismatchBanner(state, tr) +
+              framedEvidenceHtml +
+            '</div>' +
+            '<div class="insp-sticky-foot">' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
+                '<a class="btn btn--sm btn--primary" data-testid="fte-inspector-rp-link" href="' + esc(detail.rpItemUrl) + '" onclick="return false;">' + esc(tr.t('insp.openItemRp')) + '</a>' +
+                '<a class="btn btn--sm" href="' + esc(detail.rpLaunchUrl) + '" onclick="return false;">' + esc(tr.t('insp.openLaunchRp', { id: item.launchId })) + '</a>' +
+              '</div>' +
+              '<div class="hyb-insp-foot-meta">' +
+                '<span class="hyb-kbd-hint">' + esc(tr.t('hyb.kbdHint')) + '</span>' +
+                '<span class="insp-dash-safe">' + IC.lock + ' ' + esc(tr.t('insp.dashboardSafe', { anchor: state.dashCtx.anchorLaunchId })) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</aside>';
+
+        if (layoutMode === 'overlay') {
+          return '<div class="hyb-overlay-scrim fte-detail-scrim">' + inspectorEl + '</div>';
+        }
+        return inspectorEl;
+      }
+
+      // ── Results Pane Body ─────────────────────────────────────────────────
+      function renderResultsPane(state, tr, api, layoutMode) {
+        var projLabel = DATA.projects[state.project].label;
+        if (state.accessRevoked) {
+          return '' +
+            '<div class="hyb-results-pane">' +
+              '<div class="hyb-empty" data-testid="fte-access-revoked" role="alert">' +
+                '<h3 style="color:var(--critical)">' + esc(tr.t('notice.403Title')) + '</h3>' +
+                '<p>' + esc(tr.t('notice.403Body', { project: projLabel })) + '</p>' +
+                '<div class="hyb-empty-actions">' +
+                  '<button type="button" class="btn btn--sm" data-action="restore-access">' + esc(tr.t('notice.restoreAccess')) + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        var res = state.result;
+        var isSplit = layoutMode === 'split';
+        var bannerHtml = V3.renderNoticeBanner(state, tr);
+        var loadingHtml = state.loading
+          ? '<div class="hyb-loading-bar" data-testid="fte-loading-bar" role="status">' +
+              '<span style="display:inline-flex;align-items:center;gap:8px"><span class="hyb-spinner"></span>' + esc(tr.t('fte.searching')) + '</span>' +
+              '<button type="button" class="btn btn--xs" data-testid="fte-cancel-btn">' + esc(tr.t('fte.cancel')) + '</button>' +
+            '</div>'
+          : '';
+
+        if (!res) {
+          return '' +
+            '<div class="hyb-results-pane">' +
+              bannerHtml + loadingHtml +
+              '<div class="hyb-empty" data-testid="fte-empty-ready">' +
+                '<h3>' + esc(tr.t('empty.readyTitle', { project: projLabel })) + '</h3>' +
+                '<p>' + esc(tr.t('empty.readyBody')) + '</p>' +
+                '<div class="hyb-empty-actions">' +
+                  '<button type="button" class="btn btn--sm btn--primary" data-action="load-flagship">' + esc(tr.t('empty.quickFlagship')) + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        var summary = renderCleanSummary(res, tr, isSplit);
+        var subbarHtml = '' +
+          '<div class="hyb-subbar" data-testid="fte-summary-bar" aria-live="polite">' +
+            '<div class="hyb-summary-wrap">' +
+              '<strong class="hyb-summary-txt num" data-testid="fte-summary" title="' + esc(summary.tip) + '">' + esc(summary.text) + '</strong>' +
+              summary.badgeHtml +
+            '</div>' +
+            '<label class="hyb-sort-wrap">' +
+              '<span class="hyb-sort-lbl">' + esc(tr.t('sort.label')) + '</span>' +
+              '<select class="pj-select hyb-sort-select" data-testid="fte-sort-select" aria-label="' + esc(tr.t('sort.label')) + '">' +
+                V3.renderSortOptions(state.sort, tr) +
+              '</select>' +
+            '</label>' +
+          '</div>';
+
+        if (res.rows.length === 0) {
+          return '' +
+            '<div class="hyb-results-pane">' +
+              bannerHtml + loadingHtml + subbarHtml +
+              '<div class="hyb-empty" data-testid="fte-empty-nomatch">' +
+                '<h3>' + esc(tr.t('empty.noMatchesTitle')) + '</h3>' +
+                '<p>' + esc(tr.t('empty.noMatchesBody')) + '</p>' +
+                '<div class="hyb-empty-actions">' +
+                  '<button type="button" class="btn btn--sm" data-action="reset-all">' + esc(tr.t('fte.reset')) + '</button>' +
+                  '<button type="button" class="btn btn--sm btn--primary" data-action="load-flagship">' + esc(tr.t('empty.quickFlagship')) + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        var tagRankMap = rankSemanticTags(res.rows, state.applied);
+        var contentHtml = isSplit
+          ? renderSplitList(state, res, tagRankMap, tr)
+          : renderBrowseTable(state, res, tagRankMap, tr);
+
+        return '' +
+          '<div class="hyb-results-pane">' +
+            bannerHtml + loadingHtml + subbarHtml +
+            '<div class="hyb-scroll" data-testid="fte-table-scroll">' + contentHtml + '</div>' +
+            renderCleanFooter(state, res, tr, isSplit) +
+          '</div>';
+      }
+
+      // ── Root Render ───────────────────────────────────────────────────────
+      function renderRoot(state, tr, api) {
+        var root = document.getElementById('app-root');
+        if (!state.activeDetail && state.detailMode === 'expand') {
+          state.detailMode = 'split';
+        }
+        var layoutMode = computeLayoutMode(state);
+        lastRenderedSplitCapable = canSplitInContainer();
+        lastRenderedTwoCol = measuredCanvasWidth >= EXPAND_TWOCOL_MIN;
+        lastRenderedDualTags = measuredCanvasWidth >= DUAL_TAGS_MIN;
+
+        var html = renderV33HarnessBar(state, tr) +
+          '<div class="pj-root"' + (state.searchOpen ? ' aria-hidden="true" inert' : '') + '>' +
+            V3.renderDashboardShell(state, tr) +
+          '</div>';
+
+        if (state.searchOpen) {
+          var valBar = state.validationError
+            ? '<div class="hyb-val-bar" data-testid="fte-validation-error" role="alert">' + IC.warn + '<span>' + esc(state.validationError) + '</span></div>'
+            : '';
+
+          html += '' +
+            '<div class="hyb-backdrop">' +
+              '<div class="hyb-sheet' + (state.animateSheet ? ' is-entering' : '') + '" data-testid="fte-dialog" data-layout-mode="' + layoutMode + '" data-canvas-width="' + Math.round(measuredCanvasWidth) + '" role="dialog" aria-modal="true" aria-label="' + esc(tr.t('fte.title')) + '">' +
+                renderHeader(state, tr, api) +
+                valBar +
+                '<div class="hyb-canvas" data-testid="fte-canvas" data-layout-mode="' + layoutMode + '" data-canvas-width="' + Math.round(measuredCanvasWidth) + '">' +
+                  (layoutMode !== 'expand' ? renderResultsPane(state, tr, api, layoutMode) : '') +
+                  (state.activeDetail ? renderInspectorPane(state, tr, api, layoutMode) : '') +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        root.innerHTML = html;
+      }
+
+      // ── HYB-04 + FINAL-06: Single-Line Bounded Chip Tray w/ Orphan-AND Cleanup ──
+      function layoutChipTray(state) {
+        var zone = document.querySelector('[data-testid="fte-chips-zone"]');
+        var track = document.querySelector('[data-testid="fte-active-chips"]');
+        var moreWrap = document.querySelector('[data-chip-more-wrap]');
+        var moreBtn = document.querySelector('[data-testid="fte-chips-overflow-btn"]');
+        if (!zone || !track || !moreWrap || !moreBtn) return;
+
+        var units = Array.prototype.slice.call(track.querySelectorAll('[data-chip-unit="1"]'));
+        var seps = Array.prototype.slice.call(track.querySelectorAll('[data-and-sep="1"]'));
+        if (units.length === 0) {
+          moreWrap.hidden = true;
+          return;
+        }
+
+        units.forEach(function (el) { el.classList.remove('is-overflow-hidden'); });
+        seps.forEach(function (el) { el.classList.remove('is-overflow-hidden'); });
+        moreWrap.hidden = true;
+
+        var zoneW = zone.clientWidth;
+        if (zoneW <= 0) return;
+
+        var gap = 3;
+        var sepW = seps.length ? Math.ceil(seps[0].getBoundingClientRect().width) : 0;
+        var totalW = 0;
+        var widths = units.map(function (el, idx) {
+          var w = Math.ceil(el.getBoundingClientRect().width);
+          totalW += w + (idx > 0 ? (gap * 2 + sepW) : 0);
+          return w;
+        });
+
+        var tr = I18N.createTranslator(state ? state.locale : 'en');
+        if (totalW <= zoneW) {
+          if (state && state.activePopover === 'chips') {
+            moreWrap.hidden = false;
+            moreBtn.textContent = tr.t('hyb.moreChips', { n: 0 });
+            moreBtn.classList.remove('has-draft');
+          }
+          return;
+        }
+
+        moreWrap.hidden = false;
+        moreBtn.textContent = tr.t('hyb.moreChips', { n: units.length }) + ' ▾';
+        var reserveW = Math.ceil(moreBtn.getBoundingClientRect().width) + 6;
+        var availW = Math.max(0, zoneW - reserveW);
+
+        var usedW = 0;
+        var hiddenCount = 0;
+        var hiddenHasDraft = false;
+        var overflowed = false;
+        units.forEach(function (el, idx) {
+          var w = widths[idx];
+          var need = usedW === 0 ? w : (usedW + gap * 2 + sepW + w);
+          if (!overflowed && need <= availW) {
+            usedW = need;
+          } else {
+            overflowed = true;
+            el.classList.add('is-overflow-hidden');
+            // Hide the AND separator immediately preceding this hidden unit so no trailing or leading AND remains
+            if (idx > 0 && seps[idx - 1]) seps[idx - 1].classList.add('is-overflow-hidden');
+            hiddenCount++;
+            var st = el.getAttribute('data-chip-state');
+            if (st === 'add' || st === 'remove') hiddenHasDraft = true;
+          }
+        });
+
+        moreBtn.textContent = tr.t('hyb.moreChips', { n: hiddenCount }) + ' ▾';
+        moreBtn.classList.toggle('has-draft', hiddenHasDraft);
+      }
+
+      function clampOpenPopovers() {
+        var sheet = document.querySelector('[data-testid="fte-dialog"]');
+        if (!sheet) return;
+        var sr = sheet.getBoundingClientRect();
+        var pops = sheet.querySelectorAll('.hyb-popover');
+        for (var i = 0; i < pops.length; i++) {
+          var pop = pops[i];
+          pop.style.marginLeft = '';
+          pop.style.marginRight = '';
+          var pr = pop.getBoundingClientRect();
+          var shiftX = 0;
+          if (pr.right > sr.right - 8) shiftX = (sr.right - 8) - pr.right;
+          if (pr.left + shiftX < sr.left + 8) shiftX = (sr.left + 8) - pr.left;
+          if (Math.abs(shiftX) >= 1) {
+            if (pop.classList.contains('is-right')) pop.style.marginRight = Math.round(-shiftX) + 'px';
+            else pop.style.marginLeft = Math.round(shiftX) + 'px';
+          }
+        }
+      }
+
+      function syncLogOverflowHint() {
+        var wrap = document.querySelector('[data-log-scroll-wrap]');
+        var body = document.querySelector('[data-testid="fte-log-body"]');
+        if (!wrap || !body) return;
+        var update = function () {
+          var canScrollRight = body.classList.contains('is-nowrap') && (body.scrollLeft + body.clientWidth < body.scrollWidth - 2);
+          wrap.classList.toggle('has-overflow-x', canScrollRight);
+        };
+        update();
+        if (!body.__hybScrollBound) {
+          body.__hybScrollBound = true;
+          body.addEventListener('scroll', update, { passive: true });
+        }
+      }
+
+      // ── rAF-coalesced ResizeObserver with initial rectW mismatch check ──
+      var resizeRafId = 0;
+      var scheduleFrame = typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame
+        : function (fn) { return setTimeout(fn, 0); };
+      var cancelFrame = typeof cancelAnimationFrame === 'function'
+        ? cancelAnimationFrame
+        : clearTimeout;
+
+      function needsStructuralWidthRender(state, w) {
+        return Boolean(
+          (state.activeDetail && (
+            (state.detailMode !== 'expand' && (w >= SPLIT_MIN_WIDTH) !== lastRenderedSplitCapable) ||
+            (state.detailMode === 'expand' && (w >= EXPAND_TWOCOL_MIN) !== lastRenderedTwoCol)
+          )) ||
+          (!state.activeDetail && (w >= DUAL_TAGS_MIN) !== lastRenderedDualTags)
+        );
+      }
+
+      function attachCanvasObserver(state, api) {
+        var canvas = document.querySelector('[data-testid="fte-canvas"]');
+        if (!canvas) {
+          if (canvasResizeObserver) canvasResizeObserver.disconnect();
+          observedCanvasEl = null;
+          return;
+        }
+        var rectW = canvas.getBoundingClientRect().width;
+        if (rectW > 0) {
+          measuredCanvasWidth = rectW;
+          canvas.setAttribute('data-canvas-width', String(Math.round(rectW)));
+          var dlg = document.querySelector('[data-testid="fte-dialog"]');
+          if (dlg) dlg.setAttribute('data-canvas-width', String(Math.round(rectW)));
+          if (needsStructuralWidthRender(state, rectW)) {
+            cancelFrame(resizeRafId);
+            resizeRafId = scheduleFrame(function () { api.render({ preserveScroll: true }); });
+          }
+        }
+        if (typeof ResizeObserver === 'undefined') return;
+        if (!canvasResizeObserver) {
+          canvasResizeObserver = new ResizeObserver(function (entries) {
+            var nextW = 0;
+            for (var i = 0; i < entries.length; i++) {
+              if (entries[i].contentRect.width > 0) nextW = entries[i].contentRect.width;
+            }
+            if (!nextW || Math.abs(nextW - measuredCanvasWidth) < 1) return;
+            measuredCanvasWidth = nextW;
+            var cEl = document.querySelector('[data-testid="fte-canvas"]');
+            var dEl = document.querySelector('[data-testid="fte-dialog"]');
+            if (cEl) cEl.setAttribute('data-canvas-width', String(Math.round(nextW)));
+            if (dEl) dEl.setAttribute('data-canvas-width', String(Math.round(nextW)));
+
+            cancelFrame(resizeRafId);
+            resizeRafId = scheduleFrame(function () {
+              if (needsStructuralWidthRender(state, measuredCanvasWidth)) {
+                api.render({ preserveScroll: true });
+              } else {
+                layoutChipTray(state);
+                clampOpenPopovers();
+                syncLogOverflowHint();
+              }
+            });
+          });
+        }
+        if (observedCanvasEl !== canvas) {
+          canvasResizeObserver.disconnect();
+          canvasResizeObserver.observe(canvas);
+          observedCanvasEl = canvas;
+        }
+      }
+
+      // Keyboard modality tracker for subtle Inspector <h2> focus ring
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Tab' || ev.key === 'Enter' || ev.key === ' ' || ev.key.indexOf('Arrow') === 0 || ev.key === 'j' || ev.key === 'k' || ev.key === 'J' || ev.key === 'K') {
+          if (document.documentElement.classList) document.documentElement.classList.add('hyb-kbd');
+        }
+      }, true);
+      document.addEventListener('pointerdown', function () {
+        if (document.documentElement.classList) document.documentElement.classList.remove('hyb-kbd');
+      }, true);
+
+      function loadOrPreset(state, api, keepPopover) {
+        var q = V3.emptyQuery();
+        q.statuses = ['FAILED'];
+        q.window = '14d_auto';
+        if (state.project === 'clearing') {
+          q.lattr = ['cycle_id:20261205-001', 'env:sit', 'env:uat'];
+          q.iattr = ['component:Margin Calculation'];
+        } else {
+          q.lattr = ['branch:main', 'branch:release/4.8'];
+        }
+        state.searchOpen = true;
+        state.accessRevoked = false;
+        state.bannerError = null;
+        state.validationError = null;
+        state.tagError = { launch: null, case: null };
+        state.draft = q;
+        api.runSearch({ page: 1, immediate: true, keepPopover: Boolean(keepPopover) });
+      }
+
+      var lastScrolledStepErrKey = null;
+
+      // Boot shared controller cleanly
+      var ctrlApi = V3.createController({
+        option: 'V32',
+        defaultFiltersOpen: false,
+        autoCloseFiltersOnSearch: false,
+        focusInspectorOnOpen: false,
+        isSplitActive: function (state) {
+          return state.detailMode === 'split' && canSplitInContainer();
+        },
+        renderRoot: renderRoot,
+        afterRender: function (state, api) {
+          attachCanvasObserver(state, api);
+          layoutChipTray(state);
+          clampOpenPopovers();
+          syncLogOverflowHint();
+          // DEF-V33-003: Reveal newly attempted unavailable row inside Split list
+          var se = state.inspectorStepError;
+          var seKey = se ? (se.launchId + ':' + se.itemId) : null;
+          if (seKey && seKey !== lastScrolledStepErrKey) {
+            lastScrolledStepErrKey = seKey;
+            var sc = document.querySelector('[data-testid="fte-table-scroll"]');
+            var failCard = sc && sc.querySelector('[data-testid="fte-row-' + se.launchId + '-' + se.itemId + '"]');
+            if (failCard && typeof failCard.scrollIntoView === 'function') {
+              failCard.scrollIntoView({ block: 'nearest' });
+            }
+          } else if (!seKey) {
+            lastScrolledStepErrKey = null;
+          }
+        },
+        onClick: function (ev, target, state, api) {
+          // Intercept Split list clicks so unavailable rows always show Target-Mismatch Banner + respect consec_unavail
+          if (target.hasAttribute('data-v33-open-launch') && target.hasAttribute('data-v33-open-item')) {
+            var lid = Number(target.getAttribute('data-v33-open-launch'));
+            var iid = Number(target.getAttribute('data-v33-open-item'));
+            var idx = Number(target.getAttribute('data-v33-open-idx'));
+            openExecutionSafe(state, api, lid, iid, { fromStepper: Boolean(state.activeDetail), targetIdx: isNaN(idx) ? -1 : idx });
+            return true;
+          }
+          // Also intercept Browse scenario-name clicks when consec_unavail is active
+          if (state.simState === 'consec_unavail' && target.hasAttribute('data-open-launch') && target.hasAttribute('data-open-item')) {
+            openExecutionSafe(state, api, Number(target.getAttribute('data-open-launch')), Number(target.getAttribute('data-open-item')));
+            return true;
+          }
+          // Intercept Inspector ↑ Prev / ↓ Next to honor consec_unavail & rich Target-Mismatch Banner
+          if (target.hasAttribute('data-v33-step')) {
+            stepSafe(state, api, Number(target.getAttribute('data-v33-step')) || 1);
+            return true;
+          }
+          // FINAL-07: Skip across consecutive unavailable rows to next available execution!
+          if (target.getAttribute('data-action') === 'skip-available') {
+            var delta = Number(target.getAttribute('data-delta')) || 1;
+            var baseIdx = state.inspectorStepError ? state.inspectorStepError.idxOnPage : (state.activeDetail ? state.activeDetail.idxOnPage : 0);
+            var targetIdx = findNextAvailableIndex(state, baseIdx, delta);
+            if (targetIdx !== -1 && state.result && state.result.rows[targetIdx]) {
+              var trRow = state.result.rows[targetIdx];
+              openExecutionSafe(state, api, trRow.launchId, trRow.itemId, { fromStepper: true, targetIdx: targetIdx, delta: delta });
+            }
+            return true;
+          }
+          if (target.getAttribute('data-action') === 'close-preview-from-err') {
+            api.closeDetailAndRestore();
+            return true;
+          }
+          if (target.hasAttribute('data-set-detail-mode')) {
+            var nextMode = target.getAttribute('data-set-detail-mode');
+            if (nextMode === 'split' || nextMode === 'expand' || nextMode === 'overlay') {
+              state.detailMode = nextMode;
+              api.render({ preserveScroll: true });
+            }
+            return true;
+          }
+          if (target.getAttribute('data-action') === 'toggle-log-wrap') {
+            state.logWrap = !state.logWrap;
+            api.render({ preserveScroll: true });
+            return true;
+          }
+          if (target.getAttribute('data-action') === 'discard-draft-pop') {
+            var dBtn = document.querySelector('[data-testid="fte-discard-draft-btn"]');
+            if (dBtn) dBtn.click();
+            return true;
+          }
+          if (target.hasAttribute('data-sib-launch') && target.hasAttribute('data-sib-item')) {
+            var sLid = Number(target.getAttribute('data-sib-launch'));
+            var sIid = Number(target.getAttribute('data-sib-item'));
+            openExecutionSafe(state, api, sLid, sIid, { fromStepper: true, delta: 1 });
+            return true;
+          }
+          return false;
+        },
+        onEscape: function (state, api) {
+          if (state.activeDetail && state.detailMode === 'expand') {
+            state.detailMode = 'split';
+            api.render({ preserveScroll: true, focusSelector: '[data-testid="fte-back-to-results"]' });
+            return true;
+          }
+          return false;
+        },
+        onKeyDown: function (ev, state, api, ctx) {
+          if (!state.searchOpen) return false;
+          if (state.activeDetail && ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+            if (ev.key === 'ArrowDown') { ev.preventDefault(); stepSafe(state, api, 1); return true; }
+            if (ev.key === 'ArrowUp') { ev.preventDefault(); stepSafe(state, api, -1); return true; }
+          }
+          if (ctx.inInput || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+          if (ev.key === '/' && computeLayoutMode(state) !== 'expand') {
+            var qi = document.querySelector('[data-testid="fte-query-input"]');
+            if (qi) { ev.preventDefault(); qi.focus(); qi.select(); return true; }
+          }
+          if (!state.activeDetail) return false;
+          if (ev.key === 'j' || ev.key === 'J') { ev.preventDefault(); stepSafe(state, api, 1); return true; }
+          if (ev.key === 'k' || ev.key === 'K') { ev.preventDefault(); stepSafe(state, api, -1); return true; }
+          if (ev.key === 'e' || ev.key === 'E') {
+            ev.preventDefault();
+            state.detailMode = state.detailMode === 'expand' ? 'split' : 'expand';
+            api.render({ preserveScroll: true });
+            return true;
+          }
+          return false;
+        }
+      });
+
+      // Boot deep-link support for ?preset=orQuery & ?row=108 (optional convenience for jumping straight to Row 108!)
+      var initSt = window.__FTE_V3_STATE__;
+      if (initSt && initSt.initParams && initSt.initParams.preset === 'orQuery') {
+        loadOrPreset(initSt, ctrlApi, Boolean(initSt.initParams.popover));
+        if (initSt.initParams.popover) {
+          initSt.activePopover = initSt.initParams.popover;
+          ctrlApi.render({ preserveScroll: true });
+        }
+      }
+      try {
+        var spBoot = new URLSearchParams(window.location.search);
+        if (spBoot.has('row') && initSt && initSt.result && initSt.result.rows) {
+          var wantRow = Number(spBoot.get('row'));
+          var rIdx = wantRow - initSt.result.fromIndex;
+          if (rIdx >= 0 && rIdx < initSt.result.rows.length) {
+            var targetR = initSt.result.rows[rIdx];
+            openExecutionSafe(initSt, ctrlApi, targetR.launchId, targetR.itemId, { targetIdx: rIdx });
+          }
+        }
+      } catch (e) {}
+
+      // Capture listeners on #app-root for:
+      // (a) FINAL-03 safe double-click on Browse result rows
+      // (b) Harness consec_unavail (stays on current page!) & orQuery preset
+      var appRoot = document.getElementById('app-root');
+      if (appRoot) {
+        appRoot.addEventListener('mousedown', function (ev) {
+          pointerDownPos = { x: ev.clientX, y: ev.clientY };
+        });
+        appRoot.addEventListener('mouseup', function (ev) {
+          if (pointerDownPos) {
+            var dist = Math.hypot(ev.clientX - pointerDownPos.x, ev.clientY - pointerDownPos.y);
+            if (dist > 6) lastDragEndMs = Date.now();
+            pointerDownPos = null;
+          }
+        });
+        // DEF-V33-002: Make entire Split list card single-clickable (protecting controls, copyable IDs, and drag-selection)
+        appRoot.addEventListener('click', function (ev) {
+          var st = window.__FTE_V3_STATE__;
+          if (!st || !st.searchOpen || !st.activeDetail) return;
+          if (appRoot.contains && ev.target && !appRoot.contains(ev.target)) return;
+          if (Date.now() - lastDragEndMs < 250) return;
+          var card = ev.target && ev.target.closest ? ev.target.closest('.hyb-split-item[data-split-launch]') : null;
+          if (!card) return;
+          if (ev.target.closest('button, a, input, select, textarea, label, .hyb-selectable, [data-no-row-open]')) return;
+          var sel = window.getSelection ? window.getSelection() : null;
+          if (sel && String(sel.toString() || '').trim().length > 0) return;
+          var lid = Number(card.getAttribute('data-split-launch'));
+          var iid = Number(card.getAttribute('data-split-item'));
+          var idx = Number(card.getAttribute('data-split-idx'));
+          if (!isNaN(lid) && !isNaN(iid)) {
+            openExecutionSafe(st, ctrlApi, lid, iid, { fromStepper: true, targetIdx: isNaN(idx) ? -1 : idx });
+          }
+        });
+        appRoot.addEventListener('dblclick', function (ev) {
+          var st = window.__FTE_V3_STATE__;
+          if (!st || !st.searchOpen || st.activeDetail) return;
+          if (Date.now() - lastDragEndMs < 350) return;
+          var trEl = ev.target && ev.target.closest ? ev.target.closest('tr[data-row-key]') : null;
+          if (!trEl) return;
+          // Ignore embedded interactive elements, tag chips, and copyable ID tokens
+          if (ev.target.closest('button, a, input, select, textarea, label, .row-tag, .tag-chip, .hyb-selectable, [data-no-row-open]')) {
+            return;
+          }
+          // Ignore intentional multi-word selection; clear automatic single-word browser double-click selection
+          var sel = window.getSelection ? window.getSelection() : null;
+          var selTxt = sel ? String(sel.toString() || '').trim() : '';
+          if (selTxt && /\s/.test(selTxt)) return;
+          if (sel && typeof sel.removeAllRanges === 'function') {
+            try { sel.removeAllRanges(); } catch (e) {}
+          }
+          var lid = Number(trEl.getAttribute('data-row-launch'));
+          var iid = Number(trEl.getAttribute('data-row-item'));
+          if (!isNaN(lid) && !isNaN(iid)) {
+            openExecutionSafe(st, ctrlApi, lid, iid, { fromRow: true });
+          }
+        });
+
+        appRoot.addEventListener('change', function (ev) {
+          var el = ev.target;
+          var tid = el && el.getAttribute ? el.getAttribute('data-testid') : '';
+          var st = window.__FTE_V3_STATE__;
+          if (!st) return;
+          if (tid === 'proto-scenario-select' && el.value === 'orQuery') {
+            ev.stopImmediatePropagation();
+            el.value = 'pick';
+            loadOrPreset(st, ctrlApi);
+            return;
+          }
+          if (tid === 'proto-state-select' && el.value === 'consec_unavail') {
+            ev.stopImmediatePropagation();
+            st.simState = 'consec_unavail';
+            st.accessRevoked = false;
+            st.bannerError = null;
+            st.inspectorStepError = null;
+            st.rowErrors = {};
+            ctrlApi.render({ preserveScroll: true });
+          }
+        }, true);
+      }
+
+      // Expose read-only semantic ranker & chip grouper for QA/verification transparency
+      window.__FTE_V33_HELPERS__ = {
+        rankSemanticTags: rankSemanticTags,
+        groupDiffChips: groupDiffChips,
+        findNextAvailableIndex: findNextAvailableIndex,
+        getEffectiveUnavailable: getEffectiveUnavailable
+      };
+    })();
+  </script>
+</body>
+</html>

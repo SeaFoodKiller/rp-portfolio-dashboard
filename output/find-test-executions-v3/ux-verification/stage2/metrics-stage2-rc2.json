@@ -1,0 +1,406 @@
+{
+  "meta": {
+    "release": "rp-portfolio:0.6.0-rc2",
+    "helmRev": 26,
+    "pod": "rp-portfolio-c6c4f8998-29cxt",
+    "searchMaxLaunches": 50,
+    "abortDrainHoldHeavyMs": 8000,
+    "timestamp": "2026-12-06T15:54:45.646Z",
+    "nodeVersion": "v22.14.0",
+    "chromeVersion": "158.0.8127.108",
+    "hostTimezone": "Asia/Shanghai",
+    "secretsPersisted": false,
+    "readOnly": true,
+    "live429EventsObserved": [
+      {
+        "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?window=30d&windowExplicit=true&lattr=pf.env%3Asit&lattr=pf.env%3Auat&status=PASSED&status=FAILED&issueType=ti001&issueType=pb001&sort=startTime_desc&pageSize=50&page=1",
+        "retryAfter": 3,
+        "attempt": 1
+      }
+    ]
+  },
+  "defects": {
+    "DEF-S2-001": {
+      "status": "VERIFIED_FIXED",
+      "iframeMeta": {
+        "src": "http://rp-2607.localhost:18080/portfolio/?embed=rp&app=project",
+        "sandbox": "allow-same-origin allow-scripts allow-popups",
+        "hasAllowForms": false,
+        "w": 1224,
+        "h": 720,
+        "sidebarW": 56
+      },
+      "modalFormCheck": {
+        "formCount": 0,
+        "submitBtnCount": 0,
+        "searchRoleCount": 1,
+        "searchBtnType": "button",
+        "canvasW": 1179
+      },
+      "enterSubmit": {
+        "httpStatus": 200,
+        "rows": 50,
+        "summary": "1–50 of 248 · 50/539 launches"
+      },
+      "buttonClickSubmit": {
+        "httpStatus": 200,
+        "rows": 50,
+        "summary": "1–50 of 200 · 50/539 launches",
+        "coverage": {
+          "covered": 50,
+          "candidates": 539,
+          "maxCap": 50
+        }
+      },
+      "shortcuts": {
+        "closedByEsc": true,
+        "reopenedShiftEnter": true
+      },
+      "blockedFormErrors": [],
+      "pageErrors": []
+    },
+    "DEF-S2-002": {
+      "status": "VERIFIED_FIXED",
+      "cancelEmpty": {
+        "cancelBtnCount": 0,
+        "searchBtnCount": 1,
+        "loadingBar": false,
+        "banner": "Search cancelled.",
+        "reqsBefore": 1,
+        "reqsAfter": 1,
+        "noDuplicateSubmit": true,
+        "noMisleadingPrevText": true
+      },
+      "cancelNonEmpty": {
+        "cancelBtnCount": 0,
+        "searchBtnCount": 1,
+        "loadingBar": false,
+        "rowsPreserved": 50,
+        "banner": "Search cancelled. Previous results remain visible.",
+        "reqsBefore": 1,
+        "reqsAfter": 1,
+        "noDuplicateSubmit": true
+      }
+    },
+    "DEF-S2-003": {
+      "status": "VERIFIED_FIXED",
+      "backendCoverage": {
+        "covered": 50,
+        "candidates": 539,
+        "reasons": [
+          "launch_cap_exceeded"
+        ]
+      },
+      "ui": {
+        "summary": "0 matches in newest 50 of 539 launches — older launches not searched",
+        "covBadge": "50 / 539 launches",
+        "covBadgeCls": "fte-meta-badge cov-partial",
+        "capBadge": null,
+        "capBadgeCls": null,
+        "emptyTitle": "No matching executions",
+        "emptyBody": "No matching executions 0 matches in the newest 50 of 539 matching launches — older launches were not searched. Narrow the time window, adjust Launch or Case filters, or search an earlier date range to inspect older launches. Reset all"
+      },
+      "badgeContrast": [
+        {
+          "name": "0match_cap_or_cov_badge",
+          "found": true,
+          "text": "50 / 539 launches",
+          "fg": "rgb(120,82,20)",
+          "bg": "rgb(245,239,230)",
+          "ratio": 6.11,
+          "pass": true
+        }
+      ]
+    },
+    "DEF-S2-004": {
+      "status": "VERIFIED_FIXED",
+      "orChipsInfo": {
+        "fullTrackText": "Status: Passed × OR Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C Defect: TI × OR PB ×",
+        "orChipsCount": 3,
+        "orChips": [
+          {
+            "cls": "fte-or-chip fte-or-chip--neutral has-pending",
+            "text": "Status: Passed × OR Failed ×"
+          },
+          {
+            "cls": "fte-or-chip has-pending",
+            "text": "L pf.env: sit × OR uat ×"
+          },
+          {
+            "cls": "fte-or-chip fte-or-chip--case has-pending",
+            "text": "C Defect: TI × OR PB ×"
+          }
+        ],
+        "andCount": 3,
+        "hasPassedAndFailed": false,
+        "hasTiAndPb": false
+      },
+      "afterRemove1Status": "Status: Passed ↺ OR Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C Defect: TI × OR PB ×",
+      "afterRemove1Defect": "Status: Passed ↺ OR Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C Defect: PB × OR TI ↺",
+      "allOrLight": [
+        {
+          "idx": 0,
+          "cls": "fte-or-chip fte-or-chip--neutral has-pending",
+          "key": {
+            "txt": "Status:",
+            "ratio": 6.38,
+            "pass": true
+          },
+          "val": {
+            "txt": "Passed×",
+            "ratio": 6.46,
+            "pass": true
+          },
+          "kw": {
+            "txt": "OR",
+            "ratio": 6.66,
+            "pass": true
+          }
+        },
+        {
+          "idx": 1,
+          "cls": "fte-or-chip has-pending",
+          "key": {
+            "txt": "pf.env:",
+            "ratio": 9.64,
+            "pass": true
+          },
+          "val": {
+            "txt": "sit×",
+            "ratio": 6.46,
+            "pass": true
+          },
+          "kw": {
+            "txt": "OR",
+            "ratio": 8.63,
+            "pass": true
+          }
+        },
+        {
+          "idx": 2,
+          "cls": "fte-or-chip fte-or-chip--case has-pending",
+          "key": {
+            "txt": "Defect:",
+            "ratio": 9.52,
+            "pass": true
+          },
+          "val": {
+            "txt": "TI×",
+            "ratio": 6.46,
+            "pass": true
+          },
+          "kw": {
+            "txt": "OR",
+            "ratio": 8.18,
+            "pass": true
+          }
+        }
+      ],
+      "allOrDark": [
+        {
+          "idx": 0,
+          "cls": "fte-or-chip fte-or-chip--neutral",
+          "key": {
+            "txt": "Status:",
+            "ratio": 8.21,
+            "pass": true
+          },
+          "val": {
+            "txt": "Passed×",
+            "ratio": 15.27,
+            "pass": true
+          },
+          "kw": {
+            "txt": "OR",
+            "ratio": 9.72,
+            "pass": true
+          }
+        },
+        {
+          "idx": 1,
+          "cls": "fte-or-chip",
+          "key": {
+            "txt": "pf.env:",
+            "ratio": 7.87,
+            "pass": true
+          },
+          "val": {
+            "txt": "sit×",
+            "ratio": 7.87,
+            "pass": true
+          },
+          "kw": {
+            "txt": "OR",
+            "ratio": 6.7,
+            "pass": true
+          }
+        },
+        {
+          "idx": 2,
+          "cls": "fte-or-chip fte-or-chip--case",
+          "key": {
+            "txt": "Defect:",
+            "ratio": 7.84,
+            "pass": true
+          },
+          "val": {
+            "txt": "TI×",
+            "ratio": 7.84,
+            "pass": true
+          },
+          "kw": {
+            "txt": "OR",
+            "ratio": 7.45,
+            "pass": true
+          }
+        }
+      ],
+      "orContrastOk": true
+    },
+    "DEF-S2-005": {
+      "status": "VERIFIED_FIXED",
+      "qifte": {
+        "rawIso": "2026-12-04T16:03:07.861Z",
+        "expectedLocalHms": "00:03:07",
+        "headerLine": "fte-poc-swap_fut-stress-adhoc",
+        "tsText": "[ERROR] 00:03:07",
+        "tsTitle": "2026-12-04T16:03:07.861Z",
+        "ribbonText": null,
+        "density": "compact",
+        "ok": true
+      },
+      "stress": {
+        "rawIso": "2026-12-04T11:35:19.140Z",
+        "expectedLocalHms": "19:35:19",
+        "headerLine": "clearing-ui-stress-regression-20261204-r4",
+        "tsText": "[ERROR] 19:35:19",
+        "tsTitle": "2026-12-04T11:35:19.140Z",
+        "ok": true
+      }
+    },
+    "DEF-S2-006": {
+      "status": "VERIFIED_FIXED",
+      "browseExactSummary": {
+        "summary": "1–50 of 500 · 50/539 launches",
+        "covBadge": "Bounded",
+        "covClass": "fte-meta-badge cov-partial",
+        "capBadge": null,
+        "backendCov": {
+          "covered": 50,
+          "candidates": 539,
+          "maxCap": 50,
+          "accuracy": "exact_within_bounds"
+        }
+      },
+      "browseNoDup": true,
+      "splitUpperSubbar": {
+        "summary": "1–50 of ≤500",
+        "covBadge": "Verifying",
+        "capBadge": "50/336",
+        "subbarText": "1–50 of ≤500 Verifying 50/336 Newest first Oldest first (pending verification) Name A–Z (pending verification) Name Z–A (pending verification) Status A–Z (pending verification) Status Z–A (pending verification)",
+        "ellipsized": false,
+        "clipped": false
+      }
+    },
+    "DEF-S2-007": {
+      "status": "VERIFIED_FIXED",
+      "busyEmptyCountdown": "Search service is busy. Retry available in 2s. Retry ×",
+      "busyEmptyReady": "Search service wait elapsed. You can retry your search now. Retry ×",
+      "busyNonEmptyCountdown": "Search service is busy. Retry available in 2s — previous results are preserved. Retry ×",
+      "busyNonEmptyReady": "Search service wait elapsed. You can retry your search now — previous results are preserved. Retry ×",
+      "rowsKeptOn429": 50,
+      "nickBanner": [
+        {
+          "testid": "fte-path-d-banner",
+          "cls": "fte-notice fte-notice--info",
+          "text": "All 13 completed launches searched (quick scope, max 18)."
+        }
+      ],
+      "nickChips": "Status: Passed × OR Failed × AND Last 90d ×",
+      "stressBanner": [
+        {
+          "testid": "fte-path-d-banner",
+          "cls": "fte-notice fte-notice--info",
+          "text": "All 4 completed launches searched (quick scope, max 18)."
+        }
+      ]
+    },
+    "DEF-S2-008": {
+      "status": "VERIFIED_FIXED",
+      "expandShortLog": {
+        "layoutMode": "expand",
+        "density": "expand",
+        "logBodyH": 88,
+        "logBodyMinH": "88px",
+        "logCardH": 124,
+        "singleAttemptText": "Single attempt",
+        "gapToPrevPx": 6
+      }
+    }
+  },
+  "regressionSpotChecks": {
+    "qifte50LPaginationAnd6Pt": {
+      "coveredLaunchCount": 50,
+      "maxLaunchCap": 50,
+      "p2HasOpaqueCursor": true,
+      "p3HasOpaqueCursor": true,
+      "prevCached": true,
+      "nextRevisitCached": true,
+      "ret6": {
+        "draft": "rc2_draft_keep",
+        "pageInfo": "Page 3 · 101–150",
+        "scrollTop": 195,
+        "activeTid": "fte-row-link-4289-52411",
+        "focusMatch": true,
+        "scrollDeltaPx": 0,
+        "zeroResearch": true
+      }
+    },
+    "clearingContextIdentical": true,
+    "i18nEn": {
+      "lang": "en",
+      "rawKeys": [],
+      "brokenIcu": [],
+      "hasObj": false
+    },
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+    ],
+    "pageErrors": [],
+    "riskFlagOff": {
+      "btn": 0,
+      "pop": 0,
+      "lazy": 0,
+      "exec": 0,
+      "errs": []
+    },
+    "cjkSpot": {
+      "zh-CN": {
+        "lang": "zh-CN",
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObj": false,
+        "summary": "在最新 50 / 539 次运行中 0 匹配 — 更早运行未搜索",
+        "statusOrChip": "状态: 通过 × 或 失败 ×"
+      },
+      "zh-TW": {
+        "lang": "zh-HK",
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObj": false,
+        "summary": "在最新 50 / 539 次運行中 0 符合 — 較早運行未搜尋",
+        "statusOrChip": "狀態: 通過 × 或 失敗 ×"
+      }
+    }
+  },
+  "screenshots": [
+    "rc2_rp_iframe_search_1280.png",
+    "rc2_429_empty_1440.png",
+    "rc2_local_log_ts_1440.png",
+    "rc2_expand_shortlog_1440.png",
+    "rc2_0match_cap_1440.png",
+    "rc2_or_status_defect_1440.png",
+    "rc2_split_upper_cap_1440.png",
+    "rc2_nick_uncapped_1440.png"
+  ]
+}

@@ -1,0 +1,646 @@
+{
+  "schema": "qi-fte-v3-stage2.1-qa-results-rc4/1.0",
+  "executedAt": "2026-12-08T11:46:23Z",
+  "candidateCommit": "808b1e85d7fb2155b16bb751587dc47d54a1209b",
+  "imageTag": "0.6.0-rc4",
+  "expectedDockerId": "sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668",
+  "sanitizationNote": "Zero passwords, Bearer tokens, JWTs, Basic headers, or raw sentinel strings stored.",
+  "checks": {
+    "checkA_defQaS21001": {
+      "request1_iattrOnly": {
+        "status": 200,
+        "elapsedMs": 10605.26,
+        "itemCount": 0,
+        "totalAccuracy": "partial_coverage",
+        "coveredLaunchCount": 5,
+        "estimatedCoveredItems": 8000,
+        "truncationReasons": [
+          "deadline_exceeded"
+        ],
+        "warningCodes": [
+          "iattr_post_filter_active",
+          "empty_slice_more_available"
+        ],
+        "postChecked": true,
+        "hasNext": true,
+        "hasValidNextCursor": true,
+        "newDrainHoldEvents": 0,
+        "deadlineExceededTriggered": true,
+        "scanBudgetExceededTriggered": false
+      },
+      "request2_continuation": {
+        "skipped": false,
+        "status": 200,
+        "elapsedMs": 10547.63,
+        "itemCount": 0,
+        "totalAccuracy": "partial_coverage",
+        "hasNext": true,
+        "hasValidNextCursor": true,
+        "truncationReasons": [
+          "deadline_exceeded"
+        ],
+        "warningCodes": [
+          "iattr_post_filter_active",
+          "empty_slice_more_available"
+        ],
+        "postChecked": true,
+        "newDrainHoldEvents": 0,
+        "pass": true
+      },
+      "request3_lattrPlusIattr": {
+        "status": 200,
+        "elapsedMs": 9949.17,
+        "itemCount": 0,
+        "totalAccuracy": "partial_coverage",
+        "truncationReasons": [
+          "deadline_exceeded"
+        ],
+        "warningCodes": [
+          "iattr_post_filter_active",
+          "empty_slice_more_available"
+        ],
+        "postChecked": true,
+        "hasNext": true,
+        "newDrainHoldEvents": 0
+      },
+      "pass": true
+    },
+    "logRedactionEnabledPod": {
+      "pod": "rp-portfolio-565b46b5c7-dhk4m",
+      "lineCount": 24,
+      "jwtHits": 0,
+      "bearerHits": 0,
+      "forbiddenSentinelOrSecretHits": 0,
+      "pass": true
+    },
+    "checkB_correctnessAndPreview": {
+      "denseReconFailed": {
+        "label": "RC4_DENSE_failed_5L_8k",
+        "project": "qi-fte-dense-rc4",
+        "expectedMode": "strategy_a_plus",
+        "page1Meta": {
+          "executionMode": "strategy_a_plus",
+          "totalAccuracy": "exact",
+          "totalElements": 800,
+          "upperBoundTotalElements": null,
+          "candidateLaunchCount": 5,
+          "coveredLaunchCount": 5,
+          "truncationReasons": [],
+          "warnings": []
+        },
+        "pagesFetched": 8,
+        "emptyRefillSlices": 0,
+        "hitScriptPageCap": false,
+        "oracleCandidateLaunches": 5,
+        "oracleCoveredLaunches": 5,
+        "oracleCount": 800,
+        "sutCount": 800,
+        "missingCount": 0,
+        "extraCount": 0,
+        "duplicateCount": 0,
+        "orderInversions": 0,
+        "inheritedTagLeakCount": 0,
+        "accuracyCheckPass": true,
+        "sampleMissing": [],
+        "sampleExtra": [],
+        "pass": true
+      },
+      "denseReconLattrIattr": {
+        "label": "RC4_DENSE_lattr_iattr_5L_8k",
+        "project": "qi-fte-dense-rc4",
+        "expectedMode": "strategy_a_plus",
+        "page1Meta": {
+          "executionMode": "strategy_a_plus",
+          "totalAccuracy": "upper_bound",
+          "totalElements": null,
+          "upperBoundTotalElements": 400,
+          "candidateLaunchCount": 5,
+          "coveredLaunchCount": 5,
+          "truncationReasons": [],
+          "warnings": [
+            "iattr_post_filter_active"
+          ]
+        },
+        "pagesFetched": 4,
+        "emptyRefillSlices": 0,
+        "hitScriptPageCap": false,
+        "oracleCandidateLaunches": 5,
+        "oracleCoveredLaunches": 5,
+        "oracleCount": 400,
+        "sutCount": 400,
+        "missingCount": 0,
+        "extraCount": 0,
+        "duplicateCount": 0,
+        "orderInversions": 0,
+        "inheritedTagLeakCount": 0,
+        "accuracyCheckPass": true,
+        "sampleMissing": [],
+        "sampleExtra": [],
+        "pass": true
+      },
+      "densePagingAndPreview": {
+        "label": "RC4_DENSE_p1p2_preview",
+        "executionMode": "strategy_a_plus",
+        "coveredLaunchCount": 5,
+        "candidateLaunchCount": 5,
+        "estimatedCoveredItems": 8000,
+        "page1Status": 200,
+        "page1Ms": 227.84,
+        "page1Items": 50,
+        "totalAccuracy": "exact",
+        "page2": {
+          "skipped": false,
+          "status": 200,
+          "ms": 165.76,
+          "itemCount": 50,
+          "duplicatesAcrossP1P2": 0,
+          "monotonicOrder": true
+        },
+        "preview": {
+          "skipped": false,
+          "status": 200,
+          "ms": 91.33,
+          "physicalKey": "qi-fte-dense-rc4:23714:596336",
+          "exactLaunchIdMatch": true,
+          "exactItemIdMatch": true,
+          "logsStatus": "loaded",
+          "logsLimitApplied": 20,
+          "logsCount": 3,
+          "hasNativeItemUrl": true,
+          "hasNativeLaunchUrl": true,
+          "baselineLaunchIdIsNull": true
+        },
+        "pass": true
+      },
+      "tierLPocFailed": {
+        "label": "RC4_POC_50L_failed_p1p2_preview",
+        "executionMode": "strategy_a_plus",
+        "coveredLaunchCount": 50,
+        "candidateLaunchCount": 539,
+        "estimatedCoveredItems": 4000,
+        "page1Status": 200,
+        "page1Ms": 291.89,
+        "page1Items": 50,
+        "totalAccuracy": "exact_within_bounds",
+        "page2": {
+          "skipped": false,
+          "status": 200,
+          "ms": 100.27,
+          "itemCount": 50,
+          "duplicatesAcrossP1P2": 0,
+          "monotonicOrder": true
+        },
+        "preview": {
+          "skipped": false,
+          "status": 200,
+          "ms": 28.67,
+          "physicalKey": "qi-fte-poc:4299:53837",
+          "exactLaunchIdMatch": true,
+          "exactItemIdMatch": true,
+          "logsStatus": "loaded",
+          "logsLimitApplied": 20,
+          "logsCount": 1,
+          "hasNativeItemUrl": true,
+          "hasNativeLaunchUrl": true,
+          "baselineLaunchIdIsNull": true
+        },
+        "pass": true
+      },
+      "tierLPocLattrIattr": {
+        "label": "RC4_POC_50L_lattr_iattr_p1p2_preview",
+        "executionMode": "strategy_a_plus",
+        "coveredLaunchCount": 50,
+        "candidateLaunchCount": 179,
+        "estimatedCoveredItems": 4000,
+        "page1Status": 200,
+        "page1Ms": 1348.37,
+        "page1Items": 50,
+        "totalAccuracy": "upper_bound",
+        "page2": {
+          "skipped": false,
+          "status": 200,
+          "ms": 20.36,
+          "itemCount": 50,
+          "duplicatesAcrossP1P2": 0,
+          "monotonicOrder": true
+        },
+        "preview": {
+          "skipped": false,
+          "status": 200,
+          "ms": 52.3,
+          "physicalKey": "qi-fte-poc:4299:53835",
+          "exactLaunchIdMatch": true,
+          "exactItemIdMatch": true,
+          "logsStatus": "empty",
+          "logsLimitApplied": 20,
+          "logsCount": 0,
+          "hasNativeItemUrl": true,
+          "hasNativeLaunchUrl": true,
+          "baselineLaunchIdIsNull": true
+        },
+        "pass": true
+      },
+      "pass": true
+    },
+    "checkC_singleLaunchOverBudget": {
+      "helmUpgrade": {
+        "rc": 0,
+        "elapsedSec": 14.76,
+        "fullConvergeSec": 14.95,
+        "helmRevision": 62,
+        "pod": "rp-portfolio-785589d5c8-wz2zb",
+        "stderrTail": ""
+      },
+      "status": 200,
+      "elapsedMs": 474.19,
+      "candidateLaunchCount": 5,
+      "coveredLaunchCount": 1,
+      "estimatedCoveredItems": 1600,
+      "maxEstimatedItems": 1000,
+      "itemBudgetTrimmedCount": 4,
+      "truncationReasons": [
+        "estimated_item_budget_exceeded"
+      ],
+      "totalAccuracy": "exact_within_bounds",
+      "totalReturnedFailedRows": 160,
+      "distinctLaunchIdsReturned": [
+        23714
+      ],
+      "expectedNewestLaunchId": 23714,
+      "strictlySingleNewestLaunch": true,
+      "pass": true
+    },
+    "checkD_defaultOffCleanupAndV11": {
+      "restoreDefaultOffHelm": {
+        "rc": 0,
+        "elapsedSec": 8.54,
+        "fullConvergeSec": 14.65,
+        "helmRevision": 63,
+        "pod": "rp-portfolio-86cdd77764-qkxsl",
+        "stderrTail": ""
+      },
+      "healthzProbeDuringRestore": {
+        "freshHealthz": {
+          "200": 145
+        },
+        "keepAliveHealthz": {
+          "200": 148
+        },
+        "freshSocketErrors": 0,
+        "keepAliveSocketErrors": 0,
+        "zero503": true,
+        "zero504": true,
+        "zeroSocketErrors": true,
+        "pass": true
+      },
+      "killSwitchAuthSearch": {
+        "status": 404,
+        "ms": 85.25,
+        "error": "search_feature_disabled",
+        "cacheControl": "private, no-store",
+        "pass": true
+      },
+      "unauthSearchStatus": 401,
+      "v11NonRegression": {
+        "overviewStatus": 200,
+        "overviewMs": 359.14,
+        "overviewStreamCount": 10,
+        "clearingOverviewStatus": 200,
+        "clearingOverviewMs": 77.56,
+        "clearingCrossLaunchSearchEnabled": false,
+        "pocOverviewStatus": 200,
+        "pocOverviewMs": 1204.95,
+        "pocCrossLaunchSearchEnabled": false,
+        "pass": true
+      },
+      "cleanup": {
+        "deleteDenseProjectStatus": 200,
+        "verifyDenseProjectGoneStatus": 404,
+        "remainingQaRc4Users": [],
+        "disposableUsersCleaned": true,
+        "preservedProjectsUnchanged": true,
+        "projectDiffs": {},
+        "rpRestartDeltas": {
+          "reportportal-api": 0,
+          "reportportal-postgresql": 0,
+          "reportportal-uat": 0
+        },
+        "zeroNewRpRestarts": true,
+        "pass": true
+      },
+      "finalPodLogRedaction": {
+        "pod": "rp-portfolio-86cdd77764-qkxsl",
+        "lineCount": 123,
+        "jwtHits": 0,
+        "bearerHits": 0,
+        "forbiddenSentinelOrSecretHits": 0,
+        "pass": true
+      },
+      "pass": true
+    }
+  },
+  "preFlight": {
+    "initialHelmRev": 60,
+    "initialPod": "rp-portfolio-86cdd77764-fws6q",
+    "projects": {
+      "clearing": {
+        "defaultLaunchTotal": 58,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 3,
+        "debugStatus": 200,
+        "filterCount": 1,
+        "filters": [
+          {
+            "id": 9,
+            "name": "filter1",
+            "type": "Launch",
+            "conditionsCount": 1,
+            "conditions": [
+              {
+                "filteringField": "startTime",
+                "condition": "btw",
+                "value": "-43200;1440;+0800"
+              }
+            ],
+            "orders": [
+              {
+                "sortingColumn": "startTime",
+                "isAsc": false
+              },
+              {
+                "sortingColumn": "number",
+                "isAsc": false
+              }
+            ]
+          }
+        ]
+      },
+      "risk": {
+        "defaultLaunchTotal": 49,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 0,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "trading": {
+        "defaultLaunchTotal": 57,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 1,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "nick_personal": {
+        "defaultLaunchTotal": 14,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 0,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "qi-ui-stress-validation": {
+        "defaultLaunchTotal": 4,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 0,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "qi-fte-poc": {
+        "defaultLaunchTotal": 540,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 1,
+        "debugStatus": 200,
+        "filterCount": 1,
+        "filters": [
+          {
+            "id": 48,
+            "name": "qi-all-default-launches",
+            "type": "Launch",
+            "conditionsCount": 1,
+            "conditions": [
+              {
+                "filteringField": "number",
+                "condition": "gte",
+                "value": "1"
+              }
+            ],
+            "orders": [
+              {
+                "sortingColumn": "startTime",
+                "isAsc": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rpRestarts": {
+      "reportportal-api": 0,
+      "reportportal-postgresql": 0,
+      "reportportal-uat": 19
+    }
+  },
+  "provision": {
+    "project": "qi-fte-dense-rc4",
+    "projectId": 38,
+    "anchorFilterId": 51,
+    "totalSeededLeaves": 8000,
+    "totalRpStatLeaves": 8000,
+    "launchCount": 5,
+    "newestLaunchId": 23714,
+    "provisionElapsedSec": 53.72,
+    "pass": true,
+    "disposableMemberCreated": true
+  },
+  "enableSearchStep": {
+    "rc": 0,
+    "elapsedSec": 14.78,
+    "fullConvergeSec": 14.97,
+    "helmRevision": 61,
+    "pod": "rp-portfolio-565b46b5c7-dhk4m",
+    "stderrTail": ""
+  },
+  "finalState": {
+    "helmRevision": 63,
+    "pod": "rp-portfolio-86cdd77764-qkxsl",
+    "defaultOffRestored": true,
+    "projects": {
+      "clearing": {
+        "defaultLaunchTotal": 58,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 3,
+        "debugStatus": 200,
+        "filterCount": 1,
+        "filters": [
+          {
+            "id": 9,
+            "name": "filter1",
+            "type": "Launch",
+            "conditionsCount": 1,
+            "conditions": [
+              {
+                "filteringField": "startTime",
+                "condition": "btw",
+                "value": "-43200;1440;+0800"
+              }
+            ],
+            "orders": [
+              {
+                "sortingColumn": "startTime",
+                "isAsc": false
+              },
+              {
+                "sortingColumn": "number",
+                "isAsc": false
+              }
+            ]
+          }
+        ]
+      },
+      "risk": {
+        "defaultLaunchTotal": 49,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 0,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "trading": {
+        "defaultLaunchTotal": 57,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 1,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "nick_personal": {
+        "defaultLaunchTotal": 14,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 0,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "qi-ui-stress-validation": {
+        "defaultLaunchTotal": 4,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 0,
+        "debugStatus": 200,
+        "filterCount": 0,
+        "filters": []
+      },
+      "qi-fte-poc": {
+        "defaultLaunchTotal": 540,
+        "defaultStatus": 200,
+        "debugLaunchTotal": 1,
+        "debugStatus": 200,
+        "filterCount": 1,
+        "filters": [
+          {
+            "id": 48,
+            "name": "qi-all-default-launches",
+            "type": "Launch",
+            "conditionsCount": 1,
+            "conditions": [
+              {
+                "filteringField": "number",
+                "condition": "gte",
+                "value": "1"
+              }
+            ],
+            "orders": [
+              {
+                "sortingColumn": "startTime",
+                "isAsc": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rpRestarts": {
+      "reportportal-api": 0,
+      "reportportal-postgresql": 0,
+      "reportportal-uat": 19
+    }
+  },
+  "overallPass": true,
+  "completedAt": "2026-12-08T11:49:05Z",
+  "localAndBuildIntegrity": {
+    "gitHeadCommit": "808b1e85d7fb2155b16bb751587dc47d54a1209b",
+    "gitStatusCleanBffPrototypeDeploy": true,
+    "v060TagCreated": false,
+    "bff": {
+      "typecheck": "PASS",
+      "tests": "82/82 PASS (7/7 files; executionSearch.test.ts 39/39)",
+      "build": "PASS (dist/index.mjs 636.6 kb)",
+      "packageVersion": "0.6.0-rc4"
+    },
+    "prototype": {
+      "typecheck": "PASS",
+      "tests": "179/179 PASS (14/14 files)",
+      "build": "PASS (ExecutionSearchModal-BCowNXBS.js 118.36 kB)",
+      "packageVersion": "0.6.0-rc4"
+    },
+    "pythonLatestRules": {
+      "command": "python3 -I tools/latest_rules.py <fixtures copy>",
+      "tests": "15/15 PASS (P01..P12 + R1..R3)"
+    },
+    "helm": {
+      "chartVersion": "0.3.0-rc.4",
+      "appVersion": "0.6.0-rc4",
+      "lint3of3Pass": true,
+      "guardReplicaCount2ExitCode": 1,
+      "guardMaxConcurrent0ExitCode": 1,
+      "guardMaxEstimatedItems100ExitCode": 1,
+      "guardFailClosedBffSearchFalseRendersFalse": true,
+      "defaultOffRenderVerified": true
+    },
+    "liveClusterBaseline": {
+      "finalPod": "rp-portfolio-86cdd77764-qkxsl",
+      "finalPodReady": true,
+      "finalPodImage": "rp-portfolio:0.6.0-rc4",
+      "finalPodImageId": "sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668",
+      "imageIdMatchesExpected": true,
+      "liveVsStaticManifestJsonEqual": true,
+      "manifestVersion": "0.6.0-rc4",
+      "reportportalApiResources": {
+        "limits": {
+          "cpu": "2",
+          "memory": "2Gi"
+        },
+        "requests": {
+          "cpu": "500m",
+          "memory": "1Gi"
+        }
+      },
+      "reportportalPostgresqlResources": {
+        "limits": {
+          "cpu": "2",
+          "memory": "1Gi"
+        },
+        "requests": {
+          "cpu": "250m",
+          "memory": "256Mi"
+        }
+      },
+      "liveHelmHistoryRevisions": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "helmRev18InLiveClusterSecrets": false,
+      "rollbackBaselineNote": "Helm default --history-max=10 auto-pruned live cluster secrets <= v53 (current secrets: v54..v63). Direct `helm rollback rp-portfolio 18` is no longer available in cluster secrets, while v0.5.7 rollback remains fully intact via loaded kind image `rp-portfolio:0.5.7` (286fdccb92e1f), git tag `v0.5.7`, and archived `helm-rev18-values.yaml`."
+    },
+    "pass": true
+  }
+}

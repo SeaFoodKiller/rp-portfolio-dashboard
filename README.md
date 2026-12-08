@@ -2,7 +2,7 @@
 
 > **Final Release Candidate (Awaiting Release & Pilot Authorization):** **Quality Intelligence Suite V1.2** · Candidate **`0.6.0-rc4`** (preparing `v0.6.0`; official tag NOT published) · Helm Chart **`rp-portfolio` `0.3.0-rc.4`** · REMOTE Plugin Manifest **`0.6.0-rc4`** · Cross-Launch Execution Search ships **disabled by default** (`search.enabled=false`, `search.allowedProjects=""`) · Tested on **ReportPortal `26.0.7` (`5.15.6`)** · Locales: `en`, `zh-CN`, `zh-TW` (Hong Kong)
 >
-> **Active Frozen Production / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, Helm Chart `0.2.1`, sandbox Helm Rev `18`)
+> **Active Frozen Production / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, `bfdc56b`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`)
 >
 > **Authoritative Release & Deployment Entry Points:**
 > - **[CURRENT_RELEASE.md](CURRENT_RELEASE.md)** — Authoritative release notes, frozen operating envelope, supported scenarios, known limitations, architecture rationale, Helm deployment, pilot enablement, monitoring, and rollback guide.
@@ -11,8 +11,8 @@
 
 | Artifact | Value / Path |
 |---|---|
-| Product / Candidate Version | Quality Intelligence Suite V1.2 / `0.6.0-rc4` *(preparing `v0.6.0`; official tag NOT published)* |
-| Active Frozen Rollback Baseline | `v0.5.7` (`bfdc56b`, Helm Chart `0.2.1`, sandbox Helm Rev `18`) |
+| Product / Candidate Version | Quality Intelligence Suite V1.2 / `0.6.0-rc4` *(preparing `v0.6.0`; frozen commit `808b1e8`; official tag NOT published)* |
+| Active Frozen Rollback Baseline | `v0.5.7` (`bfdc56b`, Helm Chart `0.2.1`, `rp-portfolio:0.5.7`) |
 | Branch / Container Image | `v1.1-product-craft` / `rp-portfolio:0.6.0-rc4` (`deploy/Dockerfile`, Node 22 Alpine) |
 | Helm Chart | [deploy/helm/rp-portfolio/](deploy/helm/rp-portfolio/Chart.yaml) (`version: 0.3.0-rc.4`, `appVersion: "0.6.0-rc4"`) |
 | REMOTE Plugin Manifest | [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`version: "0.6.0-rc4"`, dynamic endpoint `GET /portfolio/rp-plugin-manifest.json`) |

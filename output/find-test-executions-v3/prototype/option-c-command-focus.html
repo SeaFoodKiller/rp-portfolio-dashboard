@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-density="compact" data-harness="open">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Option C · Edge-to-Edge Modal Sheet + Pill Popovers + Sub-View Detail — Find Test Executions V3</title>
+  <link rel="stylesheet" href="./shared-tokens.css" />
+  <style>
+    /* =====================================================================
+     * OPTION C — Spacious Edge-to-Edge Modal Sheet (Refined Evolution of V2)
+     * + Compact Single-Row Facet Pill Popovers (0 px vertical row loss!)
+     * + Full-Height 2-Column Dedicated Evidence Inspector Sub-View
+     * ===================================================================== */
+    .optc-backdrop {
+      position: fixed;
+      top: var(--harness-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      background: var(--backdrop);
+      backdrop-filter: blur(2.5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+    }
+    .optc-backdrop.is-entering {
+      animation: optcBgIn 130ms var(--ease-ui);
+    }
+    @keyframes optcBgIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .optc-modal {
+      width: min(96vw, 1720px);
+      height: min(94vh, calc(100vh - var(--harness-h) - 20px));
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .optc-modal.is-entering {
+      animation: optcSheetIn 140ms var(--ease-ui);
+    }
+    @keyframes optcSheetIn {
+      from { opacity: 0; transform: scale(0.992) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Slim Modal Header (42px) */
+    .optc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px;
+      height: 42px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .optc-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .optc-head-left h2 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 660;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .optc-ctx-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1.5px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 10.5px;
+      font-weight: 610;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 440px;
+    }
+    .optc-head-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Command Query Row (44px) */
+    .optc-cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .optc-cmd-box {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .optc-cmd-box:focus-within {
+      border-color: var(--slate);
+      box-shadow: var(--focus-ring);
+    }
+    .optc-mode-sel {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 100%;
+      padding: 0 22px 0 9px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background-color: var(--surface-2);
+      background-image: var(--select-chev);
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      background-size: 11px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .optc-mode-sel:focus { outline: none; box-shadow: none; }
+    .optc-cmd-box input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    .optc-cmd-box input:focus { outline: none; box-shadow: none; }
+    .optc-exact-badge {
+      font-size: 10px;
+      font-weight: 650;
+      color: var(--accent);
+      background: var(--wash);
+      border: 1px solid var(--wash-border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      margin-left: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Compact Single-Row Facet Pill Strip (replaces V2's fatal vertical slab!) */
+    .optc-pill-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line-2);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .optc-pill-wrap {
+      position: relative;
+    }
+    .optc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 27px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 580;
+      white-space: nowrap;
+      transition: border-color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);
+    }
+    .optc-pill:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .optc-pill[aria-expanded='true'] {
+      border-color: var(--slate);
+      box-shadow: 0 0 0 2px var(--wash-strong);
+      color: var(--ink);
+    }
+    .optc-pill.is-launch.has-val, .optc-pill.is-launch[aria-expanded='true'] {
+      background: var(--ltag-bg);
+      border-color: var(--ltag-border);
+      color: var(--ltag-fg);
+    }
+    .optc-pill.is-case.has-val, .optc-pill.is-case[aria-expanded='true'] {
+      background: var(--itag-bg);
+      border-color: var(--itag-border);
+      color: var(--itag-fg);
+    }
+    .optc-pill.has-val:not(.is-launch):not(.is-case) {
+      background: var(--wash);
+      border-color: var(--wash-border);
+      color: var(--accent);
+    }
+    .optc-pill-count {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 4.5px;
+      border-radius: 999px;
+      background: rgb(0 0 0 / 0.08);
+    }
+    :root[data-theme='dark'] .optc-pill-count {
+      background: rgb(255 255 255 / 0.14);
+    }
+    .optc-bar-sep {
+      width: 1px;
+      height: 17px;
+      background: var(--line-2);
+      margin: 0 2px;
+    }
+
+    /* Floating Compact Popover Card (floats over a small corner — 0 px table vertical loss!) */
+    .optc-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 356px;
+      max-width: calc(92vw - 32px);
+      z-index: 45;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-pop);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .optc-popover.is-entering {
+      animation: optcPopIn 100ms var(--ease-ui);
+    }
+    .optc-popover.narrow { width: 292px; }
+    .optc-popover.is-launch { border-top: 3px solid var(--ltag-badge-bg); }
+    .optc-popover.is-case { border-top: 3px solid var(--itag-badge-bg); }
+    @keyframes optcPopIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .optc-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 660;
+      color: var(--ink);
+    }
+    .optc-pop-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .optc-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+    .optc-note {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      line-height: 1.32;
+    }
+    .optc-text {
+      width: 100%;
+      height: 27px;
+      padding: 0 7px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      font-size: 11.5px;
+    }
+    .optc-text:focus { outline: none; border-color: var(--slate); box-shadow: var(--focus-ring); }
+
+    .optc-dirty-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--draft-bg);
+      border: 1px dashed var(--draft-border);
+      color: var(--draft-fg);
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: auto;
+    }
+
+    /* Summary & Table */
+    .optc-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px;
+      height: 33px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .optc-table-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .optc-c-scen { width: auto; }
+    .optc-c-stat { width: 108px; }
+    .optc-c-lnch { width: 17%; }
+    .optc-c-tags { width: 22%; }
+    .optc-c-exec { width: 94px; }
+    .optc-c-rp   { width: 52px; text-align: right; padding-left: 3px !important; padding-right: 9px !important; white-space: nowrap; }
+
+    /* Dedicated Full-Height 2-Column Evidence Inspector Sub-View */
+    .optc-subview {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+    .optc-subview.is-entering {
+      animation: optcSubIn 130ms var(--ease-ui);
+    }
+    @keyframes optcSubIn {
+      from { opacity: 0.7; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .optc-sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px;
+      height: 46px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line-2);
+      flex-shrink: 0;
+    }
+    .optc-sub-crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .optc-sub-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 22px 26px;
+    }
+    .optc-detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .optc-detail-grid .insp-log-box {
+      max-height: 430px;
+    }
+
+    @media (max-width: 1160px) {
+      .optc-backdrop { padding: 6px 8px; }
+      .optc-modal { width: 99vw; height: calc(100vh - var(--harness-h) - 12px); border-radius: 8px; }
+      .optc-detail-grid { grid-template-columns: minmax(0, 1fr); }
+      .optc-ctx-pill { max-width: 280px; }
+      .optc-c-stat { width: 98px; }
+      .optc-c-lnch { width: 19%; }
+      .optc-c-tags { width: 21%; }
+      .optc-c-exec { width: 84px; }
+      .optc-c-rp   { width: 46px; }
+    }
+    /* DEF-UX-010: Keep Dashboard preserved pill, Density & Locale visible at 1152px & 1024px; only hide below 860px */
+    @media (max-width: 860px) {
+      .optc-ctx-pill, .fte-hide-narrow, .optc-hide-sm { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root"></div>
+
+  <script src="./shared-data.js"></script>
+  <script src="./shared-i18n.js"></script>
+  <script src="./shared-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var V3 = window.FTE_V3;
+      var DATA = window.FTE_V3_DATA;
+      var esc = V3.esc;
+      var IC = V3.ICONS;
+
+      function renderStatusPopover(state, tr) {
+        var d = state.draft;
+        var statuses = ['FAILED', 'PASSED', 'SKIPPED', 'INTERRUPTED'];
+        var defects = [
+          { code: 'TO_INVESTIGATE', short: 'TI' },
+          { code: 'PRODUCT_BUG', short: 'PB' },
+          { code: 'AUTOMATION_BUG', short: 'AB' },
+          { code: 'SYSTEM_ISSUE', short: 'SI' }
+        ];
+        return '' +
+          '<div class="optc-popover narrow' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-status" role="region" aria-label="' + esc(tr.t('flt.status')) + '">' +
+            '<div class="optc-pop-head"><span>' + esc(tr.t('flt.status')) + '</span><button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + IC.close + '</button></div>' +
+            '<div class="status-toggle-grid">' +
+              statuses.map(function (st) {
+                var on = d.statuses.indexOf(st) !== -1;
+                return '<button type="button" class="status-toggle st-' + st + '" data-testid="fte-status-' + st + '" data-toggle-status="' + st + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(tr.t('st.' + st)) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div style="padding-top:4px;border-top:1px solid var(--line)">' +
+              '<span class="optc-lbl">' + esc(tr.t('flt.defect')) + ' · ' + esc(tr.t('flt.defectHint')) + '</span>' +
+              '<div class="status-toggle-grid">' +
+                defects.map(function (df) {
+                  var on = d.defects.indexOf(df.code) !== -1;
+                  return '<button type="button" class="def-toggle" data-toggle-defect="' + df.code + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + df.short + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="optc-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderWindowPopover(state, tr) {
+        var d = state.draft;
+        return '' +
+          '<div class="optc-popover narrow' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-window" role="region" aria-label="' + esc(tr.t('flt.window')) + '">' +
+            '<div class="optc-pop-head"><span>' + esc(tr.t('flt.window')) + '</span><button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + IC.close + '</button></div>' +
+            '<select class="pj-select" style="width:100%" data-testid="fte-window-select">' +
+              ['14d_auto', '24h', '7d', '14d', '30d', '90d', 'custom'].map(function (w) {
+                return '<option value="' + w + '"' + (d.window === w ? ' selected' : '') + '>' + esc(tr.t('flt.win.' + w)) + '</option>';
+              }).join('') +
+            '</select>' +
+            (d.window === 'custom'
+              ? '<div class="fte-date-row">' +
+                  '<input type="date" data-testid="fte-date-from" value="' + esc(d.dateFrom) + '" />' +
+                  '<input type="date" data-testid="fte-date-to" value="' + esc(d.dateTo) + '" />' +
+                '</div>'
+              : '') +
+            '<div class="optc-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderLaunchPopover(state, tr, api) {
+        var d = state.draft;
+        var app = state.applied || V3.emptyQuery();
+        var orKey = api.getActiveOrKey();
+        var lSuggest = state.openSuggestScope === 'launch'
+          ? V3.renderSuggestionsHtml(state.project, 'launch', state.lattrDraftInput, d.lattr, state.noSuggestions, tr)
+          : '';
+        return '' +
+          '<div class="optc-popover is-launch' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-lattr" role="region" aria-label="' + esc(tr.t('flt.launchSection')) + '">' +
+            '<div class="optc-pop-head">' +
+              '<span style="display:inline-flex;align-items:center;gap:5px"><span class="tag-scope-pip" style="background:var(--ltag-badge-bg);color:var(--ltag-badge-fg)">' + esc(tr.t('flt.scopeLaunch')) + '</span>' + esc(tr.t('flt.launchSection')) + '</span>' +
+              '<span class="mono" style="font-size:10.5px;color:var(--ink-3)">' + d.lattr.length + '/8</span>' +
+            '</div>' +
+            '<div>' +
+              '<label class="optc-lbl" for="optc-lname">' + esc(tr.t('flt.launchName')) + '</label>' +
+              '<input id="optc-lname" class="optc-text" data-testid="fte-launch-name-input" type="text" value="' + esc(d.launchName) + '" placeholder="' + esc(tr.t('flt.launchNamePh')) + '" autocomplete="off" />' +
+            '</div>' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between">' +
+                '<label class="optc-lbl" for="optc-lattr">' + esc(tr.t('flt.launchTags')) + '</label>' +
+                (orKey ? '<span class="meta-badge or-pill">' + esc(tr.t('flt.orActive', { key: orKey })) + '</span>' : '') +
+              '</div>' +
+              '<div class="tag-input-wrap">' +
+                '<div class="tag-input-row">' +
+                  '<input id="optc-lattr" data-testid="fte-lattr-input" type="text" value="' + esc(state.lattrDraftInput) + '" placeholder="' + esc(tr.t('flt.launchPh')) + '" autocomplete="off" />' +
+                  '<button type="button" class="btn btn--sm" data-testid="fte-lattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                '</div>' +
+                '<div class="tag-suggest-menu' + (lSuggest ? ' open' : '') + '" data-testid="fte-lattr-suggestions">' + lSuggest + '</div>' +
+              '</div>' +
+              (state.tagError.launch ? '<div class="fte-val-msg danger" style="margin-top:5px" role="alert" data-testid="fte-validation-error">' + esc(state.tagError.launch) + '</div>' : '') +
+              '<div class="optc-note" style="margin-top:4px">' + esc(state.noSuggestions ? tr.t('flt.noSuggestMode') : tr.t('flt.launchRule')) + '</div>' +
+            '</div>' +
+            (d.lattr.length > 0
+              ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' +
+                  d.lattr.map(function (t) {
+                    var isPending = !state.applied || app.lattr.indexOf(t) === -1;
+                    return '<span class="tag-chip tag-chip--launch' + (isPending ? ' tag-chip--pending-add' : '') + '"><span class="tag-chip-text">' + V3.formatTagHtml(t) + '</span><button type="button" class="tag-chip-x" data-chip-remove="lattr" data-chip-val="' + esc(t) + '">×</button></span>';
+                  }).join('') +
+                '</div>'
+              : '') +
+            '<label class="checkbox-row"><input type="checkbox" data-testid="fte-include-interrupted"' + (d.includeInterrupted ? ' checked' : '') + ' /><span>' + esc(tr.t('flt.includeInterrupted')) + '</span></label>' +
+            '<div class="optc-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderCasePopover(state, tr) {
+        var d = state.draft;
+        var app = state.applied || V3.emptyQuery();
+        var cSuggest = state.openSuggestScope === 'case'
+          ? V3.renderSuggestionsHtml(state.project, 'case', state.iattrDraftInput, d.iattr, state.noSuggestions, tr)
+          : '';
+        return '' +
+          '<div class="optc-popover is-case' + (state.animatePopover ? ' is-entering' : '') + '" data-testid="fte-popover-iattr" role="region" aria-label="' + esc(tr.t('flt.caseSection')) + '">' +
+            '<div class="optc-pop-head">' +
+              '<span style="display:inline-flex;align-items:center;gap:5px"><span class="tag-scope-pip" style="background:var(--itag-badge-bg);color:var(--itag-badge-fg)">' + esc(tr.t('flt.scopeCase')) + '</span>' + esc(tr.t('flt.caseSection')) + '</span>' +
+              '<span class="mono" style="font-size:10.5px;color:var(--ink-3)">' + d.iattr.length + '/5</span>' +
+            '</div>' +
+            '<div>' +
+              '<label class="optc-lbl" for="optc-iattr">' + esc(tr.t('flt.caseTags')) + '</label>' +
+              '<div class="tag-input-wrap">' +
+                '<div class="tag-input-row">' +
+                  '<input id="optc-iattr" data-testid="fte-iattr-input" type="text" value="' + esc(state.iattrDraftInput) + '" placeholder="' + esc(tr.t('flt.casePh')) + '" autocomplete="off" />' +
+                  '<button type="button" class="btn btn--sm" data-testid="fte-iattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                '</div>' +
+                '<div class="tag-suggest-menu' + (cSuggest ? ' open' : '') + '" data-testid="fte-iattr-suggestions">' + cSuggest + '</div>' +
+              '</div>' +
+              (state.tagError.case ? '<div class="fte-val-msg danger" style="margin-top:5px" role="alert" data-testid="fte-validation-error">' + esc(state.tagError.case) + '</div>' : '') +
+              '<div class="optc-note" style="margin-top:4px">' + esc(state.noSuggestions ? tr.t('flt.noSuggestMode') : tr.t('flt.caseRule')) + '</div>' +
+            '</div>' +
+            (d.iattr.length > 0
+              ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' +
+                  d.iattr.map(function (t) {
+                    var isPending = !state.applied || app.iattr.indexOf(t) === -1;
+                    return '<span class="tag-chip tag-chip--case' + (isPending ? ' tag-chip--pending-add' : '') + '"><span class="tag-chip-text">' + V3.formatTagHtml(t) + '</span><button type="button" class="tag-chip-x" data-chip-remove="iattr" data-chip-val="' + esc(t) + '">×</button></span>';
+                  }).join('') +
+                '</div>'
+              : '') +
+            '<label class="checkbox-row"><input type="checkbox" data-testid="fte-has-retries"' + (d.hasRetries ? ' checked' : '') + ' /><span>' + esc(tr.t('flt.hasRetries')) + '</span></label>' +
+            '<div class="optc-pop-foot">' +
+              '<button type="button" class="btn btn--xs btn--ghost" data-action="close-popover">' + esc(tr.t('fte.done')) + '</button>' +
+              '<button type="button" class="btn btn--xs btn--primary" data-action="apply-and-search">' + esc(tr.t('fte.applySearch')) + '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderTable(state, tr) {
+        var res = state.result;
+        return '' +
+          '<table class="fte-table" data-testid="fte-results-table">' +
+            '<thead><tr>' +
+              '<th class="optc-c-scen">' + esc(tr.t('col.scenario')) + '</th>' +
+              '<th class="optc-c-stat">' + esc(tr.t('col.status')) + '</th>' +
+              '<th class="optc-c-lnch">' + esc(tr.t('col.launchOnly')) + '</th>' +
+              '<th class="optc-c-tags">' + esc(tr.t('col.tagsOnly')) + '</th>' +
+              '<th class="optc-c-exec">' + esc(tr.t('col.executed')) + '</th>' +
+              '<th class="optc-c-rp">' + esc(tr.t('col.rp')) + '</th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              res.rows.map(function (item, idx) {
+                var key = item.launchId + ':' + item.itemId;
+                var isRet = state.lastReturnedRowKey === key;
+                var rowErr = state.rowErrors[key];
+                var isDup = item.testCaseId && res.dupTcidMap[item.launchId + '::' + item.testCaseId] > 1;
+                var rpHref = '#rp-mock/' + encodeURIComponent(item.project) + '/launches/all/' + item.launchId + '/' + item.itemId;
+                return '' +
+                  '<tr class="' + (isRet ? 'is-returning ' : '') + (rowErr ? 'is-row-error' : '') + '" data-testid="fte-row-' + item.launchId + '-' + item.itemId + '" data-row-index="' + (res.fromIndex + idx) + '">' +
+                    '<td class="optc-c-scen">' +
+                      '<button type="button" class="fte-row-link" data-testid="fte-row-link-' + item.launchId + '-' + item.itemId + '" data-open-launch="' + item.launchId + '" data-open-item="' + item.itemId + '">' +
+                        esc(item.name) +
+                        (item.paramsLabel ? ' <span class="mono" style="font-size:11px;font-weight:450;color:var(--ink-3)">[' + esc(item.paramsLabel) + ']</span>' : '') +
+                      '</button>' +
+                      '<div class="fte-row-sub">' +
+                        '<span class="mono">' + esc(item.testCaseId || tr.t('row.noTcid')) + '</span>' +
+                        '<span class="mono" style="color:var(--ink-4)">#' + item.itemId + '</span>' +
+                        (isDup ? '<span class="meta-badge dup">' + esc(tr.t('row.dupId')) + '</span>' : '') +
+                        (item.hasRetries ? '<span class="meta-badge">' + esc(tr.t('row.retries', { n: item.attemptCount })) + '</span>' : '') +
+                      '</div>' +
+                      (rowErr
+                        ? '<div class="fte-row-inline-err" role="alert" data-testid="fte-row-error-' + item.launchId + '-' + item.itemId + '">' +
+                            '<span>' + esc(tr.t('row.err.' + rowErr, { itemId: item.itemId })) + '</span>' +
+                            '<span style="display:inline-flex;gap:5px">' +
+                              (rowErr === 'evidence_unavailable' ? '<a class="fte-rp-mini" href="' + esc(rpHref) + '" onclick="return false">' + esc(tr.t('row.openRp')) + '</a>' : '') +
+                              '<button type="button" class="btn btn--xs" data-dismiss-row-err="' + esc(key) + '">' + esc(tr.t('row.dismiss')) + '</button>' +
+                            '</span>' +
+                          '</div>'
+                        : '') +
+                    '</td>' +
+                    '<td class="optc-c-stat">' +
+                      '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' +
+                        '<span class="status-pill ' + item.status + '">' + esc(tr.t('st.' + item.status)) + '</span>' +
+                        (item.defect ? '<span class="def-tag ' + item.defect.code + '">' + esc(item.defect.short) + '</span>' : '') +
+                      '</div>' +
+                    '</td>' +
+                    '<td class="optc-c-lnch">' +
+                      '<div style="font-size:11px;font-weight:580;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="#' + item.launchId + ' ' + esc(item.launchName) + '"><span class="mono" style="color:var(--ink-3);font-size:10.5px">#' + item.launchId + '</span> ' + esc(item.launchName) + '</div>' +
+                      '<div style="display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden;margin-top:2px">' +
+                        (item.launchShape === 'shared_system_launch' ? '<span class="meta-badge">' + esc(tr.t('row.sharedLaunch')) + '</span>' : '') +
+                        V3.renderExclusionBadge(item, tr) +
+                      '</div>' +
+                    '</td>' +
+                    '<td class="optc-c-tags">' + V3.renderRowMicroTags(item, tr, 1, 1) + '</td>' +
+                    '<td class="optc-c-exec">' +
+                      '<div class="mono" style="font-size:11px;color:var(--ink-2)">' + esc(tr.fmtDateTime(item.startTime)) + '</div>' +
+                      '<div class="mono" style="font-size:10.5px;color:var(--ink-3);margin-top:2px">' + esc(tr.fmtDuration(item.finalDurationMs)) + '</div>' +
+                    '</td>' +
+                    '<td class="optc-c-rp"><a class="fte-rp-mini" href="' + esc(rpHref) + '" onclick="return false">RP ↗</a></td>' +
+                  '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>';
+      }
+
+      function renderOverlay(state, tr, api) {
+        var proj = DATA.projects[state.project];
+        var d = state.draft;
+        var ctx = state.dashCtx;
+        var dirty = api.isDirty();
+        var chips = V3.buildDiffChips(d, state.applied, tr);
+        var summary = V3.renderSummaryText(state.result, tr);
+        var placeholder = d.mode === 'testCaseId'
+          ? tr.t('fte.placeholder.testCaseId', { sample: proj.sampleTcid })
+          : tr.t('fte.placeholder.scenarioName');
+
+        var statusPillLabel = d.statuses.length === 0
+          ? tr.t('flt.status')
+          : d.statuses.map(function (s) { return tr.t('st.' + s); }).join(', ');
+        var launchPillCount = d.lattr.length + (d.launchName.trim() ? 1 : 0) + (d.includeInterrupted ? 1 : 0);
+        var casePillCount = d.iattr.length + (d.hasRetries ? 1 : 0);
+        var winPillLabel = d.window === 'custom' && d.dateFrom && d.dateTo
+          ? (d.dateFrom + ' → ' + d.dateTo)
+          : tr.t('flt.win.' + d.window);
+
+        var localSummary = state.localQ.trim() ? ('“' + state.localQ.trim() + '”') : tr.t('ctx.localNone');
+
+        // Sub-view vs Results view inside spacious modal sheet
+        var innerHtml = '';
+        if (state.activeDetail) {
+          var det = state.activeDetail;
+          var cursorIdx = state.inspectorStepError ? state.inspectorStepError.idxOnPage : det.idxOnPage;
+          var hasPrev = state.result && cursorIdx > 0;
+          var hasNext = state.result && cursorIdx >= 0 && cursorIdx < state.result.rows.length - 1;
+          innerHtml = '' +
+            '<section class="optc-subview' + (state.animateInspector ? ' is-entering' : '') + '" data-testid="fte-inspector" role="region" aria-labelledby="fte-insp-heading">' +
+              '<div class="optc-sub-bar">' +
+                '<div class="optc-sub-crumb">' +
+                  '<button type="button" class="btn btn--back" data-testid="fte-back-to-results">' + IC.back + '<span>' + esc(tr.t('insp.back')) + '</span></button>' +
+                  '<span aria-hidden="true">·</span>' +
+                  '<span class="mono" style="font-size:11.5px;color:var(--ink-2)">' + esc(tr.t('insp.position', { page: state.page, row: det.rowNumber })) + ' · #' + det.item.launchId + ' / #' + det.item.itemId + '</span>' +
+                  (dirty ? '<span class="optc-dirty-tag" style="margin-left:4px"><span class="dirty-dot"></span>' + esc(tr.t('fte.dirty')) + '</span>' : '') +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
+                  '<button type="button" class="btn btn--sm" data-testid="fte-inspector-prev"' + (!hasPrev ? ' disabled' : '') + '>← ' + esc(tr.t('insp.prev')) + '</button>' +
+                  '<button type="button" class="btn btn--sm" data-testid="fte-inspector-next"' + (!hasNext ? ' disabled' : '') + '>' + esc(tr.t('insp.next')) + ' →</button>' +
+                '</div>' +
+              '</div>' +
+              V3.renderInspectorStepError(state, tr) +
+              '<div class="optc-sub-body">' +
+                V3.renderInspectorContent(det, state.dashCtx, tr, true) +
+              '</div>' +
+            '</section>';
+        } else {
+          var tableOrEmpty = '';
+          if (state.accessRevoked) {
+            tableOrEmpty = '<div class="fte-empty-state" role="alert"><h3>' + esc(tr.t('notice.403Title')) + '</h3><p>' + esc(tr.t('notice.403Body', { project: state.project })) + '</p><button type="button" class="btn btn--primary" data-action="restore-access">' + esc(tr.t('notice.restoreAccess')) + '</button></div>';
+          } else if (!state.result) {
+            tableOrEmpty = '<div class="fte-empty-state"><h3>' + esc(tr.t('empty.readyTitle', { project: state.project })) + '</h3><p>' + esc(tr.t('empty.readyBody')) + '</p><button type="button" class="btn btn--primary" data-action="load-flagship">' + esc(tr.t('empty.quickFlagship')) + '</button></div>';
+          } else if (state.result.rows.length === 0) {
+            tableOrEmpty = '<div class="fte-empty-state"><h3>' + esc(tr.t('empty.noMatchesTitle')) + '</h3><p>' + esc(tr.t('empty.noMatchesBody')) + '</p><button type="button" class="btn" data-action="reset-all">' + esc(tr.t('fte.reset')) + '</button></div>';
+          } else {
+            tableOrEmpty = renderTable(state, tr);
+          }
+
+          innerHtml = '' +
+            '<div class="optc-cmd-row">' +
+              '<div class="optc-cmd-box">' +
+                '<select class="optc-mode-sel" data-testid="fte-mode-select" aria-label="Search field">' +
+                  '<option value="scenarioName"' + (d.mode === 'scenarioName' ? ' selected' : '') + '>' + esc(tr.t('fte.mode.scenarioName')) + '</option>' +
+                  '<option value="testCaseId"' + (d.mode === 'testCaseId' ? ' selected' : '') + '>' + esc(tr.t('fte.mode.testCaseId')) + '</option>' +
+                '</select>' +
+                (d.mode === 'testCaseId' ? '<span class="optc-exact-badge">' + esc(tr.t('fte.mode.exactTag')) + '</span>' : '') +
+                '<input data-testid="fte-query-input" type="search" value="' + esc(d.text) + '" placeholder="' + esc(placeholder) + '" autocomplete="off" />' +
+              '</div>' +
+              '<button type="button" class="btn btn--primary' + (dirty ? ' is-dirty' : '') + '" style="height:32px;padding:0 16px" data-testid="fte-search-btn"' + (state.loading ? ' disabled' : '') + '>' +
+                (dirty ? '<span class="dirty-dot"></span>' : '') +
+                esc(state.loading ? tr.t('fte.searching') : tr.t('fte.search')) +
+              '</button>' +
+            '</div>' +
+
+            '<div class="optc-pill-bar" data-testid="fte-filter-panel" aria-label="' + esc(tr.t('fte.filters')) + '">' +
+              '<div class="optc-pill-wrap">' +
+                '<button type="button" class="optc-pill' + (d.statuses.length || d.defects.length ? ' has-val' : '') + '" data-testid="fte-pill-status" data-toggle-popover="status" aria-expanded="' + (state.activePopover === 'status' ? 'true' : 'false') + '">' +
+                  '<span>' + esc(statusPillLabel) + '</span>' +
+                  (d.defects.length ? '<span class="optc-pill-count">+' + d.defects.length + '</span>' : '') +
+                  IC.chevDown +
+                '</button>' +
+                (state.activePopover === 'status' ? renderStatusPopover(state, tr) : '') +
+              '</div>' +
+
+              '<div class="optc-pill-wrap">' +
+                '<button type="button" class="optc-pill' + (d.window !== '14d_auto' ? ' has-val' : '') + '" data-testid="fte-pill-window" data-toggle-popover="window" aria-expanded="' + (state.activePopover === 'window' ? 'true' : 'false') + '">' +
+                  '<span>' + esc(winPillLabel) + '</span>' + IC.chevDown +
+                '</button>' +
+                (state.activePopover === 'window' ? renderWindowPopover(state, tr) : '') +
+              '</div>' +
+
+              '<div class="optc-pill-wrap">' +
+                '<button type="button" class="optc-pill is-launch' + (launchPillCount > 0 ? ' has-val' : '') + '" data-testid="fte-pill-lattr" data-toggle-popover="lattr" aria-expanded="' + (state.activePopover === 'lattr' ? 'true' : 'false') + '">' +
+                  '<span class="tag-scope-pip" style="background:var(--ltag-badge-bg);color:var(--ltag-badge-fg)">' + esc(tr.t('flt.scopeLaunch')) + '</span>' +
+                  '<span>' + esc(tr.t('flt.launchTags')) + '</span>' +
+                  (launchPillCount > 0 ? '<span class="optc-pill-count">' + launchPillCount + '</span>' : '') +
+                  IC.chevDown +
+                '</button>' +
+                (state.activePopover === 'lattr' ? renderLaunchPopover(state, tr, api) : '') +
+              '</div>' +
+
+              '<div class="optc-pill-wrap">' +
+                '<button type="button" class="optc-pill is-case' + (casePillCount > 0 ? ' has-val' : '') + '" data-testid="fte-pill-iattr" data-toggle-popover="iattr" aria-expanded="' + (state.activePopover === 'iattr' ? 'true' : 'false') + '">' +
+                  '<span class="tag-scope-pip" style="background:var(--itag-badge-bg);color:var(--itag-badge-fg)">' + esc(tr.t('flt.scopeCase')) + '</span>' +
+                  '<span>' + esc(tr.t('flt.caseTags')) + '</span>' +
+                  (casePillCount > 0 ? '<span class="optc-pill-count">' + casePillCount + '</span>' : '') +
+                  IC.chevDown +
+                '</button>' +
+                (state.activePopover === 'iattr' ? renderCasePopover(state, tr) : '') +
+              '</div>' +
+
+              (chips.length > 0 ? '<span class="optc-bar-sep"></span><div style="display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center" data-testid="fte-active-chips">' + V3.renderChipsHtml(chips, tr) + '</div>' : '') +
+
+              (dirty
+                ? '<span class="optc-dirty-tag" data-testid="fte-dirty-indicator"><span class="dirty-dot"></span>' + esc(tr.t('fte.dirty')) + '</span>' +
+                  '<button type="button" class="btn btn--xs" data-testid="fte-discard-draft-btn">' + esc(tr.t('fte.discardDraft')) + '</button>'
+                : '') +
+            '</div>' +
+
+            (state.validationError
+              ? '<div class="fte-notice fte-notice--warn" role="alert" data-testid="fte-validation-error"><div class="fte-notice-body">' + IC.warn + ' <span>' + esc(state.validationError) + '</span></div></div>'
+              : '') +
+            (state.loading
+              ? '<div class="fte-loading-bar" role="status" aria-live="polite"><span style="display:inline-flex;align-items:center;gap:8px"><span class="fte-spinner"></span><span>' + esc(tr.t('fte.searching')) + '</span></span><button type="button" class="btn btn--sm btn--danger-soft" data-testid="fte-cancel-btn">' + esc(tr.t('fte.cancel')) + '</button></div>'
+              : '') +
+            V3.renderNoticeBanner(state, tr) +
+
+            '<div class="optc-summary-bar" data-testid="fte-summary-bar" aria-live="polite">' +
+              '<div style="display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden">' +
+                '<strong class="num" style="color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(summary.text) + '</strong>' +
+                summary.badgeHtml +
+              '</div>' +
+              '<label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-3);flex-shrink:0">' +
+                '<span>' + esc(tr.t('sort.label')) + '</span>' +
+                '<select class="pj-select" style="height:24px;font-size:11.5px" data-testid="fte-sort-select">' + V3.renderSortOptions(state.sort, tr) + '</select>' +
+              '</label>' +
+            '</div>' +
+
+            '<div class="optc-table-scroll" data-testid="fte-table-scroll" tabindex="0">' + tableOrEmpty + '</div>' +
+            V3.renderPaginationFooter(state, tr);
+        }
+
+        var sheetEnter = state.animateSheet ? ' is-entering' : '';
+        return '' +
+          '<div class="optc-backdrop' + sheetEnter + '">' +
+            '<div class="optc-modal' + sheetEnter + '" role="dialog" aria-modal="true" aria-labelledby="fte-dialog-title" data-testid="fte-dialog" tabindex="-1">' +
+              '<header class="optc-head">' +
+                '<div class="optc-head-left">' +
+                  '<h2 id="fte-dialog-title">' + esc(tr.t('fte.title')) + '</h2>' +
+                  '<select class="pj-select bold" style="height:25px;font-size:12px" data-testid="fte-project-select" aria-label="Switch project">' +
+                    DATA.projectOrder.map(function (pk) {
+                      return '<option value="' + pk + '"' + (pk === state.project ? ' selected' : '') + '>' + esc(pk) + '</option>';
+                    }).join('') +
+                  '</select>' +
+                  '<span class="optc-ctx-pill" data-testid="fte-context-strip" title="' + esc(tr.t('ctx.summary', { project: state.project, workspace: tr.t('dash.nav.' + ctx.workspace), scope: ctx.scope, anchor: ctx.anchorLaunchId, base: ctx.baselineLaunchId, local: localSummary })) + '">' +
+                    IC.lock + ' ' + esc(tr.t('ctx.locked')) + ' · ' + esc(tr.t('dash.nav.' + ctx.workspace)) + ' · #' + ctx.anchorLaunchId + ' / #' + ctx.baselineLaunchId +
+                  '</span>' +
+                '</div>' +
+                '<div class="optc-head-right">' +
+                  (state.harnessCollapsed ? '<button type="button" class="proto-restore-inline" data-testid="proto-harness-restore">' + esc(tr.t('harness.show')) + '</button>' : '') +
+                  '<button type="button" class="btn btn--ghost btn--sm optc-hide-sm" data-testid="fte-density-toggle" title="Density">' + IC.density + '<span>' + esc(tr.t('dash.density.' + state.density)) + '</span></button>' +
+                  '<select class="pj-select optc-hide-sm" style="height:25px;font-size:11.5px" data-testid="fte-locale-select" aria-label="Language">' +
+                    '<option value="en"' + (state.locale === 'en' ? ' selected' : '') + '>EN</option>' +
+                    '<option value="zh-CN"' + (state.locale === 'zh-CN' ? ' selected' : '') + '>简</option>' +
+                    '<option value="zh-TW"' + (state.locale === 'zh-TW' ? ' selected' : '') + '>繁</option>' +
+                  '</select>' +
+                  '<button type="button" class="btn btn--ghost btn--sm" data-testid="fte-theme-toggle" aria-label="Toggle theme">' + (state.theme === 'dark' ? IC.sun : IC.moon) + '</button>' +
+                  '<button type="button" class="btn btn--ghost btn--sm" data-testid="fte-reset-btn">' + esc(tr.t('fte.reset')) + '</button>' +
+                  '<button type="button" class="btn btn--sm" data-testid="fte-close-btn">' + esc(tr.t('fte.close')) + ' ' + IC.close + '</button>' +
+                '</div>' +
+              '</header>' +
+              innerHtml +
+            '</div>' +
+          '</div>';
+      }
+
+      V3.createController({
+        option: 'C',
+        defaultFiltersOpen: false,
+        focusInspectorOnOpen: true,
+        renderRoot: function (state, tr, api) {
+          var root = document.getElementById('app-root');
+          root.innerHTML = '' +
+            V3.renderHarnessBar('C', state, tr) +
+            '<div class="pj-root"' + (state.searchOpen ? ' aria-hidden="true" inert' : '') + '>' +
+              V3.renderDashboardShell(state, tr) +
+            '</div>' +
+            (state.searchOpen ? renderOverlay(state, tr, api) : '');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

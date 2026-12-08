@@ -1,0 +1,1479 @@
+{
+  "schemaVersion": "1.4",
+  "auditRevision": "v3.3.1-reaudit",
+  "auditType": "independent_qa_prototype_engine_static_audit",
+  "generatedAt": "2026-12-06T10:01:01.244Z",
+  "nodeVersion": "v22.14.0",
+  "baselineCommit": "bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69",
+  "previousAuditBaselines": [
+    {
+      "revision": "v3.0-initial",
+      "generatedAt": "2026-12-05T13:33:51.969Z",
+      "totalChecks": 33,
+      "passed": 16,
+      "divergencesOrFailures": 17,
+      "errors": 0
+    },
+    {
+      "revision": "v3.1-reaudit",
+      "generatedAt": "2026-12-05T14:36:10.900Z",
+      "totalChecks": 35,
+      "passed": 25,
+      "divergencesOrFailures": 10,
+      "errors": 0,
+      "note": "25/33 on original AUD-01..33; AUD-34 & AUD-35 added and initially failed."
+    },
+    {
+      "revision": "v3.2-reaudit",
+      "generatedAt": "2026-12-06T02:08:11.217Z",
+      "totalChecks": 42,
+      "passed": 32,
+      "divergencesOrFailures": 10,
+      "errors": 0,
+      "note": "25/33 orig; 27/35 V3.1 (AUD-34, 35 fixed); 5/7 V3.2 (caught DIV-18/AUD-41 & DIV-19/AUD-40)."
+    },
+    {
+      "revision": "v3.2.1-reaudit",
+      "generatedAt": "2026-12-06T02:41:46.611Z",
+      "totalChecks": 44,
+      "passed": 36,
+      "divergencesOrFailures": 8,
+      "errors": 0,
+      "note": "25/33 orig; 27/35 V3.1; 7/7 V3.2 (DIV-18/19 fixed); 2/2 V3.2.1 (AUD-43, 44)."
+    },
+    {
+      "revision": "v3.3-audit",
+      "generatedAt": "2026-12-06T09:30:57.240Z",
+      "totalChecks": 49,
+      "passed": 41,
+      "divergencesOrFailures": 8,
+      "errors": 0,
+      "note": "Initial V3.2 Final (option-hybrid-v33.html, 356/356/356 i18n); 5/5 AUD-45..49 PASS; logged 3 minor Low polish notes."
+    }
+  ],
+  "auditRefinementsNote": "V3.3.1 polish re-audit adjusted AUD-45 transparently from 356 -> 357/357/357 for additive key v33.rowNum (317 legacy + 36 v33.* + 4 harness.*) and extended AUD-46 to verify overflowed latch (QA-Low-2), v33.rowNum (QA-Low-1, 0 hardcoded Row), and restored fte-page-prev/fte-page-next testids (DEF-V33-006).",
+  "scopeNote": "Verifies offline simulated mock prototype files ONLY (output/find-test-executions-v3/prototype/). Does NOT verify live BFF, ReportPortal API, RBAC, PostgreSQL, or staging throughput.",
+  "summary": {
+    "totalChecks": 49,
+    "passed": 41,
+    "divergencesOrFailures": 8,
+    "errors": 0,
+    "original33Checks": {
+      "total": 33,
+      "passed": 25,
+      "divergencesOrFailures": 8
+    },
+    "v31Baseline35Checks": {
+      "total": 35,
+      "passed": 27,
+      "divergencesOrFailures": 8
+    },
+    "v32New7Checks": {
+      "total": 7,
+      "passed": 7,
+      "divergencesOrFailures": 0
+    },
+    "v321New2Checks": {
+      "total": 2,
+      "passed": 2,
+      "divergencesOrFailures": 0
+    },
+    "v33New5Checks": {
+      "total": 5,
+      "passed": 5,
+      "divergencesOrFailures": 0
+    }
+  },
+  "checks": [
+    {
+      "id": "AUD-01",
+      "group": "dataset",
+      "contractRef": "V3_DESIGN_EXPLORATION §7",
+      "description": "clearing simulated launch & leaf counts match documented values",
+      "status": "PASS",
+      "observed": {
+        "launches": 28,
+        "items": 324
+      },
+      "expectedByContract": {
+        "launches": 28,
+        "items": 324
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-02",
+      "group": "dataset",
+      "contractRef": "V3_DESIGN_EXPLORATION §7",
+      "description": "payments-api simulated launch & leaf counts match documented values",
+      "status": "PASS",
+      "observed": {
+        "launches": 23,
+        "items": 154
+      },
+      "expectedByContract": {
+        "launches": 23,
+        "items": 154
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-03",
+      "group": "dataset",
+      "contractRef": "Handoff L24 / BACKEND_CONTRACT §1.1",
+      "description": "payments-api contains zero clearing-specific domain terms",
+      "status": "PASS",
+      "observed": {
+        "hits": []
+      },
+      "expectedByContract": {
+        "hits": []
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-04",
+      "group": "dataset",
+      "contractRef": "BACKEND_CONTRACT §7.1",
+      "description": "Every simulated item satisfies leaf predicate & unique (project, launchId, itemId)",
+      "status": "PASS",
+      "observed": {
+        "totalItems": 478,
+        "duplicates": 0,
+        "nonLeaf": 0
+      },
+      "expectedByContract": {
+        "totalItems": 478,
+        "duplicates": 0,
+        "nonLeaf": 0
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-05",
+      "group": "dataset",
+      "contractRef": "Mock realism check",
+      "description": "PASSED launches do not contain FAILED items (status consistency)",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "inconsistentCount": 26,
+        "sample": [
+          "clearing:4317:94009",
+          "clearing:4283:94013",
+          "clearing:4281:94041",
+          "clearing:4255:94045",
+          "clearing:4317:94069"
+        ]
+      },
+      "expectedByContract": {
+        "inconsistentCount": 0
+      },
+      "note": "Mock data quirk: PASSED launches in payments-api and/or clearing contain FAILED child items."
+    },
+    {
+      "id": "AUD-06",
+      "group": "dataset",
+      "contractRef": "Mock realism check",
+      "description": "Item startMs >= parent launch startMs (timestamp monotonicity)",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "itemsBeforeLaunchStart": 385,
+        "sample": [
+          "clearing:4301:91003",
+          "clearing:4301:91004",
+          "clearing:4301:91006",
+          "clearing:4301:91008",
+          "clearing:4302:91010"
+        ]
+      },
+      "expectedByContract": {
+        "itemsBeforeLaunchStart": 0
+      },
+      "note": "Mock timestamps subtract offsets from launch.startMs instead of adding them."
+    },
+    {
+      "id": "AUD-07",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.3",
+      "description": "Empty text + automatic 14d_auto window alone is rejected (narrowing_required)",
+      "status": "PASS",
+      "observed": {
+        "ok": false,
+        "code": "val.needNarrowing",
+        "httpCode": 400,
+        "apiCode": "narrowing_required"
+      },
+      "expectedByContract": {
+        "ok": false,
+        "code": "val.needNarrowing"
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-08",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.3",
+      "description": "Empty text + explicit 14d window alone is accepted",
+      "status": "PASS",
+      "observed": {
+        "ok": true
+      },
+      "expectedByContract": {
+        "ok": true
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-09",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.3 L92",
+      "description": "Empty text + includeInterrupted=true alone (14d_auto) MUST be rejected as non-narrowing",
+      "status": "PASS",
+      "observed": {
+        "ok": false,
+        "code": "val.needNarrowing",
+        "httpCode": 400,
+        "apiCode": "narrowing_required"
+      },
+      "expectedByContract": {
+        "ok": false,
+        "code": "narrowing_required"
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-10",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.3 L89",
+      "description": "Empty text + ALL 4 statuses selected (14d_auto) MUST be rejected as non-narrowing",
+      "status": "PASS",
+      "observed": {
+        "ok": false,
+        "code": "val.needNarrowing",
+        "httpCode": 400,
+        "apiCode": "narrowing_required"
+      },
+      "expectedByContract": {
+        "ok": false,
+        "code": "narrowing_required"
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-11",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.2 L66",
+      "description": "scenarioName with 1 non-ws char (\"a\", \"  a  \") rejected; 2 non-ws chars (\"ab\", \"a b\") accepted",
+      "status": "PASS",
+      "observed": {
+        "a": {
+          "ok": false,
+          "code": "val.minTwoChars",
+          "httpCode": 400,
+          "apiCode": "scenario_name_too_short"
+        },
+        "paddedA": {
+          "ok": false,
+          "code": "val.minTwoChars",
+          "httpCode": 400,
+          "apiCode": "scenario_name_too_short"
+        },
+        "ab": {
+          "ok": true
+        },
+        "aSpaceB": {
+          "ok": true
+        },
+        "spacesOnly": {
+          "ok": false,
+          "code": "val.needNarrowing",
+          "httpCode": 400,
+          "apiCode": "narrowing_required"
+        }
+      },
+      "expectedByContract": {
+        "a": false,
+        "paddedA": false,
+        "ab": true,
+        "aSpaceB": true,
+        "spacesOnly": false
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-12",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.2 L66",
+      "description": "scenarioName 400 chars valid; 401 trimmed rejected; 401 raw w/ outer spaces rejected per contract",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "len400": {
+          "ok": true
+        },
+        "len401": {
+          "ok": false,
+          "code": "val.max400",
+          "httpCode": 400,
+          "apiCode": "query_too_long"
+        },
+        "raw401Trimmed399": {
+          "ok": true
+        }
+      },
+      "expectedByContract": {
+        "len400": true,
+        "len401": false,
+        "raw401Trimmed399": false
+      },
+      "note": "shared-engine.js:165-166 trims BEFORE checking .length > 400 (contract checks raw UTF-16 length <= 400)."
+    },
+    {
+      "id": "AUD-13",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.2 L67",
+      "description": "testCaseId with leading/trailing whitespace (\" TC-SET-0412 \") rejected per contract",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "ok": true
+      },
+      "expectedByContract": {
+        "ok": false,
+        "code": "invalid_test_case_id"
+      },
+      "note": "shared-engine.js silently trims testCaseId."
+    },
+    {
+      "id": "AUD-14",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.4 L96",
+      "description": "launchName > 400 chars rejected (text_too_long)",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "ok": true
+      },
+      "expectedByContract": {
+        "ok": false,
+        "code": "text_too_long"
+      },
+      "note": "shared-engine.js does not enforce launchName max 400 chars."
+    },
+    {
+      "id": "AUD-15",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.2 & §4.2",
+      "description": "ASCII control chars (\\n, \\u0000) in scenarioName or tags rejected",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "scenarioNameWithNul": {
+          "ok": true
+        },
+        "tagWithBel": {
+          "ok": true,
+          "key": "env",
+          "value": "sit\u0007",
+          "raw": "env:sit\u0007",
+          "isBare": false
+        }
+      },
+      "expectedByContract": {
+        "scenarioNameWithNul": false,
+        "tagWithBel": false
+      },
+      "note": "shared-engine.js does not reject U+0000..001F / U+007F control characters."
+    },
+    {
+      "id": "AUD-16",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.3 L75",
+      "description": "window=\"24h\" preset supported (not silently widened to 14d)",
+      "status": "PASS",
+      "observed": {
+        "covered24h": 20,
+        "covered14d": 24
+      },
+      "expectedByContract": "covered24h < covered14d",
+      "note": null
+    },
+    {
+      "id": "AUD-17",
+      "group": "validation",
+      "contractRef": "BACKEND_CONTRACT §3.3 L76",
+      "description": "Custom date range max 90d boundary (7,776,000,000 ms)",
+      "status": "PASS",
+      "observed": {
+        "spanMs90plus": 7862399000,
+        "maxContractMs": 7776000000,
+        "r90plus": {
+          "ok": false,
+          "code": "val.customDateMax90",
+          "httpCode": 400,
+          "apiCode": "window_exceeds_max"
+        },
+        "r91": {
+          "ok": false,
+          "code": "val.customDateMax90",
+          "httpCode": 400,
+          "apiCode": "window_exceeds_max"
+        },
+        "rFuture": {
+          "ok": false,
+          "code": "val.customDateBounds",
+          "httpCode": 400,
+          "apiCode": "invalid_time_range"
+        },
+        "rOld": {
+          "ok": false,
+          "code": "val.customDateBounds",
+          "httpCode": 400,
+          "apiCode": "invalid_time_range"
+        }
+      },
+      "expectedByContract": "All 4 rejected (span > 90d, future > now+24h, pre-2000)",
+      "note": null
+    },
+    {
+      "id": "AUD-18",
+      "group": "tags",
+      "contractRef": "BACKEND_CONTRACT §4.2",
+      "description": "Comma rejection in kv (region:hk,sg) and bare tag (a,b) returns comma_not_supported",
+      "status": "PASS",
+      "observed": {
+        "kvComma": {
+          "ok": false,
+          "code": "val.commaNotSupported",
+          "httpCode": 400,
+          "apiCode": "comma_not_supported"
+        },
+        "bareComma": {
+          "ok": false,
+          "code": "val.commaNotSupported",
+          "httpCode": 400,
+          "apiCode": "comma_not_supported"
+        },
+        "queryLattr": {
+          "ok": false,
+          "code": "val.commaNotSupported",
+          "httpCode": 400,
+          "apiCode": "comma_not_supported"
+        },
+        "queryIattr": {
+          "ok": false,
+          "code": "val.commaNotSupported",
+          "httpCode": 400,
+          "apiCode": "comma_not_supported"
+        }
+      },
+      "expectedByContract": "All rejected with comma_not_supported",
+      "note": null
+    },
+    {
+      "id": "AUD-19",
+      "group": "tags",
+      "contractRef": "BACKEND_CONTRACT §4.2",
+      "description": "Colon-in-value preserved (a:b:c -> key \"a\", value \"b:c\") and bare tag parsed cleanly",
+      "status": "PASS",
+      "observed": {
+        "r1": {
+          "ok": true,
+          "key": "a",
+          "value": "b:c",
+          "raw": "a:b:c",
+          "isBare": false
+        },
+        "r2": {
+          "ok": true,
+          "key": "build",
+          "value": "rel:2026.12.05-rc1",
+          "raw": "build:rel:2026.12.05-rc1",
+          "isBare": false
+        },
+        "r3": {
+          "ok": true,
+          "key": null,
+          "value": "eod-critical",
+          "raw": "eod-critical",
+          "isBare": true
+        },
+        "r4": {
+          "ok": false,
+          "code": "val.emptyTag"
+        },
+        "r5": {
+          "ok": false,
+          "code": "val.emptyTag"
+        },
+        "r6": {
+          "ok": false,
+          "code": "val.emptyTag"
+        }
+      },
+      "expectedByContract": "a:b:c splits on first colon; bare ok; empty key/val/blank rejected",
+      "note": null
+    },
+    {
+      "id": "AUD-20",
+      "group": "tags",
+      "contractRef": "BACKEND_CONTRACT §4.2 L165-168",
+      "description": "Edge whitespace (\"env: sit\"), internal prefix (\"pf.seed_batch:01\"), key/val > 128 rejected per contract",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "edgeWs": {
+          "ok": true,
+          "key": "env",
+          "value": "sit",
+          "raw": "env:sit",
+          "isBare": false
+        },
+        "pfSeed": {
+          "ok": true,
+          "key": "pf.seed_batch",
+          "value": "01",
+          "raw": "pf.seed_batch:01",
+          "isBare": false
+        },
+        "seed": {
+          "ok": true,
+          "key": "seed_id",
+          "value": "99",
+          "raw": "seed_id:99",
+          "isBare": false
+        },
+        "longKey129": {
+          "ok": true,
+          "key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "value": "v",
+          "raw": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk:v",
+          "isBare": false
+        },
+        "longVal129": {
+          "ok": true,
+          "key": "k",
+          "value": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+          "raw": "k:vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+          "isBare": false
+        }
+      },
+      "expectedByContract": "All 5 rejected by strict backend grammar",
+      "note": "parseTag in shared-engine.js trims whitespace around \":\" and lacks prefix / 128-char length checks."
+    },
+    {
+      "id": "AUD-21",
+      "group": "tags",
+      "contractRef": "BACKEND_CONTRACT §4.1 & §4.3",
+      "description": "lattr max 8, iattr max 5, lattr max 1 same-key OR, iattr rejects same-key distinct values (via canAddTag)",
+      "status": "PASS",
+      "observed": {
+        "lattr9th": "val.lattrMax",
+        "iattr6th": "val.iattrMax",
+        "lattr1stOrKey": true,
+        "lattr1stOrKey3rdVal": true,
+        "lattr2ndOrKey": "val.lattrOrMax",
+        "iattrSameKey": "val.iattrNoOr"
+      },
+      "expectedByContract": "lattr<=8, iattr<=5, 1 OR key allowed (incl 3rd val), 2nd OR key rejected, iattr same-key rejected",
+      "note": null
+    },
+    {
+      "id": "AUD-22",
+      "group": "tags",
+      "contractRef": "BACKEND_CONTRACT §4.3",
+      "description": "Inherited launch tag trap (#4316): launch has component:Margin Calculation, items own Settlement -> 0 leaked rows",
+      "status": "PASS",
+      "observed": {
+        "flagshipTotal": 138,
+        "leakedFrom4316": 0,
+        "directProbe4316": 0
+      },
+      "expectedByContract": {
+        "flagshipTotal": 138,
+        "leakedFrom4316": 0,
+        "directProbe4316": 0
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-23",
+      "group": "tags",
+      "contractRef": "BACKEND_CONTRACT §4.4",
+      "description": "SQL wildcard chars \"%\" and \"_\" in scenarioName match literally (not as wildcards)",
+      "status": "PASS",
+      "observed": {
+        "pctMatches": 11,
+        "allPctContain": true,
+        "undMatches": 1,
+        "allUndContain": true
+      },
+      "expectedByContract": "Literal substring match > 0 and every match contains literal token",
+      "note": null
+    },
+    {
+      "id": "AUD-24",
+      "group": "pagination",
+      "contractRef": "Handoff L45 / V3_DESIGN_EXPLORATION §7",
+      "description": "clearing flagship yields 138 FAILED (50/50/38 across 3 pages); 142 with includeInterrupted=true",
+      "status": "PASS",
+      "observed": {
+        "p1": 50,
+        "p2": 50,
+        "p3": 38,
+        "uniqueKeys": 138,
+        "withInterrupted": 142
+      },
+      "expectedByContract": {
+        "p1": 50,
+        "p2": 50,
+        "p3": 38,
+        "uniqueKeys": 138,
+        "withInterrupted": 142
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-25",
+      "group": "fallback",
+      "contractRef": "BACKEND_CONTRACT §6.3",
+      "description": "payments-api (unconfigured anchor) auto-routes to Path D capped at 18 of 21 launches (72 FAILED = 25/25/22)",
+      "status": "PASS",
+      "observed": {
+        "pathKind": "path_d_unconfigured",
+        "covered": 18,
+        "candidate": 21,
+        "distinctLaunches": 18,
+        "pages": [
+          25,
+          25,
+          22
+        ],
+        "total": 72,
+        "totalKind": "exact_within_bounds"
+      },
+      "expectedByContract": {
+        "pathKind": "path_d_unconfigured",
+        "covered": 18,
+        "candidate": 21,
+        "pages": [
+          25,
+          25,
+          22
+        ],
+        "total": 72,
+        "totalKind": "exact_within_bounds"
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-26",
+      "group": "scope",
+      "contractRef": "BACKEND_CONTRACT §3.4 L104",
+      "description": "executeSearch excludes IN_PROGRESS DEFAULT launches (synthetic injection test, restored immediately)",
+      "status": "PASS",
+      "observed": {
+        "matchedInProgressItems": 0
+      },
+      "expectedByContract": {
+        "matchedInProgressItems": 0
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-27",
+      "group": "identity",
+      "contractRef": "BACKEND_CONTRACT §7.1",
+      "description": "Case-sensitive exact testCaseId: TC-SET-0412 (14 rows) vs tc-set-0412 (3 rows) with colliding hash 1540291327",
+      "status": "PASS",
+      "observed": {
+        "upperCount": 14,
+        "lowerCount": 3,
+        "upperExact": true,
+        "lowerExact": true
+      },
+      "expectedByContract": {
+        "upperCount": 14,
+        "lowerCount": 3,
+        "upperExact": true,
+        "lowerExact": true
+      },
+      "note": null
+    },
+    {
+      "id": "AUD-28",
+      "group": "identity",
+      "contractRef": "API_SCHEMA_V3 L317-318",
+      "description": "dupTcidMap scopes duplicates strictly per (launchId, testCaseId) not globally across page",
+      "status": "PASS",
+      "observed": {
+        "dupTcidMap": {
+          "4301::TC-SET-0412": 2,
+          "4302::TC-SET-0412": 1,
+          "4303::TC-SET-0412": 1,
+          "4304::TC-SET-0412": 1,
+          "4305::TC-SET-0412": 1,
+          "4306::TC-SET-0412": 1,
+          "4307::TC-SET-0412": 1,
+          "4308::TC-SET-0412": 1,
+          "4317::TC-SET-0412": 1,
+          "4280::TC-SET-0412": 1,
+          "4281::TC-SET-0412": 1,
+          "4282::TC-SET-0412": 1,
+          "4283::TC-SET-0412": 1
+        }
+      },
+      "expectedByContract": "Keyed by (launchId, testCaseId) so only #4301 pair is flagged, not all 14 rows across 13 launches",
+      "note": null
+    },
+    {
+      "id": "AUD-29",
+      "group": "identity",
+      "contractRef": "BACKEND_CONTRACT §7.2",
+      "description": "Unavailable items return exact error & NEVER substitute same-testCaseId sibling",
+      "status": "PASS",
+      "observed": {
+        "p1_404": "deleted_404",
+        "p3_404": "deleted_404",
+        "p3_403": "forbidden_403",
+        "p3_unav": "evidence_unavailable",
+        "launchMismatch": "deleted_404",
+        "revoked": "err_403_revoked"
+      },
+      "expectedByContract": "All 6 return ok:false with exact error code & zero sibling substitution",
+      "note": null
+    },
+    {
+      "id": "AUD-30",
+      "group": "pagination",
+      "contractRef": "BACKEND_CONTRACT §8.3",
+      "description": "Page 1 totalAccuracy with iattr post-filter & testCaseId post-filter when hasNext=true",
+      "status": "PASS",
+      "observed": {
+        "iattrP1": {
+          "totalKind": "upper_bound",
+          "total": null,
+          "hasNext": true,
+          "upperBound": 148
+        },
+        "iattrP3End": {
+          "totalKind": "exact",
+          "total": 138,
+          "hasNext": false
+        },
+        "tcidP1HasNext": {
+          "totalKind": "upper_bound",
+          "total": null,
+          "hasNext": true,
+          "upperBound": 17
+        }
+      },
+      "expectedByContract": {
+        "iattrP1": {
+          "totalKind": "upper_bound",
+          "total": null,
+          "upperBound": "number"
+        },
+        "tcidP1HasNext": {
+          "totalKind": "upper_bound",
+          "total": null,
+          "upperBound": "number"
+        }
+      },
+      "note": "V3.1 remediation verified: both iattr P1 (upperBound=148) and multi-page testCaseId P1 (upperBound=17) emit totalAccuracy=\"upper_bound\" with total=null."
+    },
+    {
+      "id": "AUD-31",
+      "group": "sort",
+      "contractRef": "BACKEND_CONTRACT §3.5",
+      "description": "Sort selector enables ONLY MVP sort (startTime_desc); gated sorts disabled & rejected with 400 sort_not_enabled",
+      "status": "PASS",
+      "observed": {
+        "enabledOptions": [
+          "startTime_desc"
+        ],
+        "disabledOptions": [
+          "startTime_asc",
+          "name_asc",
+          "name_desc",
+          "status_asc"
+        ],
+        "engineRejects": {
+          "name_asc": {
+            "ok": false,
+            "error": "sort_not_enabled",
+            "httpStatus": 400
+          },
+          "startTime_asc": {
+            "ok": false,
+            "error": "sort_not_enabled",
+            "httpStatus": 400
+          },
+          "status_asc": {
+            "ok": false,
+            "error": "sort_not_enabled",
+            "httpStatus": 400
+          }
+        }
+      },
+      "expectedByContract": {
+        "enabledOptions": [
+          "startTime_desc"
+        ],
+        "disabledOptions": "pending verification options carry disabled attribute",
+        "engineRejects": "400 sort_not_enabled"
+      },
+      "note": "V3.1 remediation verified: only startTime_desc is enabled; 4 pending sorts carry disabled attribute and executeSearch rejects them with 400 sort_not_enabled."
+    },
+    {
+      "id": "AUD-32",
+      "group": "i18n",
+      "contractRef": "Handoff L43 / V3_DESIGN_EXPLORATION §6",
+      "description": "en, zh-CN, zh-TW dictionary key parity & locale htmlLang check",
+      "status": "PASS",
+      "observed": {
+        "keyCounts": {
+          "en": 357,
+          "zh-CN": 357,
+          "zh-TW": 357
+        },
+        "parityOk": true,
+        "missingInCn": [],
+        "missingInTw": [],
+        "extraInCn": [],
+        "extraInTw": [],
+        "enLocale": {
+          "code": "en",
+          "label": "English (UK)",
+          "format": "en-GB",
+          "htmlLang": "en-GB"
+        },
+        "zhTwLocale": {
+          "code": "zh-TW",
+          "label": "繁體中文",
+          "format": "zh-HK",
+          "htmlLang": "zh-HK"
+        }
+      },
+      "expectedByContract": "100% parity; htmlLang=\"en-GB\" (note: baseline prototype/src/i18n/intl.ts:23 uses format=\"en-GB\", htmlLang=\"en\")",
+      "note": "V3.1 verified: 357/357/357 keys (100% parity), htmlLang=\"en-GB\" (note: V3_DESIGN_EXPLORATION.md:39,168 still cites \"260\" keys; baseline prototype/src/i18n/intl.ts:23 uses htmlLang=\"en\")."
+    },
+    {
+      "id": "AUD-33",
+      "group": "errors",
+      "contractRef": "API_SCHEMA_V3 §2",
+      "description": "Simulated error & fallback codes match canonical contract enum names",
+      "status": "DIVERGENCE_OR_FAIL",
+      "observed": {
+        "403": {
+          "httpStatus": 403,
+          "error": "err_403_revoked"
+        },
+        "410": {
+          "httpStatus": 410,
+          "error": "err_410"
+        },
+        "429": {
+          "httpStatus": 429,
+          "error": "err_429"
+        },
+        "502": {
+          "httpStatus": 502,
+          "error": "err_502"
+        },
+        "504": {
+          "httpStatus": 504,
+          "error": "err_504"
+        },
+        "409_deleted": {
+          "httpStatus": 409,
+          "error": "err_409_deleted"
+        },
+        "409_modified": {
+          "httpStatus": 409,
+          "error": "err_409_modified"
+        }
+      },
+      "expectedByContract": {
+        "403": "project_forbidden",
+        "410": "search_session_expired",
+        "429": "search_busy",
+        "502": "upstream_unavailable",
+        "504": "upstream_timeout",
+        "409_deleted": "anchor_filter_deleted",
+        "409_modified": "anchor_filter_modified"
+      },
+      "note": "HTTP statuses match 100%; internal mock error labels use err_* shorthands instead of API_SCHEMA_V3 wire codes."
+    },
+    {
+      "id": "AUD-34",
+      "group": "pagination",
+      "contractRef": "BACKEND_CONTRACT §8.3 L530-533",
+      "description": "partial_cap (200/540, no failed launches/scan halt) vs partial_coverage null-count invariant",
+      "status": "PASS",
+      "observed": {
+        "capPlain": {
+          "totalKind": "exact_within_bounds",
+          "total": 183,
+          "upperBound": null
+        },
+        "capIattr": {
+          "totalKind": "upper_bound",
+          "total": null,
+          "upperBound": 148
+        }
+      },
+      "expectedByContract": {
+        "capPlain": {
+          "totalKind": "exact_within_bounds",
+          "total": "number",
+          "upperBound": null
+        },
+        "partialCoverageInvariant": "totalElements === null AND upperBoundTotalElements === null"
+      },
+      "note": "V3.2 remediation verified: simState=partial_cap now emits exact_within_bounds (plain) / upper_bound (iattr), reserving partial_coverage (both null) for partial launch failure."
+    },
+    {
+      "id": "AUD-35",
+      "group": "errors",
+      "contractRef": "API_SCHEMA_V3 §2 & §1.1",
+      "description": "Custom date pre-2000 / future error apiCode matches canonical invalid_time_range",
+      "status": "PASS",
+      "observed": {
+        "futureApiCode": "invalid_time_range",
+        "oldApiCode": "invalid_time_range"
+      },
+      "expectedByContract": {
+        "futureApiCode": "invalid_time_range",
+        "oldApiCode": "invalid_time_range"
+      },
+      "note": "V3.2 remediation verified: pre-2000 and future custom date validation now emits canonical apiCode \"invalid_time_range\"."
+    },
+    {
+      "id": "AUD-36",
+      "group": "ranking",
+      "contractRef": "V32_DESIGN_SPEC HYB-03 / Handoff L24",
+      "description": "rankDifferentiatingTags() determinism, 5-tier prioritization, folding single-value filter tags & zero hardcoded clearing keys",
+      "status": "PASS",
+      "observed": {
+        "domainHits": [],
+        "deterministic": true,
+        "foldedOk": true,
+        "tierByTag101": {
+          "sib:alpha": 0,
+          "env:sit": 1,
+          "const:yes": 3
+        },
+        "tierByTag103": {
+          "env:uat": 1,
+          "vary:only3": 2,
+          "const:yes": 3
+        },
+        "clRow1TopLaunch": [
+          "eod-critical",
+          "build:rel:2026.12.05-rc1",
+          "run_type:system"
+        ],
+        "clRow1TopCase": [
+          "priority:p0",
+          "spec:iso20022:pacs008",
+          "layer:api"
+        ],
+        "clRow1Folded": true
+      },
+      "expectedByContract": "0 domain leaks, deterministic, tiers 0..3 exact, single-value applied filters folded (tier 4)",
+      "note": "V3.2 verified: 5-tier generic ranker is deterministic, folds exact single-value filters, and contains 0 clearing keywords."
+    },
+    {
+      "id": "AUD-37",
+      "group": "presets",
+      "contractRef": "V32_DESIGN_SPEC HYB-04 / BACKEND_CONTRACT §4.1",
+      "description": "heavy preset stays within lattr<=8 & iattr<=5 (10 tags, 13 chips) and matches rows on clearing & payments-api",
+      "status": "PASS",
+      "observed": {
+        "clearing": {
+          "valid": true,
+          "lattr": 6,
+          "iattr": 4,
+          "chips": 13,
+          "orKeys": [
+            "env"
+          ],
+          "iattrSameKey": false,
+          "matched": 1
+        },
+        "payments-api": {
+          "valid": true,
+          "lattr": 6,
+          "iattr": 4,
+          "chips": 13,
+          "orKeys": [
+            "branch"
+          ],
+          "iattrSameKey": false,
+          "matched": 2
+        }
+      },
+      "expectedByContract": "Both projects: valid, lattr<=8 (6), iattr<=5 (4), <=1 OR key, 0 iattr same-key, 13 chips, matched > 0",
+      "note": "V3.2 verified: heavy preset stays inside contract bounds on both clearing (1 match) and payments-api (2 matches)."
+    },
+    {
+      "id": "AUD-38",
+      "group": "presets",
+      "contractRef": "V32_DESIGN_SPEC HYB-06",
+      "description": "longLog multi-line stack traces (22 lines clearing, 10 lines payments-api) present without inflating leaf counts",
+      "status": "PASS",
+      "observed": {
+        "clearingTotalItems": 324,
+        "paymentsTotalItems": 154,
+        "cl_4301_91001_lines": 22,
+        "cl_4314_91102_lines": 22,
+        "pa_2122_50001_lines": 10
+      },
+      "expectedByContract": {
+        "clearingTotalItems": 324,
+        "paymentsTotalItems": 154,
+        "cl_lines": 22,
+        "pa_lines": 10
+      },
+      "note": "V3.2 verified: 22-line (clearing) and 10-line (payments-api) stack traces present with unchanged leaf counts (324 / 154)."
+    },
+    {
+      "id": "AUD-39",
+      "group": "identity",
+      "contractRef": "V32_DESIGN_SPEC HYB-07 / DIV-09 / API_SCHEMA L499-504",
+      "description": "option-hybrid-final.html computes siblings strictly from current page (res.rows), never rendering full-launch ambiguousSiblings",
+      "status": "PASS",
+      "observed": {
+        "ambigRefs": 0,
+        "usesPageRows": true,
+        "checksSameLaunch": true,
+        "hasSiblingsTestId": true,
+        "hasPreviewNoticeTestId": true
+      },
+      "expectedByContract": {
+        "ambigRefs": 0,
+        "usesPageRows": true,
+        "checksSameLaunch": true,
+        "hasSiblingsTestId": true,
+        "hasPreviewNoticeTestId": true
+      },
+      "note": "V3.2 HYB-07 verified: option-hybrid-final.html never reads detail.ambiguousSiblings and discloses page-local scope (legacy field remains in shared-engine.js solely for untouched V3.1 option-a/b/c)."
+    },
+    {
+      "id": "AUD-40",
+      "group": "pagination",
+      "contractRef": "BACKEND_CONTRACT §8.3 / AUD-34",
+      "description": "partial_launch_fail emits partial_coverage (total=null, upperBound=null) on BOTH clearing and payments-api; partial_cap emits upper_bound/exact_within_bounds",
+      "status": "PASS",
+      "observed": {
+        "clearingPartialFail": {
+          "pathKind": "path_d_partial_fail",
+          "totalKind": "partial_coverage",
+          "total": null,
+          "upperBound": null,
+          "covered": 12
+        },
+        "paymentsPartialFail": {
+          "pathKind": "path_d_partial_fail",
+          "totalKind": "partial_coverage",
+          "total": null,
+          "upperBound": null,
+          "covered": 12
+        },
+        "clearingPartialCapIattr": {
+          "totalKind": "upper_bound",
+          "total": null,
+          "upperBound": 148
+        },
+        "clearingPartialCapPlain": {
+          "totalKind": "exact_within_bounds",
+          "total": 183,
+          "upperBound": null
+        }
+      },
+      "expectedByContract": "partial_launch_fail triggers partial_coverage (both null) on BOTH clearing & payments-api; partial_cap emits upper_bound / exact_within_bounds",
+      "note": "V3.2.1 verified (DIV-19 FIXED): shared-engine.js checks partial_cap / partial_launch_fail BEFORE !proj.anchorFilterConfigured; both clearing & payments-api emit partial_coverage with total=null, upperBoundTotalElements=null."
+    },
+    {
+      "id": "AUD-41",
+      "group": "v32_integrity",
+      "contractRef": "BACKEND_CONTRACT §8.3 / V32_DESIGN_SPEC",
+      "description": "option-hybrid-final.html unpacks { text, badgeHtml } from V3.renderSummaryText() (no \"[object Object]\") & emits fte-coverage-badge",
+      "status": "PASS",
+      "observed": {
+        "directStringConcatFound": false,
+        "readsSummaryTextProp": true,
+        "readsSummaryBadgeHtmlProp": true,
+        "returnTypeOfRenderSummaryText": "object",
+        "stringCoercionOutput": "[object Object]"
+      },
+      "expectedByContract": "Assign var summary = V3.renderSummaryText(res, tr); render esc(summary.text) + summary.badgeHtml (including data-testid=\"fte-coverage-badge\")",
+      "note": "V3.2.1 verified (DIV-18 / DEF-V32-001 FIXED): option-hybrid-final.html unpacks summary = V3.renderSummaryText(res, tr) and renders esc(summary.text) + summary.badgeHtml (with data-testid=\"fte-coverage-badge\")."
+    },
+    {
+      "id": "AUD-42",
+      "group": "offline_compat",
+      "contractRef": "V32_DESIGN_SPEC / Stop Point 1 constraints",
+      "description": "V3.1 option-a/b/c preserved untouched, option-hybrid-final.html JS parses cleanly, 0 external http(s) URLs, 0 broken index links, 0 missing literal tr.t() keys",
+      "status": "PASS",
+      "observed": {
+        "v31Untouched": true,
+        "v31Meta": {
+          "option-a-workspace-sheet.html": {
+            "bytes": 38694,
+            "mtimeIso": "2026-12-05T14:25:38.311Z",
+            "sha256": "526e7d1280bb69a5"
+          },
+          "option-b-split-drawer.html": {
+            "bytes": 46261,
+            "mtimeIso": "2026-12-05T14:27:06.204Z",
+            "sha256": "7039e53cc2e926b5"
+          },
+          "option-c-command-focus.html": {
+            "bytes": 42868,
+            "mtimeIso": "2026-12-05T14:28:22.876Z",
+            "sha256": "4132afeef02973a6"
+          },
+          "shared-tokens.css": {
+            "bytes": 39895,
+            "mtimeIso": "2026-12-05T14:13:20.940Z",
+            "sha256": "54312ef95f85c1f2"
+          }
+        },
+        "inlineScriptCount": 1,
+        "syntaxOk": true,
+        "extUrls": [],
+        "relHrefCount": 9,
+        "brokenHrefs": [],
+        "missingKeysByFile": {},
+        "keyCounts": {
+          "en": 357,
+          "zh-CN": 357,
+          "zh-TW": 357
+        }
+      },
+      "expectedByContract": "V3.1 untouched (Dec 5), valid JS syntax, 0 external URLs, 0 broken links, 0 missing tr.t() keys, >=317 equal i18n parity (additive growth permitted; exact 356 verified in AUD-45)",
+      "note": "V3.2+ verified: V3.1 option-a/b/c & shared-tokens.css untouched, 0 external URLs, 0 broken hub links, 0 missing literal i18n keys (357/357/357 parity)."
+    },
+    {
+      "id": "AUD-43",
+      "group": "identity",
+      "contractRef": "DEV-V32-01 / DEF-V32-002 / BACKEND_CONTRACT §7.1",
+      "description": "option-hybrid-final.html uses \"::\" key separator in dupTcidMap lookups (0 \"|\" lookups) across BOTH Browse & Split renders",
+      "status": "PASS",
+      "observed": {
+        "colonLookupCount": 2,
+        "colonLookups": [
+          "dupTcidMap[r.launchId + '::' + r.testCaseId]",
+          "dupTcidMap[r.launchId + '::' + r.testCaseId]"
+        ],
+        "pipeLookupCount": 0,
+        "pipeLookups": [],
+        "dup4301Count": 2
+      },
+      "expectedByContract": ">= 2 \"::\" dupTcidMap lookups (Browse + Split), 0 \"|\" lookups, and dupTcidMap[\"4301::TC-SET-0412\"] === 2",
+      "note": "V3.2.1 verified (DEV-V32-01 / DEF-V32-002 FIXED): both renderBrowseTable and renderSplitList use \"::\" key separator with 0 \"|\" lookups; 4301::TC-SET-0412 maps to 2."
+    },
+    {
+      "id": "AUD-44",
+      "group": "v32_integrity",
+      "contractRef": "DEF-V32-003/004 / DEV-V32-04(a/b) / DIV-19 API_SCHEMA L371",
+      "description": "Dashboard wrapped in .pj-root (aria-hidden + inert when open), rAF ResizeObserver initial sync, and partial_launch_fail failedLaunchIds[] populated on both projects",
+      "status": "PASS",
+      "observed": {
+        "hasPjRootInert": true,
+        "hasMountWidthCheck": true,
+        "hasRafCoalesce": true,
+        "clearingPartialFail": {
+          "covered": 12,
+          "candidate": 20,
+          "failedCount": 8,
+          "failedLaunchIds": [
+            4312,
+            4313,
+            4314,
+            4294,
+            4315,
+            4316,
+            4317,
+            4318
+          ]
+        },
+        "paymentsPartialFail": {
+          "covered": 12,
+          "candidate": 21,
+          "failedCount": 9,
+          "failedLaunchIds": [
+            2110,
+            2109,
+            2108,
+            2107,
+            2106,
+            2105,
+            2104,
+            2103,
+            2102
+          ]
+        },
+        "clearingPartialCapFailedCount": 0
+      },
+      "expectedByContract": ".pj-root with aria-hidden=\"true\" inert, needsStructuralWidthRender + rAF, clearing failedLaunchIds=8 (covered=12), payments-api failedLaunchIds=9 (covered=12), partial_cap failedLaunchIds=0",
+      "note": "V3.2.1 verified (DEF-V32-003/004, DEV-V32-04(a/b), DIV-19 DTO FIXED). Stage 2 note: real BFF failedLaunchIds holds only failed launches within the K<=18 covered slice (API_SCHEMA_V3.md:371)."
+    },
+    {
+      "id": "AUD-45",
+      "group": "offline_compat",
+      "contractRef": "V32_FINAL_REFINEMENT_NOTES / Stop Point 1 constraints",
+      "description": "Preserved V3.1/V3.2.1 baselines untouched, shared-i18n 357/357/357 additive parity (incl. v33.rowNum), index.html inline 54/54/54 parity, 0 external HTTP URLs",
+      "status": "PASS",
+      "observed": {
+        "baselinesOk": true,
+        "preserved": {
+          "option-a-workspace-sheet.html": {
+            "bytes": 38694,
+            "sha": "526e7d1280bb69a5",
+            "mtimeIso": "2026-12-05T14:25:38.311Z",
+            "ok": true
+          },
+          "option-b-split-drawer.html": {
+            "bytes": 46261,
+            "sha": "7039e53cc2e926b5",
+            "mtimeIso": "2026-12-05T14:27:06.204Z",
+            "ok": true
+          },
+          "option-c-command-focus.html": {
+            "bytes": 42868,
+            "sha": "4132afeef02973a6",
+            "mtimeIso": "2026-12-05T14:28:22.876Z",
+            "ok": true
+          },
+          "shared-tokens.css": {
+            "bytes": 39895,
+            "sha": "54312ef95f85c1f2",
+            "mtimeIso": "2026-12-05T14:13:20.940Z",
+            "ok": true
+          },
+          "option-hybrid-final.html": {
+            "bytes": 119718,
+            "sha": "56843a89402573a0",
+            "mtimeIso": "2026-12-06T02:26:12.787Z",
+            "ok": true
+          },
+          "shared-data.js": {
+            "bytes": 59705,
+            "sha": "d422568ac8c25f4a",
+            "mtimeIso": "2026-12-06T01:34:02.046Z",
+            "ok": true
+          },
+          "shared-engine.js": {
+            "bytes": 135099,
+            "sha": "6a66dfefb3bfd9de",
+            "mtimeIso": "2026-12-06T02:24:41.173Z",
+            "ok": true
+          }
+        },
+        "sharedI18nCounts": {
+          "en": 357,
+          "zh-CN": 357,
+          "zh-TW": 357
+        },
+        "legacyBoundaryOk": true,
+        "appendedBreakdown": {
+          "total": 40,
+          "v33Prefix": 36,
+          "harnessPrefix": 4,
+          "hasRowNum": true
+        },
+        "missingKeys": {},
+        "hubI18nCounts": {
+          "en": 54,
+          "zh-CN": 54,
+          "zh-TW": 54
+        },
+        "hubMissingDataI18n": [],
+        "idxRelHrefCount": 9,
+        "idxBrokenHrefs": [],
+        "extIdx": [],
+        "extV33": []
+      },
+      "expectedByContract": "All 7 preserved baselines untouched; shared-i18n 357/357/357 (317 legacy + 36 v33.* incl. v33.rowNum + 4 harness.*); index HUB_I18N 54/54/54; 0 missing keys; 0 broken links; 0 external HTTP URLs (excl. SVG xmlns)",
+      "note": "V3.3.1 verified: all 7 baseline files untouched; shared-i18n 357/357/357 (317 legacy ending at hyb.unappliedKept + 36 v33.* incl. v33.rowNum + 4 harness.*); index HUB_I18N 54/54/54; 0 external non-SVG URLs; 0 missing literal keys."
+    },
+    {
+      "id": "AUD-46",
+      "group": "v33_integrity",
+      "contractRef": "V32_FINAL_REFINEMENT_NOTES FINAL-01..03 / DIV-09 / DEV-V32-01 / DEF-V33-006 / QA-Low-1,2",
+      "description": "option-hybrid-v33.html compiles cleanly, 0 ambiguousSiblings, dupTcidMap \"::\" (0 \"|\"), .pj-root inert, only startTime_desc enabled, clean summary, col order, overflowed latch, v33.rowNum & fte-page-prev/next",
+      "status": "PASS",
+      "observed": {
+        "hasEnGb": true,
+        "ambigRefs": 0,
+        "usesPageRows": true,
+        "colonLookupCount": 2,
+        "pipeLookupCount": 0,
+        "hasPjRootInert": true,
+        "enabledSorts": [
+          "startTime_desc"
+        ],
+        "disabledSorts": [
+          "startTime_asc",
+          "name_asc",
+          "name_desc",
+          "status_asc"
+        ],
+        "colOrder": [
+          "scenario",
+          "status",
+          "executed",
+          "launch",
+          "tags",
+          "rp"
+        ],
+        "hasObjObj": false,
+        "hasCovBadge": true,
+        "hasStatInline": true,
+        "hasDblClickGuard": true,
+        "hasOverflowedLatch": true,
+        "usesRowNumKey": true,
+        "hardcodedRowCount": 0,
+        "hasCanonicalPgIds": true
+      },
+      "expectedByContract": "en-GB, valid JS, 0 ambiguousSiblings, >=2 \"::\" & 0 \"|\" dupTcidMap, .pj-root inert, only startTime_desc enabled, colOrder scenario|status|executed|launch|tags|rp, no [object Object], dblclick guards, overflowed latch, v33.rowNum (0 hardcoded \">Row \"), fte-page-prev/next restored",
+      "note": "V3.3.1 verified: inline JS compiles cleanly, 0 ambiguousSiblings, 2 \"::\" / 0 \"|\" dupTcidMap, .pj-root inert, only startTime_desc enabled, exact FINAL-01..03 structure, overflowed latch (QA-Low-2), v33.rowNum localized (QA-Low-1, 0 hardcoded Row), & fte-page-prev/next restored (DEF-V33-006)."
+    },
+    {
+      "id": "AUD-47",
+      "group": "ranking",
+      "contractRef": "V32_FINAL_REFINEMENT_NOTES FINAL-05 / Handoff L24",
+      "description": "rankSemanticTags() is deterministic, zero hardcoded clearing/domain keywords, structurally penalizes bare flags & opaque versions, ranks categorical tags above eod-critical / build:rel:*",
+      "status": "PASS",
+      "observed": {
+        "fnSrcLen": 7366,
+        "domainHits": [],
+        "clDet": true,
+        "paDet": true,
+        "eodOrBuildAheadSameTier": 0,
+        "cl4301L": [
+          "run_type:system",
+          "env:sit",
+          "region:hk",
+          "build:rel:2026.12.05-rc1",
+          "eod-critical"
+        ],
+        "cl4302L": [
+          "instrument_type:IRS",
+          "run_type:regression",
+          "env:sit",
+          "region:hk",
+          "build:rel:2026.12.05-rc1"
+        ],
+        "pa2122L": [
+          "service:checkout",
+          "region:eu-west",
+          "branch:main",
+          "tier:edge",
+          "pci-scope",
+          "nightly",
+          "image:sha256:9f86d0"
+        ],
+        "pa2122C": [
+          "endpoint:v2/charges",
+          "smoke",
+          "protocol:grpc",
+          "severity:high",
+          "webhook"
+        ],
+        "synL": [
+          "env:sit",
+          "region:hk",
+          "build:rel:2026.12.05-rc1",
+          "sha:deadbeef12",
+          "eod-critical"
+        ],
+        "synC": [
+          "layer:api",
+          "spec:v2:foo",
+          "smoke"
+        ]
+      },
+      "expectedByContract": "Deterministic, 0 domain keywords, bare/opaque penalized structurally, categorical tags rank above eod-critical & build:rel:* within tier on clearing & payments-api",
+      "note": "V3.2 Final verified: 0 hardcoded domain keywords, deterministic, 0 same-tier inversions. Minor doc note: V32_FINAL_REFINEMENT_NOTES.md:20 cites payments #2122/#50001 C=\"endpoint:v2/charges, protocol:grpc\", while Tier-0 sibling diff legitimately surfaces \"smoke\" before Tier-2 \"protocol:grpc\"."
+    },
+    {
+      "id": "AUD-48",
+      "group": "tags",
+      "contractRef": "V32_FINAL_REFINEMENT_NOTES FINAL-06 / BACKEND_CONTRACT §4.3",
+      "description": "groupDiffChips() combines >=2 same-key Launch tags into 1 compound OR chip, keeps cross-key Launch & Case tags AND-separated, and ?preset=orQuery matches clearing=103 & payments-api=72",
+      "status": "PASS",
+      "observed": {
+        "groupedCount": 6,
+        "orGroup": {
+          "key": "env",
+          "vals": [
+            "sit",
+            "uat"
+          ],
+          "hasPending": true
+        },
+        "caseNotMerged": true,
+        "renderedOrAttr": true,
+        "clearingOr": {
+          "sum": 103,
+          "lastTotal": 103,
+          "pages": 3
+        },
+        "paymentsOr": {
+          "sum": 72,
+          "lastTotal": 72,
+          "pages": 3
+        }
+      },
+      "expectedByContract": "1 compound OR chip for env (sit, uat), cross-key Launch & Case kept separate, Case never merged into OR, clearing=103 & payments-api=72 deterministically",
+      "note": "V3.2 Final verified: compound Launch OR chip + AND separation (Case never merged); ?preset=orQuery deterministically returns clearing=103 (3 pg, P1 upper_bound <=113) & payments-api=72 (3 pg, Path D 18/18)."
+    },
+    {
+      "id": "AUD-49",
+      "group": "identity",
+      "contractRef": "V32_FINAL_REFINEMENT_NOTES FINAL-07 / BACKEND_CONTRACT §7.2",
+      "description": "?state=consec_unavail runtime overlay marks adjacent unavailable rows & skips consecutively WITHOUT mutating shared-data.js counts (324 / 154)",
+      "status": "PASS",
+      "observed": {
+        "bootSimState": "consec_unavail",
+        "bootDetail": "4315:91108",
+        "clNormEff": [
+          null,
+          "forbidden_403",
+          null,
+          null
+        ],
+        "clConEff": [
+          null,
+          "forbidden_403",
+          "deleted_404",
+          null
+        ],
+        "clSkipFwd": 10,
+        "clSkipBack": 7,
+        "paNormEff": [
+          null,
+          "deleted_404",
+          null,
+          null
+        ],
+        "paConEff": [
+          null,
+          "deleted_404",
+          "forbidden_403",
+          null
+        ],
+        "paSkipFwd": 20,
+        "rawCounts": {
+          "clearingItems": 324,
+          "paymentsItems": 154,
+          "clearingRawUnavail": 4,
+          "paymentsRawUnavail": 1,
+          "r110RawUnavail": null,
+          "p20RawUnavail": null
+        }
+      },
+      "expectedByContract": "Overlay activates Row 110 (clearing 4314:91110 deleted_404) & Row 20 (payments 2118:50032 forbidden_403), skips 109->111 / 110->108 / 19->21, raw shared-data counts unchanged (324 / 154, raw unavail 4 / 1)",
+      "note": "V3.2 Final verified: ?state=consec_unavail is purely runtime overlay; skips consecutive unavailable rows cleanly with zero substitution & zero mutation of shared-data.js (324 / 154)."
+    }
+  ]
+}

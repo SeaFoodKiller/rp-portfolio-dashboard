@@ -1,12 +1,14 @@
 {
-  "schemaVersion": "1.0",
-  "releaseStatus": "frozen",
-  "releasedAtUtc": "2026-12-04T13:10:00Z",
+  "schemaVersion": "1.1",
+  "releaseStatus": "release-candidate-pending-authorization",
+  "targetReleaseVersion": "0.6.0",
+  "officialReleaseTagPublished": false,
+  "preparedAtUtc": "2026-12-08T11:54:00Z",
   "product": {
     "name": "Quality Intelligence Suite",
-    "productVersion": "1.1",
-    "applicationVersion": "0.5.7",
-    "architecture": "Option B — independent read-only same-origin BFF + React SPA + ReportPortal REMOTE plugin",
+    "productVersion": "1.2",
+    "applicationVersion": "0.6.0-rc4",
+    "architecture": "Option B — independent read-only same-origin BFF + React SPA + ReportPortal REMOTE plugin (zero ReportPortal core or database modifications)",
     "workspaces": [
       {
         "id": "portfolio",
@@ -18,19 +20,38 @@
         "id": "project-quality",
         "name": "Project Quality Intelligence",
         "route": "/portfolio/?app=project",
-        "rpPluginSlug": "project-quality"
+        "rpPluginSlug": "project-quality",
+        "optInCapabilities": [
+          {
+            "id": "cross-launch-execution-search",
+            "name": "Find Test Executions (MVP)",
+            "defaultEnabled": false,
+            "defaultAllowedProjects": "",
+            "positioning": "Bounded, lightweight Community-API execution discovery utility (not a full replacement for ReportPortal Premium Test Executions)"
+          }
+        ]
       }
     ],
-    "maintenanceFixesIncluded": [
+    "changesIncludedSince057": [
       {
-        "id": "SCALE-01",
-        "priority": "P1",
-        "summary": "Complete bounded paginated BFF native /item/history retrieval (page.size <= 100, concurrency = 2, maxPages = 30), O(F*D) inverted indexing, overlapping-page and retryOf deduplication, viewer+project-scoped short-TTL caching of complete snapshots only, and explicit partial-history warnings / historyIncomplete flags."
+        "id": "FTE-MVP",
+        "summary": "Opt-in lazy-loaded Cross-Launch Execution Search modal & Split View inspector (prototype/src/project/) + read-only BFF search orchestrator (bff/src/search/): Strategy A+ (Anchor Filter) & Path D serial k-way merge, bounded Launch/Case facets, mode=search_preview bounded logs (20 / 8 KiB / 64 KiB), authz-first security order, and RP 5.15.6 sandboxed iframe compatibility."
       },
       {
-        "id": "SCALE-02",
-        "priority": "P2",
-        "summary": "Defensive CSS wrapping (min-width: 0; overflow-wrap: anywhere; word-break: normal) on .pj-case-display and .pj-case-title preventing long unbreakable tokens from overlapping adjacent table columns."
+        "id": "STAGE21-HARDENING",
+        "summary": "Frozen operating envelope (>= 2 CPU / 2 GiB RP API, >= 2 CPU / 1 GiB PG [2 GiB recommended], 250m / 256 MiB single-replica BFF, c=1, maxLaunches=50, zero-extra-RPC maxEstimatedItems=8000 with >= 1 single-launch exception, Path D 18L, abortDrainHoldHeavyMs=8000, preStop sleep 5, terminationGracePeriodSeconds=40, Recreate when enabled, fail-closed Helm guards)."
+      },
+      {
+        "id": "DEF-QA-S21-001",
+        "summary": "Bounded query refill & proactive deadline guard in Strategy A+ and Path D (1.2x max(last, avg) + 350 ms T3 reserve, plus graceful page 2+ spike timeout fallback preserving T3 post-check & DRAIN_HOLD), returning 200 partial_coverage (deadline_exceeded) + valid nextCursor without skipping or duplicating physical executions."
+      },
+      {
+        "id": "DEF-QA-S2-005",
+        "summary": "Zero-504 graceful rollout endpoint draining via preStop sleep 5, terminationGracePeriodSeconds 40, shutdown Connection: close, and server.closeIdleConnections()."
+      },
+      {
+        "id": "DEF-QA-S2-006",
+        "summary": "Reconciled 0.6.0-rc4 / Chart 0.3.0-rc.4 version metadata across packages, REMOTE plugin manifest, Helm chart/values, and release documentation while keeping official v0.6.0 tag unpublished."
       }
     ]
   },
@@ -38,87 +59,143 @@
     "repositoryUrl": "https://github.com/NickYin0125/rp-portfolio-dashboard.git",
     "branch": "v1.1-product-craft",
     "remoteDefaultBranch": "v1.1-product-craft",
-    "releaseTag": "v0.5.7",
-    "commitShaNote": "Immutable commit SHA is recorded on annotated Git tag v0.5.7 rather than embedded inside the commit to avoid circular checksum mutation.",
+    "frozenSourceCommit": "808b1e85d7fb2155b16bb751587dc47d54a1209b",
+    "codeDiffFromFrozenCommitBytes": 0,
+    "releaseTag": null,
+    "plannedReleaseTag": "v0.6.0",
+    "traceabilityManifest": "output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json",
     "preservedReleaseTags": [
       {
-        "tag": "v1.0.0",
-        "applicationVersion": "0.4.3",
-        "scope": "Frozen V1.0 baseline on local branch main (Helm rev 9)"
-      },
-      {
-        "tag": "v1.1.0",
-        "applicationVersion": "0.5.1",
-        "scope": "Initial V1.1 Product Craft acceptance baseline (Helm rev 11)"
+        "tag": "v0.5.7",
+        "commitSha": "bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69",
+        "applicationVersion": "0.5.7",
+        "scope": "Active frozen production release & rollback baseline (Helm Chart 0.2.1)"
       },
       {
         "tag": "v0.5.6",
         "applicationVersion": "0.5.6",
-        "scope": "Previous frozen V1.1 release & active rollback baseline (Helm Chart 0.2.0, Helm rev 16)"
+        "scope": "Previous frozen V1.1 release (Helm Chart 0.2.0)"
+      },
+      {
+        "tag": "v1.1.0",
+        "applicationVersion": "0.5.1",
+        "scope": "Initial V1.1 Product Craft acceptance baseline"
+      },
+      {
+        "tag": "v1.0.0",
+        "applicationVersion": "0.4.3",
+        "scope": "Frozen V1.0 baseline on local branch main"
       }
     ],
     "packages": {
       "ui": {
         "path": "prototype/package.json",
         "name": "rp-portfolio-overview",
-        "version": "0.5.7"
+        "version": "0.6.0-rc4"
       },
       "bff": {
         "path": "bff/package.json",
         "name": "rp-portfolio-bff",
-        "version": "0.5.7"
+        "version": "0.6.0-rc4"
       }
     }
   },
   "containerImage": {
     "repository": "rp-portfolio",
-    "tag": "0.5.7",
+    "tag": "0.6.0-rc4",
     "dockerfile": "deploy/Dockerfile",
     "buildContext": ".",
-    "imageId": "sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171",
+    "imageId": "sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668",
     "imageIdType": "docker-image-config-sha256",
+    "ociImportDigest": "sha256:3b96f3eb942b8de7d616ab78e3604311062509df612040936d952c42ff71910a",
     "registryDigest": null,
     "publishedToRegistry": false,
-    "availability": "local-docker-store-only",
-    "sizeBytes": 165235330,
-    "builtAtUtc": "2026-12-04T13:08:50Z",
+    "availability": "local-docker-store-and-kind-rp2607-only",
+    "sizeBytes": 165661826,
+    "builtAtUtc": "2026-12-08T11:36:18Z",
     "builtArchitectures": [
       "linux/arm64"
     ],
-    "architectureNote": "Verified local sandbox build is linux/arm64. Offline deployments targeting x86_64/amd64 Kubernetes nodes must rebuild with --platform linux/amd64 (or multi-arch buildx) from tag v0.5.7.",
+    "architectureNote": "Verified local staging build is linux/arm64. Offline/production deployments targeting x86_64/amd64 Kubernetes nodes must rebuild with --platform linux/amd64 from commit 808b1e85d7fb2155b16bb751587dc47d54a1209b (or official v0.6.0 tag once published).",
     "baseImage": {
       "buildArg": "NODE_IMAGE",
       "default": "public.ecr.aws/docker/library/node:22-alpine",
       "verifiedDigest": "sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a"
     },
-    "promotedFromApprovedCandidate": {
-      "tag": "0.5.7-rc1",
-      "imageId": "sha256:dc9660623b0bf06b4eda97c63ba0e297d79bafc7889e18ee001a43ddf6bc6dac",
-      "sizeBytes": 165235330,
-      "helmRevision": 17,
-      "deltaSummary": "Version metadata synchronization only (0.5.6 -> 0.5.7); zero functional changes; UI asset hashes identical (index-CqTcVJ2p.css, index--3LOTJwv.js)."
-    },
     "rollbackBaselineImagePreserved": {
-      "tag": "0.5.6",
-      "releaseTag": "v0.5.6",
-      "helmChartVersion": "0.2.0",
-      "helmRevision": 16,
-      "imageId": "sha256:f6209c0d27d818de78ac01919c710702c4ae12457bf53ed7a859d2b66cc38ea2",
-      "sizeBytes": 165222608
+      "tag": "0.5.7",
+      "releaseTag": "v0.5.7",
+      "commitSha": "bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69",
+      "helmChartVersion": "0.2.1",
+      "imageId": "sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171",
+      "sizeBytes": 165235330,
+      "sandboxHelmHistoryNote": "Original sandbox Helm Rev 18 was auto-pruned by Helm default --history-max=10 during Stage 2.1 testing (live sandbox secrets span Rev 54..63); rp-portfolio:0.5.7 remains loaded in kind containerd and rollback from git tag v0.5.7 is preserved."
     }
   },
   "helmChart": {
     "path": "deploy/helm/rp-portfolio",
     "name": "rp-portfolio",
-    "version": "0.2.1",
-    "appVersion": "0.5.7",
+    "version": "0.3.0-rc.4",
+    "appVersion": "0.6.0-rc4",
     "defaultImageRepository": "rp-portfolio",
-    "defaultImageTag": "0.5.7",
+    "defaultImageTag": "0.6.0-rc4",
+    "defaultOffTemplateSha256": "e16def335cac5568206a0e1ce270061cee80f1e375da1c58521fcd80a03f94ed",
+    "executiveDefaultOffTemplateSha256": "9c4e296967b22c64c8080f28ad135cf79294bc6d44e5c96638c85e711f8049b0",
+    "sampleSingleProjectEnabledTemplateSha256": "fc0b17e9837b784c0abc0e870e534bd553c4ab126ef4043658031406d29b3210",
     "kubernetesResourcesCreated": [
       "ConfigMap",
       "Service",
       "Deployment",
       "Ingress"
+    ]
+  },
+  "frozenOperatingEnvelope": {
+    "acceptedUseProfile": "low-concurrency interactive discovery during active CI ingestion",
+    "generalMultiUserRg02Accepted": false,
+    "observedThreeViewerRejectionRatePercent": 11.11,
+    "reportportalApiMin": {
+      "cpu": "2",
+      "memory": "2Gi"
+    },
+    "reportportalPostgresqlMin": {
+      "cpu": "2",
+      "memory": "1Gi",
+      "recommendedMemory": "2Gi"
+    },
+    "rpPortfolioLimits": {
+      "cpu": "250m",
+      "memory": "256Mi"
+    },
+    "replicaCount": 1,
+    "rolloutStrategyWhenSearchEnabled": "Recreate",
+    "rolloutStrategyWhenSearchDisabled": "RollingUpdate",
+    "preStopSleepSeconds": 5,
+    "terminationGracePeriodSeconds": 40,
+    "searchDefaults": {
+      "enabled": false,
+      "allowedProjects": "",
+      "coordinationMode": "single-pod",
+      "maxConcurrent": 1,
+      "queueMax": 0,
+      "maxLaunches": 50,
+      "maxEstimatedItems": 8000,
+      "singleLaunchException": "Always admits >= 1 newest launch even if that launch exceeds 8,000 cases; older launches are trimmed with estimated_item_budget_exceeded.",
+      "pathDMaxLaunches": 18,
+      "anchorHorizonLimit": 2000,
+      "upstreamTimeoutMs": 10000,
+      "totalDeadlineMs": 12000,
+      "abortDrainHoldMs": 3000,
+      "abortDrainHoldHeavyMs": 8000,
+      "anchorPostCheck": true,
+      "facetsEnabled": true,
+      "sessionTtlMs": 300000
+    },
+    "unsupportedConfigurations": [
+      "reportportal-api 1 CPU / reportportal-postgresql 1 CPU under saturated continuous search (14.47% drop > 10%)",
+      "maxLaunches = 200 on single-primary PostgreSQL (10.24%–12.20% drop even at 2/3 CPU due to ~504 MB/arm temp-sort disk I/O)",
+      "replicaCount > 1 in single-pod coordination mode (blocked by Helm fail guard)",
+      "ReportPortal 6.x / 26.1+ (unverified)",
+      "Tier XL (129,600) and Stress (300,000) search workloads (unexecuted)"
     ]
   },
   "remotePlugin": {
@@ -128,7 +205,7 @@
     "manifestVersion": "1.0",
     "pluginId": "portfolio-overview",
     "pluginName": "Quality Intelligence",
-    "version": "0.5.7",
+    "version": "0.6.0-rc4",
     "pluginType": "REMOTE",
     "projectPages": [
       {
@@ -151,8 +228,10 @@
     "testedProductVersion": "26.0.7",
     "testedServiceApiVersion": "5.15.6",
     "testedServiceUiVersion": "5.15.6",
+    "testedServiceAuthorizationVersion": "5.15.2",
+    "testedPostgresqlVersion": "18.6",
     "reportPortalCoreModified": false,
-    "compatibilityNote": "Tested and verified on ReportPortal 26.0.7 (service-api / service-ui 5.15.6). ReportPortal 6.x / 26.1+ has not been verified."
+    "compatibilityNote": "Tested and verified on ReportPortal 26.0.7 (service-api / service-ui 5.15.6, postgres 18.6). ReportPortal 6.x / 26.1+ has not been verified."
   },
   "runtime": {
     "servicePort": 8090,
@@ -169,7 +248,7 @@
     "authenticationModel": {
       "type": "delegated-viewer-bearer-token",
       "tokenSource": "ReportPortal same-origin browser session (localStorage.token) forwarded via Authorization: Bearer",
-      "identityVerification": "Per-request GET /api/users against fixed internal RP_UPSTREAM_URL",
+      "identityVerification": "Per-request GET /api/users against fixed internal RP_UPSTREAM_URL (runs FIRST before feature flag, validation, session lookup, facet cache, or concurrency gate)",
       "authorizationEnforcement": "Strict intersection of viewer assignedProjects and configured streams (adminSeeAllProjects defaults to false)",
       "failClosed": true,
       "storedCredentialsRequired": false,
@@ -187,14 +266,14 @@
       "externalCache": false,
       "requiredServices": [
         "ReportPortal service-api reachable internally over HTTP/HTTPS (GET-only)",
-        "Kubernetes Ingress controller sharing exact same origin (scheme, host, port) as ReportPortal UI"
+        "Kubernetes Ingress controller sharing exact same origin (scheme, host, port) as ReportPortal UI (strip query strings in production access logs)"
       ],
       "nodeRuntime": "Node.js 22 (Alpine Linux, non-root UID/GID 1000, readOnlyRootFilesystem: true)",
       "productionNpmDependencies": {
         "bff": [
           "yaml"
         ],
-        "ui": "Pre-compiled static SPA bundle served from /app/public (includes self-hosted Geist & Geist Mono fonts; zero external CDN requests)"
+        "ui": "Pre-compiled static SPA bundle served from /app/public (lazy-loaded ExecutionSearchModal; self-hosted Geist & Geist Mono fonts; zero external CDN requests)"
       }
     }
   },
@@ -202,18 +281,21 @@
     {
       "code": "en",
       "label": "English",
-      "intlFormat": "en-GB"
+      "intlFormat": "en-GB",
+      "keys": 1542
     },
     {
       "code": "zh-CN",
       "label": "简体中文",
-      "intlFormat": "zh-CN"
+      "intlFormat": "zh-CN",
+      "keys": 1542
     },
     {
       "code": "zh-TW",
       "label": "繁體中文",
       "intlFormat": "zh-HK",
-      "regionRegister": "Hong Kong FinTech Traditional Chinese"
+      "regionRegister": "Hong Kong FinTech Traditional Chinese",
+      "keys": 1542
     }
   ],
   "localeStorageKey": "portfolio.locale",
@@ -222,88 +304,93 @@
     "helmMultiProjectExample": "deploy/helm/rp-portfolio/values.executive.yaml",
     "helmSingleStreamExample": "deploy/helm/rp-portfolio/values.pilot.example.yaml",
     "streamsConfigExample": "config/pilot-streams.example.yaml",
-    "remotePluginManifestTemplate": "deploy/rp-plugin/portfolio-remote-manifest.json"
+    "remotePluginManifestTemplate": "deploy/rp-plugin/portfolio-remote-manifest.json",
+    "anchorFilterRunbook": "output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md"
   },
-  "offlineDeployment": {
-    "requiredTransfers": [
-      "Git repository source at annotated tag v0.5.7 (includes Helm Chart deploy/helm/rp-portfolio v0.2.1 and REMOTE manifest template v0.5.7)",
-      "Exported container image archive (docker save) built for target cluster CPU architecture (linux/amd64 or linux/arm64)",
-      "If building inside an air-gapped network instead of transferring a prebuilt image: mirrored Node 22 Alpine base image passed via --build-arg NODE_IMAGE=... plus pre-populated npm cache or vendor archive"
-    ],
-    "environmentSpecificValuesToReplace": [
-      "image.repository (private container registry path)",
-      "image.pullPolicy / imagePullSecrets (if private registry requires auth)",
-      "ingress.className (target cluster Ingress controller class)",
-      "ingress.host (production ReportPortal hostname — MUST be same origin as ReportPortal UI)",
-      "ingress.annotations (TLS/cert-manager/controller annotations if required)",
-      "upstream.url (internal Kubernetes DNS URL of ReportPortal service-api)",
-      "upstream.apiBasePath (match ReportPortal SERVER_SERVLET_CONTEXT_PATH, usually /api)",
-      "upstream.publicUiUrl (external same-origin ReportPortal UI base URL, e.g. https://rp.corp.internal/ui/)",
-      "portfolio.department and portfolio.streams[] (real authorized ReportPortal project keys, stream attributes, cadences, and thresholds)",
-      "REMOTE plugin manifest baseUrl (automatically generated when fetched from deployed GET /portfolio/rp-plugin-manifest.json; must replace http://rp-2607.localhost:18080 if using static template)"
-    ],
-    "zeroExternalNetworkRuntime": true,
-    "zeroCredentialsInConfig": true
-  },
+  "deferredEnhancements": [
+    "100-launch and 200-launch search expansion",
+    "Estimated item budget expansion beyond 8,000 cases",
+    "Global search concurrency > 1 and general multi-user RG-02 qualification",
+    "Distributed cross-pod coordination or request queueing",
+    "Independent search indexing architecture (e.g., OpenSearch)",
+    "Tier XL / Stress large-scale performance exploration"
+  ],
   "verification": {
-    "verifiedAtUtc": "2026-12-04T13:10:00Z",
+    "verifiedAtUtc": "2026-12-08T11:51:47Z",
     "automatedSuites": {
-      "prototypeVitest": {
-        "files": 13,
-        "testsPassed": 155,
-        "testsTotal": 155
-      },
       "bffVitest": {
-        "files": 6,
-        "testsPassed": 43,
-        "testsTotal": 43,
-        "newScale01Tests": 12
+        "files": 7,
+        "testsPassed": 82,
+        "testsTotal": 82,
+        "executionSearchTests": 39,
+        "bundleSize": "636.6 kb"
+      },
+      "prototypeVitest": {
+        "files": 14,
+        "testsPassed": 179,
+        "testsTotal": 179,
+        "executionSearchTests": 24,
+        "lazySearchModalJs": "118.36 kB (30.14 kB gzip)",
+        "lazySearchModalCss": "50.69 kB (9.13 kB gzip)"
       },
       "pythonLatestRules": {
         "passed": 15,
         "total": 15
       },
-      "rubySeederSelfTest": "PASS",
       "typecheck": "PASS",
       "productionBuild": "PASS",
-      "helmLint": "PASS (default, executive, pilot values; chart 0.2.1, image rp-portfolio:0.5.7)"
+      "helmLint": "PASS (3/3: default, executive, pilot; chart 0.3.0-rc.4, image rp-portfolio:0.6.0-rc4)",
+      "helmGuardChecks": "PASS (4/4: replicaCount=2 fail, maxConcurrent=0 fail, maxEstimatedItems=100 fail, bff.search.enabled=false fail-closed)"
     },
-    "scaleValidation": {
-      "project": "qi-ui-stress-validation",
-      "baselineLaunchId": 4280,
-      "candidateLaunchId": 4281,
-      "observationsTotal": 8000,
-      "candidateFailedCases": 560,
-      "passedToFailedExclReintroduced": 180,
-      "reintroduced": 60,
-      "persistent": 300,
-      "candidateOnlyFailed": 20,
-      "fullFourRunHistoryStrips": 560,
-      "historyPagesFetched": 6,
-      "compareExactMatches": 1960,
-      "compareOfficialDeltaPp": -4,
-      "scale02BrowserMatrixStates": 16,
-      "scale02TextOverflows": 0,
-      "scale02AdjacentOverlaps": 0,
-      "bffColdMedianMs": 6806.4,
-      "bffWarmMedianMs": 643.7,
-      "bffPayloadBytes": 3806725
+    "independentStage21EnvelopeVerificationRc3": {
+      "evidenceReport": "output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md",
+      "rawResults": "output/find-test-executions-v3/stage2/qa-evidence/staging-results-rc3.json",
+      "rg01W1SaturatedDropPercent": 6.38,
+      "rg01W2FixedRate45DropPercent": 0.45,
+      "rg01Dense5L8kDropPercent": 8.8,
+      "rg02SingleUserW3a429Percent": 0.0,
+      "rg02PrimaryStream429PercentRange": "2.63%–4.41%",
+      "rg02MultiViewerW3b429Percent": 11.11,
+      "rg02MultiViewerNote": "Observed 3-viewer 11.11% rejection rate exceeds <5% multi-user RG-02 threshold; low-concurrency interactive operation is accepted, general multi-user acceptance is deferred.",
+      "rg03TierLP95Ms": 283.95,
+      "rg03DenseP95Ms": 206.65,
+      "rg04TierLComplexP95Ms": 1219.08,
+      "rg04DenseComplexP95Ms": 3052.33,
+      "rg05Operational5xxPercent": 0.0,
+      "rg06PeakPgSearch": 1,
+      "rg07ReadBackVerified": "91333/91333 (100.0%)"
     },
-    "sandboxSmokeTest": {
-      "helmRevision": 18,
-      "helmChart": "rp-portfolio-0.2.1",
-      "podName": "rp-portfolio-658c8787cf-bft27",
-      "podImage": "rp-portfolio:0.5.7",
-      "podImageId": "sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171",
-      "healthz": 200,
-      "unauthOverviewStatus": 401,
-      "manifestVersionServed": "0.5.7",
-      "manifestExactStaticMatch": true,
-      "registeredRpPluginVersionInSandbox": "0.5.6",
-      "registeredRpPluginNote": "Re-uploading the 0.5.7 manifest to ReportPortal Administrate -> Plugins requires an ADMINISTRATOR session; sidebar iframe URLs are unchanged so runtime already serves 0.5.7.",
-      "portfolioEntryVerified": true,
-      "projectQualityEntryVerified": true,
-      "browserPageErrors": 0
+    "independentTargetedRegressionRc4": {
+      "evidenceReport": "output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md#7-final-release-candidate-060-rc4-targeted-regression",
+      "rawResults": "output/find-test-executions-v3/stage2/qa-evidence/staging-results-rc4.json",
+      "qaInventoryVersion": "4.3.0-rc4",
+      "canonicalCasesPassed": "84/84",
+      "openDefects": 0,
+      "defQaS21001LiveCheck": "VERIFIED_FIXED: dense 5L=8k 0-survivor iattr=pf.env:uat returned HTTP 200 (10,605 ms < 12 s), partial_coverage, deadline_exceeded, empty_slice_more_available, postChecked=true, valid nextCursor, 0 DRAIN_HOLD; continuation HTTP 200 (10,548 ms); lattr+iattr HTTP 200 (9,949 ms).",
+      "denseTupleReconciliation": "FAILED 800/800, lattr+iattr 400/400 exact (launchId, itemId) tuples; mode=search_preview 200 OK.",
+      "singleLaunchBudgetExceptionLiveCheck": "VERIFIED: maxEstimatedItems=1000 on 5x1600 returned HTTP 200 (474 ms), coveredLaunchCount=1/5, estimatedCoveredItems=1600, itemBudgetTrimmedCount=4, estimated_item_budget_exceeded, 160/160 rows strictly from newest launch.",
+      "defaultOffRestore": {
+        "helmRevision": 63,
+        "podName": "rp-portfolio-86cdd77764-qkxsl",
+        "podImage": "rp-portfolio:0.6.0-rc4",
+        "podImageId": "sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668",
+        "killSwitchHealthzFresh200": "145/145 (0 errors)",
+        "killSwitchHealthzKeepAlive200": "148/148 (0 errors)",
+        "authSearchDisabledStatus": 404,
+        "unauthSearchStatus": 401,
+        "manifestVersionServed": "0.6.0-rc4",
+        "manifestExactStaticMatch": true,
+        "v11OverviewRegression": "PASS (200 OK, 10 streams)",
+        "disposableProjectDeleted": "qi-fte-dense-rc4 (404 confirmed)",
+        "logRedactionSecretHits": 0
+      }
+    },
+    "independentLiveUxVerification": {
+      "report": "output/find-test-executions-v3/ux-verification/stage2/STAGE2_UX_VERIFICATION_REPORT.md",
+      "casesPassed": "19/19",
+      "openUxDefects": 0,
+      "screenshotsInspected": "36/36",
+      "rc4UiBundleParityWithRc3": "Exact chunk hash parity (ExecutionSearchModal-BCowNXBS.js, ExecutionSearchModal-BmdjeSPG.css, index-BItRjEig.js)"
     }
   }
 }

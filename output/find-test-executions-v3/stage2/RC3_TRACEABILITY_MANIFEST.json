@@ -1,0 +1,309 @@
+{
+  "manifestVersion": "1.0",
+  "generatedAtUtc": "2026-12-07T15:50:39Z",
+  "releaseCandidate": "0.6.0-rc3",
+  "releaseState": "STAGING_CANDIDATE_ONLY_PILOT_NOT_AUTHORIZED",
+  "git": {
+    "branch": "v1.1-product-craft",
+    "baseCommit": "bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69",
+    "frozenBaselineTag": "v0.5.7",
+    "workingTreeClean": false,
+    "trackedDiffSha256": "5feefad77849626fa48ab7894b780541a3cdebe0667924ef1d2420c207765593",
+    "trackedDiffBytes": 157313,
+    "note": "Uncommitted release candidate pending Checkpoint 2 approval; v0.5.7 release manifests and git HEAD preserved untouched."
+  },
+  "containerImage": {
+    "tag": "rp-portfolio:0.6.0-rc3",
+    "dockerImageConfigSha256": "sha256:d6eb7d4b84229eb0dd4267695dd99cf04733744051b876739acaeda7375dd708",
+    "sizeBytes": 165659061,
+    "architecture": "arm64",
+    "os": "linux",
+    "createdUtc": "2026-12-07T15:49:23.40820092Z",
+    "ociImportDigest": "sha256:2afdfe9be93e49a7600cd28b95a917387491fbcd54ac28cf8d29802f4dc7b995",
+    "kindNodeImageEntry": "docker.io/library/rp-portfolio                  0.6.0-rc3                d6eb7d4b84229       168MB",
+    "baseImage": "public.ecr.aws/docker/library/node:22-alpine"
+  },
+  "helmConfiguration": {
+    "chartPath": "deploy/helm/rp-portfolio",
+    "chartVersionFrozen": "0.2.1",
+    "defaultOffTemplateSha256": "8d3a3339f16adf1ff463d762b2cf1437caa890f5bb764437b8017993b907d818",
+    "sampleSingleProjectEnabledTemplateSha256": "b3e916fa58551730a8834eeef8b471be082ab6c4f504916bb34a75ba28b52344",
+    "defaultSearchConfig": {
+      "enabled": false,
+      "allowedProjects": "",
+      "coordinationMode": "single-pod",
+      "maxConcurrent": 1,
+      "maxLaunches": 50,
+      "maxEstimatedItems": 8000,
+      "upstreamTimeoutMs": 10000,
+      "totalDeadlineMs": 12000,
+      "abortDrainHoldMs": 3000,
+      "abortDrainHoldHeavyMs": 8000,
+      "anchorPostCheck": true,
+      "preStopSleepSeconds": 5,
+      "terminationGracePeriodSeconds": 40
+    },
+    "rollbackBaseline": {
+      "version": "0.5.7",
+      "helmRevision": 18,
+      "dockerImageConfigSha256": "sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171"
+    }
+  },
+  "verifiedClusterResources": {
+    "cluster": "kind-rp2607",
+    "reportportalVersion": "26.0.7 (service-api:5.15.6, service-ui:5.15.6, postgres:18.6)",
+    "reportportalApi": {
+      "limits": {
+        "cpu": "2",
+        "memory": "2Gi"
+      },
+      "requests": {
+        "cpu": "500m",
+        "memory": "1Gi"
+      }
+    },
+    "reportportalPostgresql": {
+      "limits": {
+        "cpu": "2",
+        "memory": "1Gi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      }
+    },
+    "rpPortfolio": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "50m",
+        "memory": "96Mi"
+      }
+    }
+  },
+  "buildInputFileDigests": {
+    "CURRENT_RELEASE.md": {
+      "gitStatus": "UNMODIFIED",
+      "bytes": 20708,
+      "sha256": "e66c47e2291be0b0fe7e718aea8c740b4dff199b507376de06cf42cbb83f5d35"
+    },
+    "RELEASE_MANIFEST.json": {
+      "gitStatus": "UNMODIFIED",
+      "bytes": 12015,
+      "sha256": "be1ce6692fbcc83e820594d291756ba8b5ecbfdd2f80b26159f2eb45f31864e2"
+    },
+    "bff/package-lock.json": {
+      "gitStatus": "UNMODIFIED",
+      "bytes": 62643,
+      "sha256": "36e59a7ffea34514dea4850a1b5537752abeff0fb5f2b1c4fb792ad54bf68a48"
+    },
+    "bff/package.json": {
+      "gitStatus": "UNMODIFIED",
+      "bytes": 770,
+      "sha256": "6b30d9d8f4786fad8dc2dc83fa2685ec9e1ccbd927941b4e75db8c6ffcd3df0f"
+    },
+    "bff/src/__tests__/executionSearch.test.ts": {
+      "gitStatus": "??",
+      "bytes": 114315,
+      "sha256": "acbd93e005701356c94d1997811df0466807a5ce3a153174537e71b221fc34f2"
+    },
+    "bff/src/config.ts": {
+      "gitStatus": "M",
+      "bytes": 8017,
+      "sha256": "8407378102cad135588dcc0389ff778d139b1f239af977081d048ff9f0045c5e"
+    },
+    "bff/src/index.ts": {
+      "gitStatus": "M",
+      "bytes": 6342,
+      "sha256": "c1ef1ff5475af261fcf313649cc31831f2302110ad6666de873c0b4b8f136766"
+    },
+    "bff/src/project/leafSelector.ts": {
+      "gitStatus": "M",
+      "bytes": 22292,
+      "sha256": "cfe7943ac77f759541bc3a3bf08e91c6a35691f093a100a4d261d6946e0aeb41"
+    },
+    "bff/src/project/service.ts": {
+      "gitStatus": "M",
+      "bytes": 46205,
+      "sha256": "9a40d7993dd9ed1b19e4d62d46d3b2a20324bad57f859492dd560fc5d1971eb7"
+    },
+    "bff/src/rpClient.ts": {
+      "gitStatus": "M",
+      "bytes": 29780,
+      "sha256": "2a1daf59f1050f09d3ec6c547ab80fb9fd4d834fcf7c710420409af06d5144c8"
+    },
+    "bff/src/search/anchorFilter.ts": {
+      "gitStatus": "??",
+      "bytes": 5560,
+      "sha256": "502f5c71441ad7f2b2dbf7fc1f7f9a1099785cacc25cfb2adb045089049eec61"
+    },
+    "bff/src/search/concurrencyGate.ts": {
+      "gitStatus": "??",
+      "bytes": 9324,
+      "sha256": "3fe5ecff92daca62dbc47d9db42e32db41a1db623a4df7d1e19c8bf6f50563d6"
+    },
+    "bff/src/search/config.ts": {
+      "gitStatus": "??",
+      "bytes": 12982,
+      "sha256": "ca45bfc0d4b0b09802672bd7cb662b44f65cfcd2d63406c089039daaf55c8de5"
+    },
+    "bff/src/search/errors.ts": {
+      "gitStatus": "??",
+      "bytes": 4851,
+      "sha256": "61453cd5e87da9831e0f88eb968227780a324751d7dc39e28eff49e510c1c80c"
+    },
+    "bff/src/search/normalize.ts": {
+      "gitStatus": "??",
+      "bytes": 21347,
+      "sha256": "d9f4d295c925396137538820c26b66c76d90d65229e942b82303afe486ed15cd"
+    },
+    "bff/src/search/service.ts": {
+      "gitStatus": "??",
+      "bytes": 107251,
+      "sha256": "147f1e3c8ae908c1c41c23c958c4919ee8494b6206fa0c64731d09a31514dae8"
+    },
+    "bff/src/search/sessions.ts": {
+      "gitStatus": "??",
+      "bytes": 11448,
+      "sha256": "7e8c2171ef010fa91ea4b2bdb59dcd3b0dcdc12f7c94b0403828a46aaeae06af"
+    },
+    "bff/src/search/urlBuilder.ts": {
+      "gitStatus": "??",
+      "bytes": 8048,
+      "sha256": "0d4f0c70e408d2c28ace98fa558fe48300e04700f7fe0cb99d604145ea68cf05"
+    },
+    "bff/src/search/validation.ts": {
+      "gitStatus": "??",
+      "bytes": 31798,
+      "sha256": "975ed6df4969cb6ddf5977398f0d27ef29f87f5cb64072ee8ae065ebdf20abbb"
+    },
+    "bff/src/server.ts": {
+      "gitStatus": "M",
+      "bytes": 26604,
+      "sha256": "db52fc1e9f77e644668d6c8fe3057639fa9d0005743bc390309d7c7c7f0ba719"
+    },
+    "deploy/Dockerfile": {
+      "gitStatus": "M",
+      "bytes": 1340,
+      "sha256": "da229cc35e7edfc12063ddf97ffc9b02f639856b0a408e4a01e754ad5c41c84e"
+    },
+    "deploy/helm/rp-portfolio/Chart.yaml": {
+      "gitStatus": "UNMODIFIED",
+      "bytes": 237,
+      "sha256": "364ebbac85bdef0053845405307ad301be63abdf46055ecfa6c53aad820687d9"
+    },
+    "deploy/helm/rp-portfolio/templates/deployment.yaml": {
+      "gitStatus": "M",
+      "bytes": 11213,
+      "sha256": "8f893d5812e7bf133955cc9b8a1451a976ff112ce5a6a99d694a41d59e55a4b3"
+    },
+    "deploy/helm/rp-portfolio/values.executive.yaml": {
+      "gitStatus": "M",
+      "bytes": 6353,
+      "sha256": "032b7aad6e39c3443a89e45c531d6eb6fe648b517c5cdaa640cb71a46d7ed467"
+    },
+    "deploy/helm/rp-portfolio/values.pilot.example.yaml": {
+      "gitStatus": "M",
+      "bytes": 1640,
+      "sha256": "eb943712694beb932d08efc73db3dbfe08a2cff9eaba57ed30a936c61a6984a1"
+    },
+    "deploy/helm/rp-portfolio/values.yaml": {
+      "gitStatus": "M",
+      "bytes": 3873,
+      "sha256": "edab56652ca1d167800d7d20083d5575126d371f779b264e1fb83ac42eb1969a"
+    },
+    "prototype/package-lock.json": {
+      "gitStatus": "UNMODIFIED",
+      "bytes": 80204,
+      "sha256": "af94a7be1abb1b30f637f79343abc6588f50156fa1330f2f8c75514a2464ccee"
+    },
+    "prototype/package.json": {
+      "gitStatus": "UNMODIFIED",
+      "bytes": 827,
+      "sha256": "030c2b55d153c3ad3db0b1c90156f7ca762bdc5a0ff619f53c5ef79798803f6b"
+    },
+    "prototype/src/domain/projectTypes.ts": {
+      "gitStatus": "M",
+      "bytes": 16964,
+      "sha256": "2267bad272712d753a6da7a13d52239f5a1abccbee56f9db534801b94ca30318"
+    },
+    "prototype/src/domain/searchTypes.ts": {
+      "gitStatus": "??",
+      "bytes": 19112,
+      "sha256": "dba4df4e2f3951d779c4c03444605bf2ee141a8246cdc6f798872d074f514ecd"
+    },
+    "prototype/src/i18n/locales/en.json": {
+      "gitStatus": "M",
+      "bytes": 102687,
+      "sha256": "2a9519c6fc99fb8de7eeafa055cf42f8de4825957fe89fe41a32e4171107e68d"
+    },
+    "prototype/src/i18n/locales/zh-CN.json": {
+      "gitStatus": "M",
+      "bytes": 100838,
+      "sha256": "23543c500d34fe45d3a31ea6aa334efe50437f6f2957c2b0ab2464b5a1bce582"
+    },
+    "prototype/src/i18n/locales/zh-TW.json": {
+      "gitStatus": "M",
+      "bytes": 101041,
+      "sha256": "422e7e0348bc4309841ace4ac7412084c5a6092e81150b2d6fc4cb3610fd6127"
+    },
+    "prototype/src/project/ProjectApp.tsx": {
+      "gitStatus": "M",
+      "bytes": 54784,
+      "sha256": "23c3b8cc60cd959f69f1ae9cc34fb15582ed71d59c5ce49d2025344dfa814461"
+    },
+    "prototype/src/project/__tests__/executionSearch.test.ts": {
+      "gitStatus": "??",
+      "bytes": 46555,
+      "sha256": "a26f0c483b90b3cfe7d23c8e8b3d1a7ca4bb39cf44aac456ece145c299fa164e"
+    },
+    "prototype/src/project/components/EvidenceInspector.tsx": {
+      "gitStatus": "M",
+      "bytes": 31771,
+      "sha256": "7eef9a9a0187faeef22ad0f16642d095342f937806270446175eb13a4fd9b520"
+    },
+    "prototype/src/project/components/ExecutionSearchModal.tsx": {
+      "gitStatus": "??",
+      "bytes": 169634,
+      "sha256": "31017ca7faeef17716069ac013e4a0aed26e64109cac8b7a59d9f12a4d1e89fb"
+    },
+    "prototype/src/project/components/FailuresWorkspace.tsx": {
+      "gitStatus": "M",
+      "bytes": 44338,
+      "sha256": "1d0e96ce8b9749ba435cb55bcdaa01d7f38159402e8ab533dbc02ac4d96a8d7e"
+    },
+    "prototype/src/project/components/ProjectChrome.tsx": {
+      "gitStatus": "M",
+      "bytes": 32307,
+      "sha256": "c674cacbe3612f3bbff10550d98473cc73a0f5b958fe8549db3796eae5b0e8bc"
+    },
+    "prototype/src/project/components/SearchEvidencePane.tsx": {
+      "gitStatus": "??",
+      "bytes": 38079,
+      "sha256": "2753ad44850e352e94773f2c27192c4e42b42e50b8599840facd837bec2dc7b9"
+    },
+    "prototype/src/project/searchApi.ts": {
+      "gitStatus": "??",
+      "bytes": 12780,
+      "sha256": "317ee291cf9a52f0b2d1c69cc16bf149189b35851a51cd1f2b56fa29961e48ce"
+    },
+    "prototype/src/project/searchLogic.ts": {
+      "gitStatus": "??",
+      "bytes": 50688,
+      "sha256": "6f8b954251e18f09868f09e17650af8233030289b0e3d5001f1302e9c173c22c"
+    },
+    "prototype/src/styles/project.css": {
+      "gitStatus": "M",
+      "bytes": 62638,
+      "sha256": "be35d635b548c38116741549009b74bf2cb96fe79485a87b3abf7b418db47fe6"
+    },
+    "prototype/src/styles/search.css": {
+      "gitStatus": "??",
+      "bytes": 63454,
+      "sha256": "7a3ceeb010ea7e8890e8a348add2cfc8ec33160d9a78945350248db5cb0d6a8d"
+    }
+  },
+  "buildInputCount": 44
+}

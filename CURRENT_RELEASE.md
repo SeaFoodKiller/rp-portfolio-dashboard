@@ -2,7 +2,7 @@
 
 > **Governance Status:** **FINAL RELEASE CANDIDATE — AWAITING FINAL RELEASE & PILOT ACTIVATION AUTHORIZATION.**  
 > **Official `v0.6.0` Git Tag:** **NOT PUBLISHED** · **Active Pilot Projects:** **NONE (`search.enabled=false`, `search.allowedProjects=""`)**  
-> **Active Frozen Production / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, commit `bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69`, Helm Chart `0.2.1`, sandbox Helm Revision `18`, `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171`).  
+> **Active Frozen Production / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, commit `bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`, `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171`).  
 > Machine-readable counterpart: [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json) · Ops Runbook: [ANCHOR_FILTER_RUNBOOK.md](output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) · Chinese Ops Manual: [docs/PORTFOLIO_DASHBOARD_MANUAL.md](docs/PORTFOLIO_DASHBOARD_MANUAL.md).
 
 ---
@@ -16,8 +16,8 @@
 | **Helm Chart** | `rp-portfolio` version **`0.3.0-rc.4`** (`appVersion: "0.6.0-rc4"`) |
 | **Container Image** | `rp-portfolio:0.6.0-rc4` *(local Docker store only — not pushed to any remote registry)* |
 | **REMOTE Plugin Manifest** | `portfolio-overview` (`Quality Intelligence`), version **`0.6.0-rc4`** |
-| **Source Branch / Frozen Candidate Commit** | `v1.1-product-craft` / *recorded in §2 & `RELEASE_MANIFEST.json` upon freeze* |
-| **Preserved Rollback Baseline** | **`0.5.7`** (tag `v0.5.7`, commit `bfdc56b`, Helm Chart `0.2.1`, sandbox Helm Revision `18`) |
+| **Source Branch / Frozen Candidate Commit** | `v1.1-product-craft` / **`808b1e85d7fb2155b16bb751587dc47d54a1209b`** (`0` code diff across `bff/`, `prototype/`, `deploy/`) |
+| **Preserved Rollback Baseline** | **`0.5.7`** (tag `v0.5.7`, commit `bfdc56b`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7` `sha256:286fdccb92e1...`) |
 | **Tested ReportPortal Target** | ReportPortal **`26.0.7`** (`service-api` & `service-ui` **`5.15.6`**, `service-authorization` **`5.15.2`**, `postgres:18.6`) |
 | **Supported Locales** | `en` (`en-GB`), `zh-CN` (`zh-CN`), `zh-TW` (`zh-HK`, Hong Kong FinTech register) — `1,542` synced keys each |
 
@@ -137,9 +137,11 @@ When enabled on an allowlisted project within the frozen operating envelope (§2
 ### 6.1 Exact Source & Candidate Artifact References
 
 - **GitHub Repository / Branch:** `https://github.com/NickYin0125/rp-portfolio-dashboard.git` · `v1.1-product-craft`
-- **Frozen Candidate Source Commit (`0.6.0-rc4`):** *Populated in §9 & `RELEASE_MANIFEST.json` after source freeze commit*
+- **Frozen Candidate Source Commit (`0.6.0-rc4`):** **`808b1e85d7fb2155b16bb751587dc47d54a1209b`** (`0`-byte diff under `bff/`, `prototype/`, `deploy/`; `180` hashed build inputs recorded in [RC4_TRACEABILITY_MANIFEST.json](output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json))
+- **Verified Container Image (`linux/arm64`, local Docker + `kind-rp2607` only):** `rp-portfolio:0.6.0-rc4` · Docker Image ID `sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668` · containerd OCI `sha256:3b96f3eb942b8de7d616ab78e3604311062509df612040936d952c42ff71910a` · `165,661,826 B`
+- **Default-Off Helm Template SHA-256:** `e16def335cac5568206a0e1ce270061cee80f1e375da1c58521fcd80a03f94ed` (`values.executive.yaml`: `9c4e296967b22c64c8080f28ad135cf79294bc6d44e5c96638c85e711f8049b0`)
 - **Official `v0.6.0` Tag:** **NOT PUBLISHED** *(awaiting explicit release authorization)*
-- **Preserved Rollback Tags:** `v0.5.7` (`bfdc56b`, active frozen baseline, Helm Rev `18`), `v0.5.6` (Rev `16`), `v1.1.0` (`0.5.1`, Rev `11`), `v1.0.0` (`0.4.3`, Rev `9`)
+- **Preserved Rollback Tags:** `v0.5.7` (`bfdc56b`, active frozen baseline, `rp-portfolio:0.5.7` `sha256:286fdccb92e1...`), `v0.5.6`, `v1.1.0` (`0.5.1`), `v1.0.0` (`0.4.3`)
 - **Dockerfile / Helm Chart / Manifest:** [deploy/Dockerfile](deploy/Dockerfile) · [deploy/helm/rp-portfolio/Chart.yaml](deploy/helm/rp-portfolio/Chart.yaml) (`0.3.0-rc.4`) · [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`0.6.0-rc4`)
 
 ### 6.2 Build & Offline Packaging
@@ -219,9 +221,15 @@ helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio \
 helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio \
   --reuse-values --set-string search.allowedProjects="" --wait --timeout 60s
 
-# 3. Full rollback to frozen v0.5.7 baseline (sandbox Helm Revision 18; zero DB/RP rollback required)
+# 3. Full rollback to frozen v0.5.7 baseline (zero DB/RP rollback required)
 helm history rp-portfolio -n rp-portfolio
-helm rollback rp-portfolio 18 -n rp-portfolio --wait --timeout 120s
+# Option A (when prior v0.5.7 revision is present in Helm history; use --history-max 20 on upgrades):
+helm rollback rp-portfolio <v0.5.7-revision> -n rp-portfolio --wait --timeout 120s
+
+# Option B (when Helm's default --history-max=10 pruned older revisions, as in kind-rp2607 where Rev 18 was pruned during Stage 2.1):
+mkdir -p /tmp/rp-v057 && git archive v0.5.7 deploy/helm/rp-portfolio | tar -x -C /tmp/rp-v057
+helm upgrade rp-portfolio /tmp/rp-v057/deploy/helm/rp-portfolio -n rp-portfolio \
+  -f /tmp/rp-v057/deploy/helm/rp-portfolio/values.executive.yaml --wait --timeout 120s
 ```
 
 ---
@@ -254,4 +262,13 @@ curl -fsS "${RP_HOST}/portfolio/rp-plugin-manifest.json" | grep '"version"'     
 
 ### Final Release Candidate Provenance & Verification Summary
 
-*Populated upon freezing the `0.6.0-rc4` source commit, building `rp-portfolio:0.6.0-rc4`, and completing independent targeted `rc4` regression verification (see [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json) and [STAGE21_QA_ADDENDUM.md](output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md)).*
+Executed independently against frozen commit **`808b1e85d7fb2155b16bb751587dc47d54a1209b`** and live `kind-rp2607` staging (**Helm Rev `63`**, pod `rp-portfolio-86cdd77764-qkxsl`, **default-off**; full evidence in [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json), [RC4_TRACEABILITY_MANIFEST.json](output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json), [STAGE21_QA_ADDENDUM.md](output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md), and [STAGE2_UX_VERIFICATION_REPORT.md](output/find-test-executions-v3/ux-verification/stage2/STAGE2_UX_VERIFICATION_REPORT.md)):
+
+| Verification Track | Scope | Result |
+|---|---|---|
+| **Local Unit, Typecheck, Build & Rules** | `bff` **`82/82`** (`636.6 kb`), `prototype` **`179/179`** (lazy modal `30.14 kB` gzip JS / `9.13 kB` gzip CSS, byte-identical to `rc3`), Python `latest_rules.py` **`15/15`** | **PASS** |
+| **Helm & Metadata Parity (`DEF-QA-S2-006`)** | `Chart 0.3.0-rc.4` / `0.6.0-rc4`; `helm lint` **`3/3`**, negative & fail-closed guards **`4/4`**, live `/portfolio/rp-plugin-manifest.json` exact JSON match with static template | **PASS** |
+| **Stage 2.1 Operating Envelope (`rc3`, `2/2` CPU)** | `W1` saturated drop `6.38%`, `W2` fixed `45 l/s` drop `0.45%`, `Dense 5L=8k` drop `8.80%`, `W3a` `0.0%` `429`, `RG-03` `206.7–418.9 ms`, `RG-04` `1,219–3,052 ms`, `RG-05` `0%` operational `5xx`, `RG-06` peak `1`, `RG-07` `91,333/91,333` (`100%`) *(3-viewer `W3b` `11.11%` > `5%` honestly disclosed & deferred)* | **PASS *(low-concurrency envelope)*** |
+| **`DEF-QA-S21-001` Live Regression (`rc4`)** | Dense `5L = 8,000` `0`-survivor `iattr=pf.env:uat`: **`HTTP 200`** (`10,605 ms < 12 s`), `partial_coverage`, `deadline_exceeded`, `empty_slice_more_available`, `postChecked=true`, valid `nextCursor`, **`0` `DRAIN_HOLD`**; continuation **`HTTP 200`** (`10,548 ms`); `lattr+iattr` **`HTTP 200`** (`9,949 ms`) | **`VERIFIED_FIXED`** |
+| **Dense, Tier-L & Single-Launch Exception (`rc4`)** | Dense `FAILED` **`800/800`**, `lattr+iattr` **`400/400`** exact `(launchId, itemId)`; `maxEstimatedItems=1000` on `5×1,600` → **`200`** (`1/5` launch, `1,600` items, `4` trimmed, `160/160` rows from newest launch); `qi-fte-poc` `50L` P1→P2 + `search_preview` PASS | **PASS** |
+| **Default-Off Restore, V1.1 & Security (`rc4`)** | Helm **Rev `63`** (`rp-portfolio-86cdd77764-qkxsl`): **`145/145` fresh + `148/148` KA `200`** (`0` `503`/`504`), auth search **`404 search_feature_disabled`**, unauth **`401`**, V1.1 `overview` `200` (`10` streams), disposable `qi-fte-dense-rc4` deleted (`404`), **`0` log leaks** | **PASS (`84/84` QA, `19/19` UX, `0` open defects)** |

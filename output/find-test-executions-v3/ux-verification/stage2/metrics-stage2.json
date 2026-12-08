@@ -1,0 +1,4167 @@
+{
+  "meta": {
+    "timestamp": "2026-12-06T15:12:36.847Z",
+    "targetOrigin": "http://rp-2607.localhost:18080",
+    "nodeVersion": "v22.14.0",
+    "chromeVersion": "158.0.8127.108",
+    "zoomMethod": "Playwright browserContext { viewport: { width: round(W/1.25), height: round(H/1.25) }, deviceScaleFactor: 1.25 } — CSS layout pixels for 1280/1440/1920 @ 125% = 1024×576, 1152×720, 1536×864 (excludes browser window chrome; base DPR 1x).",
+    "concurrencyGuard": "Sequential UI searches with >= 180ms spacing (global BFF concurrency = 1)",
+    "readOnly": true,
+    "secretsPersisted": false,
+    "live429EventsObserved": [
+      {
+        "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?window=30d&windowExplicit=true&lattr=pf.env%3Asit&lattr=pf.env%3Auat&iattr=priority%3Ap2&status=FAILED&sort=startTime_desc&pageSize=50&page=1",
+        "retryAfter": 1,
+        "attempt": 1,
+        "ts": "2026-12-06T15:12:58.689Z"
+      },
+      {
+        "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?scenarioName=nonexistent_scenario_xyz_99999&window=30d&windowExplicit=true&status=FAILED&sort=startTime_desc&pageSize=50&page=1",
+        "retryAfter": 2,
+        "attempt": 1,
+        "ts": "2026-12-06T15:13:21.324Z"
+      },
+      {
+        "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?window=30d&windowExplicit=true&lattr=pf.env%3Asit&lattr=pf.env%3Auat&iattr=priority%3Ap2&status=FAILED&sort=startTime_desc&pageSize=50&page=1",
+        "retryAfter": 3,
+        "attempt": 1,
+        "ts": "2026-12-06T15:15:44.850Z"
+      },
+      {
+        "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?window=30d&windowExplicit=true&lattr=pf.env%3Asit&lattr=pf.env%3Auat&iattr=priority%3Ap2&status=FAILED&sort=startTime_desc&pageSize=50&page=1",
+        "retryAfter": 3,
+        "attempt": 1,
+        "ts": "2026-12-06T15:16:52.374Z"
+      },
+      {
+        "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?window=30d&windowExplicit=true&lattr=pf.env%3Asit&lattr=pf.env%3Auat&iattr=priority%3Ap2&status=FAILED&sort=startTime_desc&pageSize=50&page=1",
+        "retryAfter": 3,
+        "attempt": 1,
+        "ts": "2026-12-06T15:17:07.714Z"
+      },
+      {
+        "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?window=30d&windowExplicit=true&lattr=pf.env%3Asit&lattr=pf.env%3Auat&iattr=priority%3Ap2&status=FAILED&sort=startTime_desc&pageSize=50&page=1",
+        "retryAfter": 3,
+        "attempt": 1,
+        "ts": "2026-12-06T15:17:22.906Z"
+      }
+    ]
+  },
+  "suite1_flagOffAndHarness": {
+    "legacyHashCheck": {
+      "hash": "#project=risk",
+      "hasPjRoot": false,
+      "title": "Portfolio overview"
+    },
+    "risk": {
+      "btnCount": 0,
+      "hasGlobalSearch": true,
+      "popoverOnFocus": 0,
+      "hasSearchAcrossText": false,
+      "modalAfterShiftEnter": 0,
+      "modalAfterAltShiftF": 0,
+      "slashFocusedId": "pj-global-search",
+      "initialFailRows": 5,
+      "filteredFailRows": 1,
+      "zeroMatchCtaOnDisabled": 0,
+      "execApiCalls": 0,
+      "lazySearchChunksFetched": [],
+      "loadedAssetsCount": 2,
+      "loadedAssets": [
+        "/portfolio/assets/index-B3TVqF76.js",
+        "/portfolio/assets/index-BbkHUE4i.css"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    "trading": {
+      "btnCount": 0
+    }
+  },
+  "suite2_dashboardRegression": {
+    "clearingTabs": {
+      "overview": {
+        "hash": "#/project/clearing/overview?scope=stream%3Accd-regression-sit&group=component",
+        "docOverflow": 0,
+        "hasCrossBtn": true,
+        "bodyLen": 2801,
+        "tables": 1
+      },
+      "failures": {
+        "hash": "#/project/clearing/failures?scope=stream%3Accd-regression-sit&group=component",
+        "docOverflow": 0,
+        "hasCrossBtn": true,
+        "bodyLen": 1420,
+        "tables": 1
+      },
+      "compare": {
+        "hash": "#/project/clearing/compare?scope=stream%3Accd-regression-sit&group=component&base=4221&cand=4222",
+        "docOverflow": 0,
+        "hasCrossBtn": true,
+        "bodyLen": 10065,
+        "tables": 1
+      },
+      "stability": {
+        "hash": "#/project/clearing/stability?scope=stream%3Accd-regression-sit&group=component",
+        "docOverflow": 0,
+        "hasCrossBtn": true,
+        "bodyLen": 878,
+        "tables": 0
+      }
+    },
+    "modalPrefillFromSharedQ": "settlement",
+    "clearingHarness": {
+      "clean": true,
+      "foundStrings": [],
+      "badLinks": 0,
+      "badTestIds": [],
+      "globals": []
+    },
+    "openedDetailOnClearing": "fte-row-link-4201-42060",
+    "before": {
+      "hash": "#/project/clearing/failures?scope=stream%3Accd-regression-sit&group=component&q=settlement",
+      "activeTab": "Failures0",
+      "selects": [
+        {
+          "aria": "Switch project",
+          "value": "clearing"
+        },
+        {
+          "aria": "Language",
+          "value": "en"
+        },
+        {
+          "aria": "Select project stream or launch scope",
+          "value": "stream:ccd-regression-sit"
+        },
+        {
+          "aria": "Select analytical time or run window",
+          "value": "14d"
+        },
+        {
+          "aria": "Select analytical grouping dimension",
+          "value": "component"
+        }
+      ],
+      "anchorText": "",
+      "q": "settlement",
+      "failRows": 1
+    },
+    "after": {
+      "hash": "#/project/clearing/failures?scope=stream%3Accd-regression-sit&group=component&q=settlement",
+      "activeTab": "Failures0",
+      "selects": [
+        {
+          "aria": "Switch project",
+          "value": "clearing"
+        },
+        {
+          "aria": "Language",
+          "value": "en"
+        },
+        {
+          "aria": "Select project stream or launch scope",
+          "value": "stream:ccd-regression-sit"
+        },
+        {
+          "aria": "Select analytical time or run window",
+          "value": "14d"
+        },
+        {
+          "aria": "Select analytical grouping dimension",
+          "value": "component"
+        }
+      ],
+      "anchorText": "",
+      "q": "settlement",
+      "failRows": 1
+    },
+    "contextIdentical": true,
+    "stressTabs": {
+      "overview": {
+        "hash": "#/project/qi-ui-stress-validation/overview?scope=obs%3Astress%7Cregression%7Cclearing-ui-stress-2000",
+        "docOverflow": 0,
+        "hasCrossBtn": true
+      },
+      "failures": {
+        "hash": "#/project/qi-ui-stress-validation/failures?scope=obs%3Astress%7Cregression%7Cclearing-ui-stress-2000",
+        "docOverflow": 0,
+        "hasCrossBtn": true
+      }
+    },
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedResponses": [],
+    "live429ResponsesInSuite3": 0,
+    "forbiddenParams": 1
+  },
+  "suite3_qifteFlagship": {
+    "entryChecks": {
+      "button": {
+        "opened": true,
+        "ariaState": {
+          "role": "dialog",
+          "ariaModal": "true",
+          "ariaLabelledBy": "fte-dialog-title",
+          "hasTitleEl": true,
+          "pjRootInert": true,
+          "pjRootAriaHidden": "true"
+        },
+        "afterCloseState": {
+          "activeTestId": "pj-open-cross-search-btn",
+          "pjRootInert": false,
+          "pjRootAriaHidden": null
+        },
+        "lazyLoadedNow": [
+          "/portfolio/assets/ExecutionSearchModal-DhoDfZHq.js",
+          "/portfolio/assets/ExecutionSearchModal-D0QnzSgZ.css"
+        ]
+      },
+      "popoverCta": {
+        "popoverVisible": true,
+        "opened": true
+      },
+      "shiftEnter": {
+        "opened": true
+      },
+      "altShiftF": {
+        "opened": true
+      },
+      "zeroLocalMatchCta": {
+        "visible": true,
+        "opened": true
+      }
+    },
+    "harnessClean": {
+      "clean": true,
+      "foundStrings": [],
+      "badLinks": 0,
+      "badTestIds": [],
+      "globals": []
+    },
+    "launchFacetsInfo": {
+      "popText": "L\nLaunch\n0 / 8\nDifferent keys use AND. Up to 1 Launch key may have multiple OR values.\nLaunch name contains\nLaunch tags\nAdd\nSample keys · no counts\npf.env:\npf.scope:\npf.ref:\npf.cycle_id:\npf.run_type:\npf.instrument_type:\npf.business_date:\npf.stream:\npf.poc_slot:\npf.poc_tier:\nFirst colon splits key:value; leave out colon",
+      "count": 10,
+      "sample": [
+        "pf.env:",
+        "pf.scope:",
+        "pf.ref:",
+        "pf.cycle_id:",
+        "pf.run_type:",
+        "pf.instrument_type:"
+      ],
+      "hasCounts": false,
+      "cue": "Different keys use AND. Up to 1 Launch key may have multiple OR values."
+    },
+    "launchValSug": [
+      "pf.env:sit",
+      "pf.env:stress",
+      "pf.env:uat"
+    ],
+    "caseFacetsInfo": {
+      "count": 0,
+      "sample": [],
+      "hasCounts": false,
+      "cue": "Case tags use strict AND only (item-own tags, max 5). Different values on the same key are not supported."
+    },
+    "searchDuringEdit": 0,
+    "zeroWhileEditing": true,
+    "draftBeforeSubmit": {
+      "dirtyVisible": false,
+      "dirtyText": "",
+      "chipsText": "Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C layer:api ×",
+      "orChipCount": 1,
+      "andSepCount": 3
+    },
+    "zeroBatchPrefetch": true,
+    "orChipsMetrics": {
+      "trackText": "Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C priority:p2 ×",
+      "lChips": [
+        "L"
+      ],
+      "cChips": [
+        "Cpriority:p2×",
+        "C"
+      ],
+      "hasCompoundOr": true,
+      "hasAndSep": true,
+      "lBadgeTexts": [],
+      "summary": "1–50 of ≤2,000 · 200 launches",
+      "footer": "Page 1 · 1–50",
+      "totalTok": "1",
+      "totalOccurrencesInChrome": 5,
+      "rows": 50,
+      "hasNext": true
+    },
+    "branchRemoveCheck": {
+      "found": true,
+      "afterRm": {
+        "trackText": "Failed × AND Last 30d × AND L pf.env: uat × OR sit ↺ AND C priority:p2 ×",
+        "dirty": true,
+        "hasDiscard": true
+      },
+      "afterDiscard": {
+        "trackText": "Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C priority:p2 ×",
+        "dirty": false
+      },
+      "zeroQueriesFired": true
+    },
+    "overflowCheck": {
+      "overflowBtnVisible": true,
+      "overflowBtnText": "+4 more ▾",
+      "anyVisAfterHidden": false,
+      "lastVisibleChipText": "Lpf.run_type:regression×",
+      "trailingOrphanAnd": false,
+      "band3H": 34,
+      "popoverVisible": true
+    },
+    "p1Geo": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "docOverflow": 0,
+      "tableScrollOverflow": 0,
+      "tableOverflowPx": 0,
+      "sheetW": 1390,
+      "sheetH": 880,
+      "layoutMode": "browse",
+      "canvasW": 1388,
+      "canvasH": 767,
+      "headerH": 111,
+      "b1H": 36,
+      "b2H": 40,
+      "b3H": 34,
+      "footerH": 40,
+      "tableAreaH": 696,
+      "tablePctVh": 77.3,
+      "headers": [
+        "Scenario",
+        "Status",
+        "Executed",
+        "Launch",
+        "Differentiating tags",
+        "RP"
+      ],
+      "rowCount": 50,
+      "fullVis": 14,
+      "partialVis": 1,
+      "visEq": 14.96,
+      "avgRowH": 44.7,
+      "statusWrapped": 0,
+      "mixedTagLines": 0,
+      "maxL": 2,
+      "maxC": 2,
+      "overflowRows": 0,
+      "avgExecDelta": 647,
+      "avgTitleGap": 253,
+      "sortOpts": [
+        {
+          "value": "startTime_desc",
+          "label": "Newest first",
+          "disabled": false
+        },
+        {
+          "value": "startTime_asc",
+          "label": "Oldest first (pending verification)",
+          "disabled": true
+        },
+        {
+          "value": "name_asc",
+          "label": "Name A–Z (pending verification)",
+          "disabled": true
+        },
+        {
+          "value": "name_desc",
+          "label": "Name Z–A (pending verification)",
+          "disabled": true
+        },
+        {
+          "value": "status_asc",
+          "label": "Status A–Z (pending verification)",
+          "disabled": true
+        },
+        {
+          "value": "status_desc",
+          "label": "Status Z–A (pending verification)",
+          "disabled": true
+        }
+      ],
+      "trailingOrphanAnd": false,
+      "summaryText": "1–50 of 2,000 · 200/336 launches",
+      "pageInfoText": "Page 1 · 1–50",
+      "covBadgeText": "200 / 336 launches",
+      "covBadgeClass": "fte-meta-badge cov-partial",
+      "covBadgeTitle": "Covered 200 of 336 matching completed launches due to session cap or URL budget.",
+      "capBadgeText": ""
+    },
+    "paginationCheck": {
+      "p1Info": "Page 1 · 1–50",
+      "p2HasOpaqueCursor": true,
+      "p3HasOpaqueCursor": true,
+      "p2HasLaunchIdsParam": false,
+      "p3HasLaunchIdsParam": false,
+      "p3Info": "Page 3 · 101–150",
+      "prevServedFromCache": true,
+      "prevExtraRequests": 0,
+      "p2InfoCached": "Page 2 · 51–100",
+      "nextRevisitExtraRequests": 0,
+      "totalSearchReqsP1ToP3": 2
+    },
+    "detail1": {
+      "row6TestId": "fte-row-4283-51914",
+      "row6Title": "Trigger circuit breaker threshold alert on volatility spike [EQ_OPT] #26",
+      "ev1Url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/items/51914/evidence?launchId=4283&mode=search_preview",
+      "split1Info": {
+        "title": "Trigger circuit breaker threshold alert on volatility spike [EQ_OPT] #26",
+        "identity": "qi-fte-poc·launch=4283·item=51914·TC-EQ_OPT-026",
+        "pos": "Page 3 · Row 107",
+        "rpHref": "http://rp-2607.localhost:18080/ui/#qi-fte-poc/launches/all/4283/51871/51914/log",
+        "previewNote": "Fast search preview: full-launch duplicate checks and cohort history are omitted to avoid extra upstream scans.",
+        "exclNotice": null,
+        "pageSiblings": null
+      },
+      "splitP3Geo": {
+        "viewport": {
+          "w": 1440,
+          "h": 900,
+          "dpr": 1
+        },
+        "docOverflow": 0,
+        "layoutMode": "split",
+        "sheetW": 1382,
+        "canvasW": 1380,
+        "leftW": 497,
+        "rightW": 883,
+        "overlayScrimVisible": false,
+        "splitCardsFullVis": 13,
+        "splitCardsPartialVis": 3,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "evidenceDensity": "compact",
+        "maxMeasureW": 800,
+        "deltaRight": 0,
+        "measuresCount": 6,
+        "measures": [
+          {
+            "cls": "fte-insp-head.fte-insp-measure",
+            "testid": null,
+            "w": 800,
+            "right": 1363
+          },
+          {
+            "cls": "fte-kpi-ribbon.fte-insp-measure",
+            "testid": null,
+            "w": 800,
+            "right": 1363
+          },
+          {
+            "cls": "fte-log-card.fte-insp-measure",
+            "testid": null,
+            "w": 800,
+            "right": 1363
+          },
+          {
+            "cls": "fte-insp-box.fte-insp-measure",
+            "testid": null,
+            "w": 800,
+            "right": 1363
+          },
+          {
+            "cls": "fte-insp-box.fte-insp-measure",
+            "testid": null,
+            "w": 800,
+            "right": 1363
+          },
+          {
+            "cls": "fte-preview-note.fte-insp-measure",
+            "testid": "fte-preview-notice",
+            "w": 800,
+            "right": 1363
+          }
+        ],
+        "logCardW": 798,
+        "logH": 38,
+        "logScrollOverflowX": 0,
+        "logEmptyH": null,
+        "railBg": "rgba(0, 0, 0, 0)",
+        "activeBg": "rgb(255, 255, 255)",
+        "inactiveTagBorder": "rgba(0, 0, 0, 0)",
+        "inspHeadBtnsClipped": 0,
+        "inspOverflowX": 0
+      },
+      "realSiblingCheck": {
+        "found": true,
+        "panelVisible": false,
+        "panelText": null,
+        "hasViewBtn": false,
+        "firstViewTestId": null,
+        "activeTitle": "Verify duplicate identity settlement posting",
+        "activeIdentity": "qi-fte-poc·launch=4283·item=51772·TC-DUP-001"
+      }
+    },
+    "return6Pt": {
+      "draftQuery": "uncommitted_draft_token",
+      "dirtyVisible": true,
+      "chipsText": "Failed\n×\nAND\nLast 30d\n×\nAND\nL\npf.env:\nsit\n×\nOR\nuat\n×",
+      "pageInfo": "Page 3 · 101–150",
+      "pageSize": "50",
+      "sort": "startTime_desc",
+      "scrollTop": 210,
+      "scrollDeltaPx": 0,
+      "activeElementTestId": "fte-row-link-4283-51914",
+      "expectedRowLinkTestId": "fte-row-link-4283-51914",
+      "focusExactMatch": true,
+      "chipsMatch": true,
+      "pageSizeMatch": true,
+      "sortMatch": true,
+      "zeroResearch": true
+    },
+    "safeDblClick": {
+      "selectableBlocked": true,
+      "rpLinkBlocked": true,
+      "row7Title": "Validate end-of-day trade novation allocation [EQ_OPT] #18",
+      "detail2Check": {
+        "inspectorOpen": true,
+        "title": "Validate end-of-day trade novation allocation [EQ_OPT] #18",
+        "selectionText": ""
+      }
+    },
+    "fullCardSplitClick": {
+      "card8Cursor": "pointer",
+      "splitSelectableBlocked": true,
+      "row8Title": "Trigger circuit breaker threshold alert on volatility spike [EQ_OPT] #42",
+      "detail3Title": "Trigger circuit breaker threshold alert on volatility spike [EQ_OPT] #42",
+      "matched": true
+    },
+    "rapidJk": {
+      "activeTestId": "fte-row-4283-52050",
+      "itemIdFromRow": "52050",
+      "inspIdContainsItem": true,
+      "pos": "Page 3 · Row 104"
+    },
+    "altArrowDown": {
+      "before": "Page 3 · Row 104",
+      "after": "Page 3 · Row 105",
+      "stepped": true
+    },
+    "expandCheck": {
+      "layoutMode": "expand",
+      "dirtyBadgeInExpand": true,
+      "sheetW": 1390,
+      "hasWrapBtn": true,
+      "hasCopyBtn": true,
+      "docOverflow": 0
+    },
+    "escTrace": [
+      "split",
+      "browse",
+      "afterAltLeft:browse"
+    ],
+    "validation": {
+      "valEmpty": "Enter a scenario name or Test Case ID, or apply at least one explicit filter (such as an explicit time window, launch name, status subset, defect subtype, or tag).×",
+      "val1Char": "Scenario name search requires at least 2 non-whitespace characters.×",
+      "valComma": "Tags cannot contain commas. Add separate tag entries instead.",
+      "valSameKeyIattr": "Case tag key “component” already has a value. Multiple distinct values on the same Case key are not supported.",
+      "zeroNetworkRequests": true
+    },
+    "noMatchText": "No matching executions No completed test executions matched these criteria in the covered launches. Broaden the window, include interrupted launches, or adjust Launch and Case tags",
+    "noMatchCheck": {
+      "emptyText": "No matching executions No completed test executions matched these criteria in the covered launches. Broaden the window, include interrupted launches, or adjust Launch and Case tags",
+      "summaryText": "0 · 200 launches",
+      "hasPartialCapBadge": false,
+      "hasCoverageBadge": false,
+      "banners": [],
+      "backendCoverage": {
+        "covered": 200,
+        "candidates": 508,
+        "complete": false,
+        "reasons": [
+          "launch_cap_exceeded"
+        ]
+      }
+    },
+    "interruptedCohort": {
+      "row": {
+        "found": true,
+        "testid": "fte-row-4300-53840",
+        "snippet": "Trigger circuit breaker threshold alert on volatility spike [STRUCT_NOTE] #74 TC-STRUCT_NOTE-074 #53840 Failed SI 5 Dec,"
+      },
+      "banner": "Outside formal Dashboard summaryLaunch ended INTERRUPTED and is excluded from formal Dashboard pass-rate trends."
+    },
+    "faultInjected": {
+      "note": "UI fault-injection via Playwright route.fulfill on isolated client requests (zero live data mutation).",
+      "keptTitleBeforeFault": "Validate end-of-day trade novation allocation [SWAP_FUT] #66",
+      "step403": {
+        "bannerText": "Requested execution is unavailable — previous execution kept below Open in ReportPortal (opens ReportPortal in a new tab) REQUESTED Row 3 · #4299 / #53790 · TC-SWAP_FUT-058 Authorisation denied for execution #53790 in ReportPortal. STILL SHOWING Row 2 · #4299 / #53818 — Validate end-of-day trade novation allocation [SWAP_FUT] #66 Skip to next available → Stay on Row 2 Close preview",
+        "hasRetainedFrame": true,
+        "retainedBorderStyle": "dashed",
+        "stillShowingTitle": "Validate end-of-day trade novation allocation [SWAP_FUT] #66",
+        "row2InView": true,
+        "rowsCountKept": 100
+      },
+      "step404Consec": {
+        "bannerText": "Requested execution is unavailable — previous execution kept below Open in ReportPortal (opens ReportPortal in a new tab) REQUESTED Row 4 · #4299 / #53766 · TC-SWAP_FUT-050 Execution #53766 was not found or was deleted in ReportPortal. STILL SHOWING Row 2 · #4299 / #53818 — Validate end-of-day trade novation allocation [SWAP_FUT] #66 Skip to next available → Stay on Row 2 Close preview",
+        "stillShowingTitle": "Validate end-of-day trade novation allocation [SWAP_FUT] #66",
+        "row1InView": true,
+        "row2InView": true,
+        "row3InView": true,
+        "skipBtnText": "Skip to next available →",
+        "stayBtnText": "Stay on Row 2"
+      },
+      "lightMismatchContrast": [
+        {
+          "name": "mismatch_requested_badge",
+          "found": true,
+          "text": "Requested",
+          "fontSize": 10,
+          "fontWeight": "720",
+          "fg": "rgb(255,255,255)",
+          "bg": "rgb(139,45,38)",
+          "ratio": 8.4,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "mismatch_showing_badge",
+          "found": true,
+          "text": "Still showing",
+          "fontSize": 10,
+          "fontWeight": "720",
+          "fg": "rgb(76,94,114)",
+          "bg": "rgb(255,255,255)",
+          "ratio": 6.66,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "retained_badge",
+          "found": true,
+          "text": "Previous execution — Row 2 (#429",
+          "fontSize": 10.5,
+          "fontWeight": "660",
+          "fg": "rgb(76,94,114)",
+          "bg": "rgb(242,243,239)",
+          "ratio": 5.98,
+          "threshold": 4.5,
+          "pass": true
+        }
+      ],
+      "darkMismatchContrast": [
+        {
+          "name": "mismatch_requested_badge",
+          "found": true,
+          "text": "Requested",
+          "fontSize": 10,
+          "fontWeight": "720",
+          "fg": "rgb(255,255,255)",
+          "bg": "rgb(155,36,28)",
+          "ratio": 7.89,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "mismatch_showing_badge",
+          "found": true,
+          "text": "Still showing",
+          "fontSize": 10,
+          "fontWeight": "720",
+          "fg": "rgb(178,193,210)",
+          "bg": "rgb(17,24,34)",
+          "ratio": 9.72,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "name": "retained_badge",
+          "found": true,
+          "text": "Previous execution — Row 2 (#429",
+          "fontSize": 10.5,
+          "fontWeight": "660",
+          "fg": "rgb(178,193,210)",
+          "bg": "rgb(28,39,55)",
+          "ratio": 8.21,
+          "threshold": 4.5,
+          "pass": true
+        }
+      ],
+      "afterSkip": {
+        "bannerCleared": true,
+        "activeRow": "fte-row-4299-53747",
+        "expectedRow4": "fte-row-4299-53747",
+        "pos": "Page 1 · Row 5"
+      },
+      "slowCancel": {
+        "rowsDuringSlow": 52,
+        "cancelVisibleAfter": true,
+        "rowsAfterCancel": 52
+      },
+      "busy429": {
+        "bannerText": "Search service is busy. Retrying available in 2s — previous results are preserved. Retry ×",
+        "retryBtnText": "Retry",
+        "retryBtnDisabled": true,
+        "priorRowsPreserved": 0,
+        "retryDisabledAfter2s": false
+      },
+      "forb403Wipe": {
+        "bannerText": null,
+        "rowsRemaining": 0,
+        "inspectorOpen": false,
+        "modalStillOpenAfter403": false,
+        "crossBtnAfterClose": 0
+      }
+    },
+    "projectSwitchWipe": {
+      "modalClosedOnSwitch": true,
+      "projectPill": "clearing",
+      "queryInput": "",
+      "rowsCount": 0,
+      "inspectorOpen": false,
+      "emptyReady": true
+    },
+    "forbiddenParams": 0,
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    ],
+    "pageErrors": [],
+    "failedResponses": [],
+    "live429ResponsesInSuite3": 2
+  },
+  "suite4_multiProjectAndPolish": {
+    "clearing": {
+      "geo": {
+        "viewport": {
+          "w": 1440,
+          "h": 900,
+          "dpr": 1
+        },
+        "docOverflow": 0,
+        "tableScrollOverflow": 0,
+        "tableOverflowPx": 0,
+        "sheetW": 1390,
+        "sheetH": 880,
+        "layoutMode": "browse",
+        "canvasW": 1388,
+        "canvasH": 767,
+        "headerH": 111,
+        "b1H": 36,
+        "b2H": 40,
+        "b3H": 34,
+        "footerH": 40,
+        "tableAreaH": 667,
+        "tablePctVh": 74.1,
+        "headers": [
+          "Scenario",
+          "Status",
+          "Executed",
+          "Launch",
+          "Differentiating tags",
+          "RP"
+        ],
+        "rowCount": 9,
+        "fullVis": 9,
+        "partialVis": 0,
+        "visEq": 11.89,
+        "avgRowH": 53.8,
+        "statusWrapped": 0,
+        "mixedTagLines": 0,
+        "maxL": 2,
+        "maxC": 2,
+        "overflowRows": 0,
+        "avgExecDelta": 647,
+        "avgTitleGap": 237,
+        "sortOpts": [
+          {
+            "value": "startTime_desc",
+            "label": "Newest first",
+            "disabled": false
+          },
+          {
+            "value": "startTime_asc",
+            "label": "Oldest first (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_asc",
+            "label": "Name A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_desc",
+            "label": "Name Z–A (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_asc",
+            "label": "Status A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_desc",
+            "label": "Status Z–A (pending verification)",
+            "disabled": true
+          }
+        ],
+        "trailingOrphanAnd": false,
+        "summaryText": "1–9 of 9 · 18/57 launches",
+        "pageInfoText": "Page 1 · 1–9",
+        "covBadgeText": "Bounded",
+        "covBadgeClass": "fte-meta-badge cov-bounded fte-cov-bounded",
+        "covBadgeTitle": "9 matching executions inside the newest 18 of 57 matching launches.",
+        "capBadgeText": ""
+      },
+      "banners": [],
+      "covContrast": [
+        {
+          "name": "clearing_bounded_badge",
+          "found": true,
+          "text": "Bounded",
+          "fontSize": 10,
+          "fontWeight": "620",
+          "fg": "rgb(120,82,20)",
+          "bg": "rgb(245,239,230)",
+          "ratio": 6.11,
+          "threshold": 4.5,
+          "pass": true
+        }
+      ],
+      "tagsSample": [
+        "L pf.business_date:2026-11-30 L pf.build:20261130-r05 +5L C component:Settlement C priority:p0 +1C",
+        "L pf.business_date:2026-11-30 L pf.build:20261130-r05 +5L C priority:p2 C layer:batch +1C",
+        "L pf.business_date:2026-11-29 L pf.build:20261129-r04 +5L C component:Settlement C priority:p0 +1C"
+      ]
+    },
+    "stress": {
+      "noWsGeo": {
+        "viewport": {
+          "w": 1440,
+          "h": 900,
+          "dpr": 1
+        },
+        "docOverflow": 0,
+        "tableScrollOverflow": 0,
+        "tableOverflowPx": 0,
+        "sheetW": 1390,
+        "sheetH": 880,
+        "layoutMode": "browse",
+        "canvasW": 1388,
+        "canvasH": 767,
+        "headerH": 111,
+        "b1H": 36,
+        "b2H": 40,
+        "b3H": 34,
+        "footerH": 40,
+        "tableAreaH": 667,
+        "tablePctVh": 74.1,
+        "headers": [
+          "Scenario",
+          "Status",
+          "Executed",
+          "Launch",
+          "Differentiating tags",
+          "RP"
+        ],
+        "rowCount": 11,
+        "fullVis": 6,
+        "partialVis": 1,
+        "visEq": 6.89,
+        "avgRowH": 92.9,
+        "statusWrapped": 0,
+        "mixedTagLines": 0,
+        "maxL": 2,
+        "maxC": 2,
+        "overflowRows": 0,
+        "avgExecDelta": 647,
+        "avgTitleGap": 412,
+        "sortOpts": [
+          {
+            "value": "startTime_desc",
+            "label": "Newest first",
+            "disabled": false
+          },
+          {
+            "value": "startTime_asc",
+            "label": "Oldest first (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_asc",
+            "label": "Name A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_desc",
+            "label": "Name Z–A (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_asc",
+            "label": "Status A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_desc",
+            "label": "Status Z–A (pending verification)",
+            "disabled": true
+          }
+        ],
+        "trailingOrphanAnd": false,
+        "summaryText": "1–11 of 11 · 4 launches",
+        "pageInfoText": "Page 1 · 1–11",
+        "covBadgeText": "Exact",
+        "covBadgeClass": "fte-meta-badge cov-exact",
+        "covBadgeTitle": "Exact count across all covered launches in this snapshot.",
+        "capBadgeText": ""
+      },
+      "longest": [
+        {
+          "len": 346,
+          "text": "Reconcile compressed risk array identifier SPAN_HKCC_HSI_HSCEI_20261231_COM",
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "height": 99,
+          "scrollOverflow": 0
+        },
+        {
+          "len": 113,
+          "text": "Lookup standing instruction key SSI_BIC_HSBCHKHHHKH_RTGS_ACCT_0009482716354",
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "height": 50,
+          "scrollOverflow": 0
+        },
+        {
+          "len": 203,
+          "text": "Confirm idempotent ingestion of batch key CCD_EOD_MULTILATERAL_NETTING_RUN_",
+          "overflowWrap": "anywhere",
+          "wordBreak": "normal",
+          "height": 66,
+          "scrollOverflow": 0
+        }
+      ],
+      "cjkGeo": {
+        "viewport": {
+          "w": 1440,
+          "h": 900,
+          "dpr": 1
+        },
+        "docOverflow": 0,
+        "tableScrollOverflow": 0,
+        "tableOverflowPx": 0,
+        "sheetW": 1390,
+        "sheetH": 880,
+        "layoutMode": "browse",
+        "canvasW": 1388,
+        "canvasH": 767,
+        "headerH": 111,
+        "b1H": 36,
+        "b2H": 40,
+        "b3H": 34,
+        "footerH": 40,
+        "tableAreaH": 667,
+        "tablePctVh": 74.1,
+        "headers": [
+          "Scenario",
+          "Status",
+          "Executed",
+          "Launch",
+          "Differentiating tags",
+          "RP"
+        ],
+        "rowCount": 36,
+        "fullVis": 9,
+        "partialVis": 1,
+        "visEq": 9.48,
+        "avgRowH": 67.5,
+        "statusWrapped": 0,
+        "mixedTagLines": 0,
+        "maxL": 2,
+        "maxC": 2,
+        "overflowRows": 0,
+        "avgExecDelta": 647,
+        "avgTitleGap": 148,
+        "sortOpts": [
+          {
+            "value": "startTime_desc",
+            "label": "Newest first",
+            "disabled": false
+          },
+          {
+            "value": "startTime_asc",
+            "label": "Oldest first (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_asc",
+            "label": "Name A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_desc",
+            "label": "Name Z–A (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_asc",
+            "label": "Status A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_desc",
+            "label": "Status Z–A (pending verification)",
+            "disabled": true
+          }
+        ],
+        "trailingOrphanAnd": false,
+        "summaryText": "1–36 of 36 · 4 launches",
+        "pageInfoText": "Page 1 · 1–36",
+        "covBadgeText": "Exact",
+        "covBadgeClass": "fte-meta-badge cov-exact",
+        "covBadgeTitle": "Exact count across all covered launches in this snapshot.",
+        "capBadgeText": ""
+      },
+      "logCheck": {
+        "found": true,
+        "beforeWrap": {
+          "density": "rich",
+          "btnText": "Wrap lines",
+          "btnPressed": "true",
+          "scrollW": 817,
+          "clientW": 817,
+          "overflowsX": false,
+          "classList": "fte-log-card fte-insp-measure",
+          "hasFadeClass": false,
+          "measureW": 819
+        },
+        "afterWrap": {
+          "btnText": "No wrap",
+          "btnPressed": "false",
+          "scrollW": 1606,
+          "clientW": 817,
+          "overflowsX": true,
+          "hasFadeClass": true
+        },
+        "copyBefore": "Copy logs",
+        "copyAfter": "Copied"
+      }
+    },
+    "nickPersonal": {
+      "geo": {
+        "viewport": {
+          "w": 1440,
+          "h": 900,
+          "dpr": 1
+        },
+        "docOverflow": 0,
+        "tableScrollOverflow": 0,
+        "tableOverflowPx": 0,
+        "sheetW": 1390,
+        "sheetH": 880,
+        "layoutMode": "browse",
+        "canvasW": 1388,
+        "canvasH": 767,
+        "headerH": 111,
+        "b1H": 36,
+        "b2H": 40,
+        "b3H": 34,
+        "footerH": 40,
+        "tableAreaH": 667,
+        "tablePctVh": 74.1,
+        "headers": [
+          "Scenario",
+          "Status",
+          "Executed",
+          "Launch",
+          "Differentiating tags",
+          "RP"
+        ],
+        "rowCount": 50,
+        "fullVis": 14,
+        "partialVis": 1,
+        "visEq": 14.38,
+        "avgRowH": 44.5,
+        "statusWrapped": 0,
+        "mixedTagLines": 0,
+        "maxL": 2,
+        "maxC": 2,
+        "overflowRows": 0,
+        "avgExecDelta": 647,
+        "avgTitleGap": 545,
+        "sortOpts": [
+          {
+            "value": "startTime_desc",
+            "label": "Newest first",
+            "disabled": false
+          },
+          {
+            "value": "startTime_asc",
+            "label": "Oldest first (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_asc",
+            "label": "Name A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "name_desc",
+            "label": "Name Z–A (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_asc",
+            "label": "Status A–Z (pending verification)",
+            "disabled": true
+          },
+          {
+            "value": "status_desc",
+            "label": "Status Z–A (pending verification)",
+            "disabled": true
+          }
+        ],
+        "trailingOrphanAnd": false,
+        "summaryText": "1–50 of 6,202 · 13 launches",
+        "pageInfoText": "Page 1 · 1–50",
+        "covBadgeText": "Exact",
+        "covBadgeClass": "fte-meta-badge cov-exact",
+        "covBadgeTitle": "Exact count across all covered launches in this snapshot.",
+        "capBadgeText": ""
+      },
+      "domainNeutral": {
+        "jargonFound": [],
+        "clean": true
+      }
+    },
+    "uxPolish01_1920": {
+      "compact": {
+        "density": "compact",
+        "sheetW": 1600,
+        "leftW": 520,
+        "rightW": 1078,
+        "maxMeasureW": 800,
+        "deltaRight": 354,
+        "logCardW": 798
+      },
+      "retry": {
+        "density": "rich",
+        "leftW": 520,
+        "dividerDriftPx": 0,
+        "maxMeasureW": 980,
+        "deltaRight": 0,
+        "ribbonText": null
+      },
+      "rich": {
+        "density": "rich",
+        "sheetW": 1600,
+        "leftW": 520,
+        "rightW": 1078,
+        "maxMeasureW": 980,
+        "deltaRight": 0,
+        "logCardW": 978
+      },
+      "zeroLog": {
+        "density": "compact",
+        "maxMeasureW": 800,
+        "logEmptyH": 42,
+        "logH": null
+      }
+    },
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedResponses": [],
+    "live429ResponsesInSuite3": 0
+  },
+  "suite5_viewportZoomMatrix": {
+    "viewports": {
+      "1280x720": {
+        "browse": {
+          "viewport": {
+            "w": 1280,
+            "h": 720,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "tableScrollOverflow": 0,
+          "tableOverflowPx": 0,
+          "sheetW": 1235,
+          "sheetH": 700,
+          "layoutMode": "browse",
+          "canvasW": 1233,
+          "canvasH": 587,
+          "headerH": 111,
+          "b1H": 36,
+          "b2H": 40,
+          "b3H": 34,
+          "footerH": 40,
+          "tableAreaH": 516,
+          "tablePctVh": 71.7,
+          "headers": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "rowCount": 50,
+          "fullVis": 9,
+          "partialVis": 1,
+          "visEq": 9.12,
+          "avgRowH": 53.6,
+          "statusWrapped": 0,
+          "mixedTagLines": 0,
+          "maxL": 2,
+          "maxC": 2,
+          "overflowRows": 0,
+          "avgExecDelta": 557,
+          "avgTitleGap": 178,
+          "sortOpts": [
+            {
+              "value": "startTime_desc",
+              "label": "Newest first",
+              "disabled": false
+            },
+            {
+              "value": "startTime_asc",
+              "label": "Oldest first (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_asc",
+              "label": "Name A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_desc",
+              "label": "Name Z–A (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_asc",
+              "label": "Status A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_desc",
+              "label": "Status Z–A (pending verification)",
+              "disabled": true
+            }
+          ],
+          "trailingOrphanAnd": false,
+          "summaryText": "1–50 of 2,000 · 200/508 launches",
+          "pageInfoText": "Page 1 · 1–50",
+          "covBadgeText": "200 / 508 launches",
+          "covBadgeClass": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Covered 200 of 508 matching completed launches due to session cap or URL budget.",
+          "capBadgeText": ""
+        },
+        "popoversClipped": [],
+        "popovers": [
+          {
+            "pill": "fte-pill-status",
+            "found": true,
+            "left": 36,
+            "right": 328,
+            "top": 122,
+            "bottom": 273,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-window",
+            "found": true,
+            "left": 120,
+            "right": 412,
+            "top": 122,
+            "bottom": 269,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-lattr",
+            "found": true,
+            "left": 198,
+            "right": 562,
+            "top": 121,
+            "bottom": 428,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-iattr",
+            "found": true,
+            "left": 285,
+            "right": 649,
+            "top": 121,
+            "bottom": 389,
+            "clipped": false
+          }
+        ],
+        "detail": {
+          "viewport": {
+            "w": 1280,
+            "h": 720,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "layoutMode": "split",
+          "sheetW": 1229,
+          "canvasW": 1227,
+          "leftW": 442,
+          "rightW": 785,
+          "overlayScrimVisible": false,
+          "splitCardsFullVis": 9,
+          "splitCardsPartialVis": 1,
+          "subbarEllipsized": false,
+          "subbarClipped": false,
+          "evidenceDensity": "compact",
+          "maxMeasureW": 714,
+          "deltaRight": 0,
+          "measuresCount": 7,
+          "measures": [
+            {
+              "cls": "fte-insp-head.fte-insp-measure",
+              "testid": null,
+              "w": 714,
+              "right": 1218
+            },
+            {
+              "cls": "fte-insp-box.is-stale",
+              "testid": "fte-excl-notice",
+              "w": 714,
+              "right": 1218
+            },
+            {
+              "cls": "fte-kpi-ribbon.fte-insp-measure",
+              "testid": null,
+              "w": 714,
+              "right": 1218
+            },
+            {
+              "cls": "fte-log-card.fte-insp-measure",
+              "testid": null,
+              "w": 714,
+              "right": 1218
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 714,
+              "right": 1218
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 714,
+              "right": 1218
+            },
+            {
+              "cls": "fte-preview-note.fte-insp-measure",
+              "testid": "fte-preview-notice",
+              "w": 714,
+              "right": 1218
+            }
+          ],
+          "logCardW": 712,
+          "logH": 56,
+          "logScrollOverflowX": 0,
+          "logEmptyH": null,
+          "railBg": "rgba(0, 0, 0, 0)",
+          "activeBg": "rgb(255, 255, 255)",
+          "inactiveTagBorder": null,
+          "inspHeadBtnsClipped": 0,
+          "inspOverflowX": 0
+        },
+        "errors": 0
+      },
+      "1440x900": {
+        "browse": {
+          "viewport": {
+            "w": 1440,
+            "h": 900,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "tableScrollOverflow": 0,
+          "tableOverflowPx": 0,
+          "sheetW": 1390,
+          "sheetH": 880,
+          "layoutMode": "browse",
+          "canvasW": 1388,
+          "canvasH": 767,
+          "headerH": 111,
+          "b1H": 36,
+          "b2H": 40,
+          "b3H": 34,
+          "footerH": 40,
+          "tableAreaH": 696,
+          "tablePctVh": 77.3,
+          "headers": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "rowCount": 50,
+          "fullVis": 14,
+          "partialVis": 1,
+          "visEq": 14.2,
+          "avgRowH": 47.1,
+          "statusWrapped": 0,
+          "mixedTagLines": 0,
+          "maxL": 2,
+          "maxC": 2,
+          "overflowRows": 0,
+          "avgExecDelta": 647,
+          "avgTitleGap": 250,
+          "sortOpts": [
+            {
+              "value": "startTime_desc",
+              "label": "Newest first",
+              "disabled": false
+            },
+            {
+              "value": "startTime_asc",
+              "label": "Oldest first (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_asc",
+              "label": "Name A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_desc",
+              "label": "Name Z–A (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_asc",
+              "label": "Status A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_desc",
+              "label": "Status Z–A (pending verification)",
+              "disabled": true
+            }
+          ],
+          "trailingOrphanAnd": false,
+          "summaryText": "1–50 of 2,000 · 200/508 launches",
+          "pageInfoText": "Page 1 · 1–50",
+          "covBadgeText": "200 / 508 launches",
+          "covBadgeClass": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Covered 200 of 508 matching completed launches due to session cap or URL budget.",
+          "capBadgeText": ""
+        },
+        "popoversClipped": [],
+        "popovers": [
+          {
+            "pill": "fte-pill-status",
+            "found": true,
+            "left": 39,
+            "right": 331,
+            "top": 122,
+            "bottom": 273,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-window",
+            "found": true,
+            "left": 123,
+            "right": 415,
+            "top": 121,
+            "bottom": 269,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-lattr",
+            "found": true,
+            "left": 201,
+            "right": 565,
+            "top": 121,
+            "bottom": 428,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-iattr",
+            "found": true,
+            "left": 288,
+            "right": 652,
+            "top": 121,
+            "bottom": 389,
+            "clipped": false
+          }
+        ],
+        "detail": {
+          "viewport": {
+            "w": 1440,
+            "h": 900,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "layoutMode": "split",
+          "sheetW": 1382,
+          "canvasW": 1380,
+          "leftW": 497,
+          "rightW": 883,
+          "overlayScrimVisible": false,
+          "splitCardsFullVis": 14,
+          "splitCardsPartialVis": 0,
+          "subbarEllipsized": false,
+          "subbarClipped": false,
+          "evidenceDensity": "compact",
+          "maxMeasureW": 800,
+          "deltaRight": 0,
+          "measuresCount": 7,
+          "measures": [
+            {
+              "cls": "fte-insp-head.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1363
+            },
+            {
+              "cls": "fte-insp-box.is-stale",
+              "testid": "fte-excl-notice",
+              "w": 800,
+              "right": 1363
+            },
+            {
+              "cls": "fte-kpi-ribbon.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1363
+            },
+            {
+              "cls": "fte-log-card.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1363
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1363
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1363
+            },
+            {
+              "cls": "fte-preview-note.fte-insp-measure",
+              "testid": "fte-preview-notice",
+              "w": 800,
+              "right": 1363
+            }
+          ],
+          "logCardW": 798,
+          "logH": 56,
+          "logScrollOverflowX": 0,
+          "logEmptyH": null,
+          "railBg": "rgba(0, 0, 0, 0)",
+          "activeBg": "rgb(255, 255, 255)",
+          "inactiveTagBorder": null,
+          "inspHeadBtnsClipped": 0,
+          "inspOverflowX": 0
+        },
+        "errors": 0
+      },
+      "1728x1117": {
+        "browse": {
+          "viewport": {
+            "w": 1728,
+            "h": 1117,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "tableScrollOverflow": 0,
+          "tableOverflowPx": 0,
+          "sheetW": 1668,
+          "sheetH": 1060,
+          "layoutMode": "browse",
+          "canvasW": 1666,
+          "canvasH": 947,
+          "headerH": 111,
+          "b1H": 36,
+          "b2H": 40,
+          "b3H": 34,
+          "footerH": 40,
+          "tableAreaH": 876,
+          "tablePctVh": 78.4,
+          "headers": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "rowCount": 50,
+          "fullVis": 18,
+          "partialVis": 1,
+          "visEq": 18.98,
+          "avgRowH": 44.7,
+          "statusWrapped": 0,
+          "mixedTagLines": 0,
+          "maxL": 2,
+          "maxC": 2,
+          "overflowRows": 0,
+          "avgExecDelta": 808,
+          "avgTitleGap": 411,
+          "sortOpts": [
+            {
+              "value": "startTime_desc",
+              "label": "Newest first",
+              "disabled": false
+            },
+            {
+              "value": "startTime_asc",
+              "label": "Oldest first (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_asc",
+              "label": "Name A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_desc",
+              "label": "Name Z–A (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_asc",
+              "label": "Status A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_desc",
+              "label": "Status Z–A (pending verification)",
+              "disabled": true
+            }
+          ],
+          "trailingOrphanAnd": false,
+          "summaryText": "1–50 of 2,000 · 200/508 launches",
+          "pageInfoText": "Page 1 · 1–50",
+          "covBadgeText": "200 / 508 launches",
+          "covBadgeClass": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Covered 200 of 508 matching completed launches due to session cap or URL budget.",
+          "capBadgeText": ""
+        },
+        "popoversClipped": [],
+        "popovers": [
+          {
+            "pill": "fte-pill-status",
+            "found": true,
+            "left": 44,
+            "right": 336,
+            "top": 140,
+            "bottom": 291,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-window",
+            "found": true,
+            "left": 128,
+            "right": 420,
+            "top": 137,
+            "bottom": 284,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-lattr",
+            "found": true,
+            "left": 206,
+            "right": 570,
+            "top": 137,
+            "bottom": 443,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-iattr",
+            "found": true,
+            "left": 293,
+            "right": 657,
+            "top": 137,
+            "bottom": 404,
+            "clipped": false
+          }
+        ],
+        "detail": {
+          "viewport": {
+            "w": 1728,
+            "h": 1117,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "layoutMode": "split",
+          "sheetW": 1600,
+          "canvasW": 1598,
+          "leftW": 520,
+          "rightW": 1078,
+          "overlayScrimVisible": false,
+          "splitCardsFullVis": 17,
+          "splitCardsPartialVis": 1,
+          "subbarEllipsized": false,
+          "subbarClipped": false,
+          "evidenceDensity": "compact",
+          "maxMeasureW": 800,
+          "deltaRight": 354,
+          "measuresCount": 8,
+          "measures": [
+            {
+              "cls": "fte-insp-head.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1421
+            },
+            {
+              "cls": "fte-insp-box.is-stale",
+              "testid": "fte-excl-notice",
+              "w": 800,
+              "right": 1421
+            },
+            {
+              "cls": "fte-kpi-ribbon.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1421
+            },
+            {
+              "cls": "fte-log-card.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1421
+            },
+            {
+              "cls": "fte-compact-meta-pair.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1421
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 446,
+              "right": 1067
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 343,
+              "right": 1421
+            },
+            {
+              "cls": "fte-preview-note.fte-insp-measure",
+              "testid": "fte-preview-notice",
+              "w": 800,
+              "right": 1421
+            }
+          ],
+          "logCardW": 798,
+          "logH": 56,
+          "logScrollOverflowX": 0,
+          "logEmptyH": null,
+          "railBg": "rgba(0, 0, 0, 0)",
+          "activeBg": "rgb(255, 255, 255)",
+          "inactiveTagBorder": null,
+          "inspHeadBtnsClipped": 0,
+          "inspOverflowX": 0
+        },
+        "errors": 0
+      },
+      "1920x1080": {
+        "browse": {
+          "viewport": {
+            "w": 1920,
+            "h": 1080,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "tableScrollOverflow": 0,
+          "tableOverflowPx": 0,
+          "sheetW": 1680,
+          "sheetH": 1060,
+          "layoutMode": "browse",
+          "canvasW": 1678,
+          "canvasH": 947,
+          "headerH": 111,
+          "b1H": 36,
+          "b2H": 40,
+          "b3H": 34,
+          "footerH": 40,
+          "tableAreaH": 876,
+          "tablePctVh": 81.1,
+          "headers": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "rowCount": 50,
+          "fullVis": 18,
+          "partialVis": 1,
+          "visEq": 18.98,
+          "avgRowH": 44.7,
+          "statusWrapped": 0,
+          "mixedTagLines": 0,
+          "maxL": 2,
+          "maxC": 2,
+          "overflowRows": 0,
+          "avgExecDelta": 815,
+          "avgTitleGap": 418,
+          "sortOpts": [
+            {
+              "value": "startTime_desc",
+              "label": "Newest first",
+              "disabled": false
+            },
+            {
+              "value": "startTime_asc",
+              "label": "Oldest first (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_asc",
+              "label": "Name A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_desc",
+              "label": "Name Z–A (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_asc",
+              "label": "Status A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_desc",
+              "label": "Status Z–A (pending verification)",
+              "disabled": true
+            }
+          ],
+          "trailingOrphanAnd": false,
+          "summaryText": "1–50 of 2,000 · 200/508 launches",
+          "pageInfoText": "Page 1 · 1–50",
+          "covBadgeText": "200 / 508 launches",
+          "covBadgeClass": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Covered 200 of 508 matching completed launches due to session cap or URL budget.",
+          "capBadgeText": ""
+        },
+        "popoversClipped": [],
+        "popovers": [
+          {
+            "pill": "fte-pill-status",
+            "found": true,
+            "left": 134,
+            "right": 426,
+            "top": 122,
+            "bottom": 273,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-window",
+            "found": true,
+            "left": 218,
+            "right": 510,
+            "top": 118,
+            "bottom": 265,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-lattr",
+            "found": true,
+            "left": 296,
+            "right": 660,
+            "top": 118,
+            "bottom": 424,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-iattr",
+            "found": true,
+            "left": 382,
+            "right": 746,
+            "top": 118,
+            "bottom": 385,
+            "clipped": false
+          }
+        ],
+        "detail": {
+          "viewport": {
+            "w": 1920,
+            "h": 1080,
+            "dpr": 1
+          },
+          "docOverflow": 0,
+          "layoutMode": "split",
+          "sheetW": 1600,
+          "canvasW": 1598,
+          "leftW": 520,
+          "rightW": 1078,
+          "overlayScrimVisible": false,
+          "splitCardsFullVis": 17,
+          "splitCardsPartialVis": 1,
+          "subbarEllipsized": false,
+          "subbarClipped": false,
+          "evidenceDensity": "compact",
+          "maxMeasureW": 800,
+          "deltaRight": 354,
+          "measuresCount": 8,
+          "measures": [
+            {
+              "cls": "fte-insp-head.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1517
+            },
+            {
+              "cls": "fte-insp-box.is-stale",
+              "testid": "fte-excl-notice",
+              "w": 800,
+              "right": 1517
+            },
+            {
+              "cls": "fte-kpi-ribbon.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1517
+            },
+            {
+              "cls": "fte-log-card.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1517
+            },
+            {
+              "cls": "fte-compact-meta-pair.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1517
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 446,
+              "right": 1163
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 343,
+              "right": 1517
+            },
+            {
+              "cls": "fte-preview-note.fte-insp-measure",
+              "testid": "fte-preview-notice",
+              "w": 800,
+              "right": 1517
+            }
+          ],
+          "logCardW": 798,
+          "logH": 56,
+          "logScrollOverflowX": 0,
+          "logEmptyH": null,
+          "railBg": "rgba(0, 0, 0, 0)",
+          "activeBg": "rgb(255, 255, 255)",
+          "inactiveTagBorder": null,
+          "inspHeadBtnsClipped": 0,
+          "inspOverflowX": 0
+        },
+        "errors": 0
+      },
+      "1280@125%(1024x576)": {
+        "browse": {
+          "viewport": {
+            "w": 1024,
+            "h": 576,
+            "dpr": 1.25
+          },
+          "docOverflow": 0,
+          "tableScrollOverflow": 0,
+          "tableOverflowPx": 0,
+          "sheetW": 1016,
+          "sheetH": 568,
+          "layoutMode": "browse",
+          "canvasW": 1014,
+          "canvasH": 455,
+          "headerH": 111,
+          "b1H": 36,
+          "b2H": 40,
+          "b3H": 34,
+          "footerH": 40,
+          "tableAreaH": 384,
+          "tablePctVh": 66.7,
+          "headers": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "rowCount": 50,
+          "fullVis": 5,
+          "partialVis": 1,
+          "visEq": 6.2,
+          "avgRowH": 57.5,
+          "statusWrapped": 0,
+          "mixedTagLines": 0,
+          "maxL": 1,
+          "maxC": 1,
+          "overflowRows": 0,
+          "avgExecDelta": 468,
+          "avgTitleGap": 148,
+          "sortOpts": [
+            {
+              "value": "startTime_desc",
+              "label": "Newest first",
+              "disabled": false
+            },
+            {
+              "value": "startTime_asc",
+              "label": "Oldest first (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_asc",
+              "label": "Name A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_desc",
+              "label": "Name Z–A (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_asc",
+              "label": "Status A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_desc",
+              "label": "Status Z–A (pending verification)",
+              "disabled": true
+            }
+          ],
+          "trailingOrphanAnd": false,
+          "summaryText": "1–50 of 2,000 · 200/508 launches",
+          "pageInfoText": "Page 1 · 1–50",
+          "covBadgeText": "200 / 508 launches",
+          "covBadgeClass": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Covered 200 of 508 matching completed launches due to session cap or URL budget.",
+          "capBadgeText": ""
+        },
+        "popoversClipped": [],
+        "popovers": [
+          {
+            "pill": "fte-pill-status",
+            "found": true,
+            "left": 14,
+            "right": 306,
+            "top": 116,
+            "bottom": 267,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-window",
+            "found": true,
+            "left": 98,
+            "right": 390,
+            "top": 116,
+            "bottom": 263,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-lattr",
+            "found": true,
+            "left": 176,
+            "right": 540,
+            "top": 116,
+            "bottom": 422,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-iattr",
+            "found": true,
+            "left": 262,
+            "right": 626,
+            "top": 116,
+            "bottom": 383,
+            "clipped": false
+          }
+        ],
+        "detail": {
+          "viewport": {
+            "w": 1024,
+            "h": 576,
+            "dpr": 1.25
+          },
+          "docOverflow": 0,
+          "layoutMode": "overlay",
+          "sheetW": 1016,
+          "canvasW": 1014,
+          "leftW": 1014,
+          "rightW": 760,
+          "overlayScrimVisible": true,
+          "splitCardsFullVis": 0,
+          "splitCardsPartialVis": 0,
+          "subbarEllipsized": false,
+          "subbarClipped": false,
+          "evidenceDensity": "compact",
+          "maxMeasureW": 702,
+          "deltaRight": 0,
+          "measuresCount": 7,
+          "measures": [
+            {
+              "cls": "fte-insp-head.fte-insp-measure",
+              "testid": null,
+              "w": 702,
+              "right": 990
+            },
+            {
+              "cls": "fte-insp-box.is-stale",
+              "testid": "fte-excl-notice",
+              "w": 702,
+              "right": 990
+            },
+            {
+              "cls": "fte-kpi-ribbon.fte-insp-measure",
+              "testid": null,
+              "w": 702,
+              "right": 990
+            },
+            {
+              "cls": "fte-log-card.fte-insp-measure",
+              "testid": null,
+              "w": 702,
+              "right": 990
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 702,
+              "right": 990
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 702,
+              "right": 990
+            },
+            {
+              "cls": "fte-preview-note.fte-insp-measure",
+              "testid": "fte-preview-notice",
+              "w": 702,
+              "right": 990
+            }
+          ],
+          "logCardW": 700,
+          "logH": 56,
+          "logScrollOverflowX": 0,
+          "logEmptyH": null,
+          "railBg": null,
+          "activeBg": null,
+          "inactiveTagBorder": null,
+          "inspHeadBtnsClipped": 0,
+          "inspOverflowX": 0
+        },
+        "errors": 0
+      },
+      "1440@125%(1152x720)": {
+        "browse": {
+          "viewport": {
+            "w": 1152,
+            "h": 720,
+            "dpr": 1.25
+          },
+          "docOverflow": 0,
+          "tableScrollOverflow": 0,
+          "tableOverflowPx": 0,
+          "sheetW": 1112,
+          "sheetH": 700,
+          "layoutMode": "browse",
+          "canvasW": 1110,
+          "canvasH": 587,
+          "headerH": 111,
+          "b1H": 36,
+          "b2H": 40,
+          "b3H": 34,
+          "footerH": 40,
+          "tableAreaH": 516,
+          "tablePctVh": 71.7,
+          "headers": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "rowCount": 50,
+          "fullVis": 8,
+          "partialVis": 1,
+          "visEq": 8.59,
+          "avgRowH": 56.9,
+          "statusWrapped": 0,
+          "mixedTagLines": 0,
+          "maxL": 1,
+          "maxC": 1,
+          "overflowRows": 0,
+          "avgExecDelta": 518,
+          "avgTitleGap": 166,
+          "sortOpts": [
+            {
+              "value": "startTime_desc",
+              "label": "Newest first",
+              "disabled": false
+            },
+            {
+              "value": "startTime_asc",
+              "label": "Oldest first (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_asc",
+              "label": "Name A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_desc",
+              "label": "Name Z–A (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_asc",
+              "label": "Status A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_desc",
+              "label": "Status Z–A (pending verification)",
+              "disabled": true
+            }
+          ],
+          "trailingOrphanAnd": false,
+          "summaryText": "1–50 of 2,000 · 200/508 launches",
+          "pageInfoText": "Page 1 · 1–50",
+          "covBadgeText": "200 / 508 launches",
+          "covBadgeClass": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Covered 200 of 508 matching completed launches due to session cap or URL budget.",
+          "capBadgeText": ""
+        },
+        "popoversClipped": [],
+        "popovers": [
+          {
+            "pill": "fte-pill-status",
+            "found": true,
+            "left": 34,
+            "right": 326,
+            "top": 122,
+            "bottom": 273,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-window",
+            "found": true,
+            "left": 118,
+            "right": 410,
+            "top": 122,
+            "bottom": 269,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-lattr",
+            "found": true,
+            "left": 196,
+            "right": 560,
+            "top": 122,
+            "bottom": 428,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-iattr",
+            "found": true,
+            "left": 283,
+            "right": 647,
+            "top": 122,
+            "bottom": 389,
+            "clipped": false
+          }
+        ],
+        "detail": {
+          "viewport": {
+            "w": 1152,
+            "h": 720,
+            "dpr": 1.25
+          },
+          "docOverflow": 0,
+          "layoutMode": "overlay",
+          "sheetW": 1112,
+          "canvasW": 1110,
+          "leftW": 1110,
+          "rightW": 760,
+          "overlayScrimVisible": true,
+          "splitCardsFullVis": 0,
+          "splitCardsPartialVis": 0,
+          "subbarEllipsized": false,
+          "subbarClipped": false,
+          "evidenceDensity": "compact",
+          "maxMeasureW": 695,
+          "deltaRight": 0,
+          "measuresCount": 7,
+          "measures": [
+            {
+              "cls": "fte-insp-head.fte-insp-measure",
+              "testid": null,
+              "w": 695,
+              "right": 1099
+            },
+            {
+              "cls": "fte-insp-box.is-stale",
+              "testid": "fte-excl-notice",
+              "w": 695,
+              "right": 1099
+            },
+            {
+              "cls": "fte-kpi-ribbon.fte-insp-measure",
+              "testid": null,
+              "w": 695,
+              "right": 1099
+            },
+            {
+              "cls": "fte-log-card.fte-insp-measure",
+              "testid": null,
+              "w": 695,
+              "right": 1099
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 695,
+              "right": 1099
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 695,
+              "right": 1099
+            },
+            {
+              "cls": "fte-preview-note.fte-insp-measure",
+              "testid": "fte-preview-notice",
+              "w": 695,
+              "right": 1099
+            }
+          ],
+          "logCardW": 693,
+          "logH": 56,
+          "logScrollOverflowX": 0,
+          "logEmptyH": null,
+          "railBg": null,
+          "activeBg": null,
+          "inactiveTagBorder": null,
+          "inspHeadBtnsClipped": 0,
+          "inspOverflowX": 0
+        },
+        "errors": 0
+      },
+      "1920@125%(1536x864)": {
+        "browse": {
+          "viewport": {
+            "w": 1536,
+            "h": 864,
+            "dpr": 1.25
+          },
+          "docOverflow": 0,
+          "tableScrollOverflow": 0,
+          "tableOverflowPx": 0,
+          "sheetW": 1482,
+          "sheetH": 844,
+          "layoutMode": "browse",
+          "canvasW": 1480,
+          "canvasH": 731,
+          "headerH": 111,
+          "b1H": 36,
+          "b2H": 40,
+          "b3H": 34,
+          "footerH": 40,
+          "tableAreaH": 660,
+          "tablePctVh": 76.4,
+          "headers": [
+            "Scenario",
+            "Status",
+            "Executed",
+            "Launch",
+            "Differentiating tags",
+            "RP"
+          ],
+          "rowCount": 50,
+          "fullVis": 14,
+          "partialVis": 1,
+          "visEq": 14.15,
+          "avgRowH": 44.7,
+          "statusWrapped": 0,
+          "mixedTagLines": 0,
+          "maxL": 2,
+          "maxC": 2,
+          "overflowRows": 0,
+          "avgExecDelta": 701,
+          "avgTitleGap": 304,
+          "sortOpts": [
+            {
+              "value": "startTime_desc",
+              "label": "Newest first",
+              "disabled": false
+            },
+            {
+              "value": "startTime_asc",
+              "label": "Oldest first (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_asc",
+              "label": "Name A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "name_desc",
+              "label": "Name Z–A (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_asc",
+              "label": "Status A–Z (pending verification)",
+              "disabled": true
+            },
+            {
+              "value": "status_desc",
+              "label": "Status Z–A (pending verification)",
+              "disabled": true
+            }
+          ],
+          "trailingOrphanAnd": false,
+          "summaryText": "1–50 of 2,000 · 200/508 launches",
+          "pageInfoText": "Page 1 · 1–50",
+          "covBadgeText": "200 / 508 launches",
+          "covBadgeClass": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Covered 200 of 508 matching completed launches due to session cap or URL budget.",
+          "capBadgeText": ""
+        },
+        "popoversClipped": [],
+        "popovers": [
+          {
+            "pill": "fte-pill-status",
+            "found": true,
+            "left": 41,
+            "right": 333,
+            "top": 122,
+            "bottom": 273,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-window",
+            "found": true,
+            "left": 125,
+            "right": 417,
+            "top": 121,
+            "bottom": 269,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-lattr",
+            "found": true,
+            "left": 203,
+            "right": 567,
+            "top": 121,
+            "bottom": 427,
+            "clipped": false
+          },
+          {
+            "pill": "fte-pill-iattr",
+            "found": true,
+            "left": 289,
+            "right": 653,
+            "top": 121,
+            "bottom": 388,
+            "clipped": false
+          }
+        ],
+        "detail": {
+          "viewport": {
+            "w": 1536,
+            "h": 864,
+            "dpr": 1.25
+          },
+          "docOverflow": 0,
+          "layoutMode": "split",
+          "sheetW": 1475,
+          "canvasW": 1473,
+          "leftW": 520,
+          "rightW": 953,
+          "overlayScrimVisible": false,
+          "splitCardsFullVis": 13,
+          "splitCardsPartialVis": 1,
+          "subbarEllipsized": false,
+          "subbarClipped": false,
+          "evidenceDensity": "compact",
+          "maxMeasureW": 800,
+          "deltaRight": 354,
+          "measuresCount": 8,
+          "measures": [
+            {
+              "cls": "fte-insp-head.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1388
+            },
+            {
+              "cls": "fte-insp-box.is-stale",
+              "testid": "fte-excl-notice",
+              "w": 800,
+              "right": 1388
+            },
+            {
+              "cls": "fte-kpi-ribbon.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1388
+            },
+            {
+              "cls": "fte-log-card.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1388
+            },
+            {
+              "cls": "fte-compact-meta-pair.fte-insp-measure",
+              "testid": null,
+              "w": 800,
+              "right": 1388
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 446,
+              "right": 1034
+            },
+            {
+              "cls": "fte-insp-box.fte-insp-measure",
+              "testid": null,
+              "w": 343,
+              "right": 1388
+            },
+            {
+              "cls": "fte-preview-note.fte-insp-measure",
+              "testid": "fte-preview-notice",
+              "w": 800,
+              "right": 1388
+            }
+          ],
+          "logCardW": 798,
+          "logH": 56,
+          "logScrollOverflowX": 0,
+          "logEmptyH": null,
+          "railBg": "rgba(0, 0, 0, 0)",
+          "activeBg": "rgb(255, 255, 255)",
+          "inactiveTagBorder": null,
+          "inspHeadBtnsClipped": 0,
+          "inspOverflowX": 0
+        },
+        "errors": 0
+      }
+    },
+    "dynamicResizeHysteresis": {
+      "steps": [
+        {
+          "vw": 1440,
+          "canvasW": 1380,
+          "mode": "split"
+        },
+        {
+          "vw": 1170,
+          "canvasW": 1121,
+          "mode": "split"
+        },
+        {
+          "vw": 1080,
+          "canvasW": 1040,
+          "mode": "overlay"
+        },
+        {
+          "vw": 1170,
+          "canvasW": 1127,
+          "mode": "overlay"
+        },
+        {
+          "vw": 1440,
+          "canvasW": 1380,
+          "mode": "split"
+        }
+      ],
+      "zeroExtraRequests": true,
+      "selectedPreserved": true,
+      "draftPreserved": true,
+      "scrollAfterReturn": 160,
+      "scrollDeltaPx": 0
+    }
+  },
+  "suite6_embeddedRpIframe": {
+    "liveIframeFound": false,
+    "triedUrls": [
+      "http://rp-2607.localhost:18080/ui/#qi-fte-poc/plugin/project-quality",
+      "http://rp-2607.localhost:18080/ui/#qi-fte-poc/plugin/portfolio"
+    ],
+    "iframeInfo": null,
+    "simulated1080x720": {
+      "note": "Simulates 1280×720 host minus 200px expanded ReportPortal sidebar",
+      "canvasW": 1040,
+      "layoutMode": "overlay",
+      "overlayW": 760,
+      "docOverflow": 0
+    },
+    "rpPageTitle": "Report Portal"
+  },
+  "suite7_localeThemeDensityA11y": {
+    "combos": [
+      {
+        "locale": "en",
+        "theme": "light",
+        "density": "compact",
+        "htmlLang": "en",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 44.7,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 of ≤2,000 · 200 launches",
+        "errors": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "density": "comfortable",
+        "htmlLang": "en",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 53.8,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 of ≤2,000 · 200 launches",
+        "errors": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "density": "compact",
+        "htmlLang": "en",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 44.7,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 of ≤2,000 · 200 launches",
+        "errors": 2
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "density": "comfortable",
+        "htmlLang": "en",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 53.8,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 of ≤2,000 · 200 launches",
+        "errors": 0
+      },
+      {
+        "locale": "zh-CN",
+        "theme": "light",
+        "density": "compact",
+        "htmlLang": "zh-CN",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 44.7,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次运行",
+        "errors": 0
+      },
+      {
+        "locale": "zh-CN",
+        "theme": "light",
+        "density": "comfortable",
+        "htmlLang": "zh-CN",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 53.8,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次运行",
+        "errors": 0
+      },
+      {
+        "locale": "zh-CN",
+        "theme": "dark",
+        "density": "compact",
+        "htmlLang": "zh-CN",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 44.7,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次运行",
+        "errors": 0
+      },
+      {
+        "locale": "zh-CN",
+        "theme": "dark",
+        "density": "comfortable",
+        "htmlLang": "zh-CN",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 53.8,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次运行",
+        "errors": 0
+      },
+      {
+        "locale": "zh-TW",
+        "theme": "light",
+        "density": "compact",
+        "htmlLang": "zh-HK",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 44.7,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次運行",
+        "errors": 2
+      },
+      {
+        "locale": "zh-TW",
+        "theme": "light",
+        "density": "comfortable",
+        "htmlLang": "zh-HK",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 53.8,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次運行",
+        "errors": 2
+      },
+      {
+        "locale": "zh-TW",
+        "theme": "dark",
+        "density": "compact",
+        "htmlLang": "zh-HK",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 44.7,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次運行",
+        "errors": 2
+      },
+      {
+        "locale": "zh-TW",
+        "theme": "dark",
+        "density": "comfortable",
+        "htmlLang": "zh-HK",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "avgRowH": 53.8,
+        "statusWrapped": 0,
+        "subbarEllipsized": false,
+        "subbarClipped": false,
+        "inspHeadBtnsClipped": 0,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObjObj": false,
+        "hasUndefined": false,
+        "summaryText": "1–50 / ≤2,000 · 200 次運行",
+        "errors": 0
+      }
+    ],
+    "lightContrast": [
+      {
+        "name": "browse_item_id_ink4",
+        "found": true,
+        "text": "#53297",
+        "fontSize": 10,
+        "fontWeight": "400",
+        "fg": "rgb(95,113,133)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 5.02,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "browse_tcid_ink3",
+        "found": true,
+        "text": "TC-FX_FWD-074",
+        "fontSize": 10.5,
+        "fontWeight": "400",
+        "fg": "rgb(80,98,118)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 6.27,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "browse_row_tag_launch",
+        "found": true,
+        "text": "pf.env:uat",
+        "fontSize": 10,
+        "fontWeight": "610",
+        "fg": "rgb(31,68,104)",
+        "bg": "rgb(237,243,249)",
+        "ratio": 9.01,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "browse_row_tag_case",
+        "found": true,
+        "text": "instrument_type:FX_FWD",
+        "fontSize": 10,
+        "fontWeight": "400",
+        "fg": "rgb(78,56,109)",
+        "bg": "rgb(243,239,249)",
+        "ratio": 8.78,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "dialog_title",
+        "found": true,
+        "text": "Find test executions",
+        "fontSize": 13,
+        "fontWeight": "680",
+        "fg": "rgb(22,35,51)",
+        "bg": "rgb(250,250,248)",
+        "ratio": 15.2,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "project_pill",
+        "found": true,
+        "text": "qi-fte-poc",
+        "fontSize": 11,
+        "fontWeight": "620",
+        "fg": "rgb(22,35,51)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 15.88,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "context_strip",
+        "found": true,
+        "text": "Dashboard preserved · #4294",
+        "fontSize": 11,
+        "fontWeight": "600",
+        "fg": "rgb(36,101,75)",
+        "bg": "rgb(229,235,231)",
+        "ratio": 5.72,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "search_btn",
+        "found": true,
+        "text": "Search",
+        "fontSize": 12,
+        "fontWeight": "620",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(23,38,56)",
+        "ratio": 15.32,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "close_btn",
+        "found": true,
+        "text": "",
+        "fontSize": 11,
+        "fontWeight": "560",
+        "fg": "rgb(76,94,114)",
+        "bg": "rgb(250,250,248)",
+        "ratio": 6.38,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "dirty_indicator",
+        "found": true,
+        "text": "Draft",
+        "fontSize": 10.5,
+        "fontWeight": "660",
+        "fg": "rgb(120,82,20)",
+        "bg": "rgb(251,246,235)",
+        "ratio": 6.46,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "summary_text",
+        "found": true,
+        "text": "1–50 of ≤2,000",
+        "fontSize": 11.5,
+        "fontWeight": "630",
+        "fg": "rgb(22,35,51)",
+        "bg": "rgb(250,250,248)",
+        "ratio": 15.2,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "coverage_badge",
+        "found": true,
+        "text": "Verifying",
+        "fontSize": 10,
+        "fontWeight": "620",
+        "fg": "rgb(45,77,112)",
+        "bg": "rgb(235,238,238)",
+        "ratio": 7.45,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "partial_cap_badge",
+        "found": false
+      },
+      {
+        "name": "launch_or_chip",
+        "found": true,
+        "text": "sit×",
+        "fontSize": 10.5,
+        "fontWeight": "660",
+        "fg": "rgb(31,68,104)",
+        "bg": "rgb(237,243,249)",
+        "ratio": 9.01,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "launch_or_kw",
+        "found": true,
+        "text": "OR",
+        "fontSize": 9,
+        "fontWeight": "760",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(39,78,117)",
+        "ratio": 8.63,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "case_chip_text",
+        "found": true,
+        "text": "priority:p2",
+        "fontSize": 10.5,
+        "fontWeight": "400",
+        "fg": "rgb(78,56,109)",
+        "bg": "rgb(243,239,249)",
+        "ratio": 8.78,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_launch",
+        "found": true,
+        "text": "pf.env:uat",
+        "fontSize": 9.5,
+        "fontWeight": "610",
+        "fg": "rgb(31,68,104)",
+        "bg": "rgb(237,243,249)",
+        "ratio": 9.01,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_launch_lvl",
+        "found": true,
+        "text": "L",
+        "fontSize": 8.5,
+        "fontWeight": "700",
+        "fg": "rgb(31,68,104)",
+        "bg": "rgb(237,243,249)",
+        "ratio": 9.01,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_case",
+        "found": true,
+        "text": "instrument_type:FX_FWD",
+        "fontSize": 9.5,
+        "fontWeight": "400",
+        "fg": "rgb(78,56,109)",
+        "bg": "rgb(243,239,249)",
+        "ratio": 8.78,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_case_lvl",
+        "found": true,
+        "text": "C",
+        "fontSize": 8.5,
+        "fontWeight": "700",
+        "fg": "rgb(78,56,109)",
+        "bg": "rgb(243,239,249)",
+        "ratio": 8.78,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "and_sep",
+        "found": true,
+        "text": "AND",
+        "fontSize": 9,
+        "fontWeight": "700",
+        "fg": "rgb(80,98,118)",
+        "bg": "rgb(250,250,248)",
+        "ratio": 6,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "status_pill",
+        "found": true,
+        "text": "Failed",
+        "fontSize": 10,
+        "fontWeight": "620",
+        "fg": "rgb(150,60,53)",
+        "bg": "rgb(245,237,236)",
+        "ratio": 6.07,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "item_id_ink4",
+        "found": false
+      },
+      {
+        "name": "tcid_ink3",
+        "found": true,
+        "text": "TC-FX_FWD-074",
+        "fontSize": 10.5,
+        "fontWeight": "400",
+        "fg": "rgb(80,98,118)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 6.27,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "muted_ink3_meta",
+        "found": true,
+        "text": "Page 1 · Row 1",
+        "fontSize": 11,
+        "fontWeight": "600",
+        "fg": "rgb(80,98,118)",
+        "bg": "rgb(250,250,248)",
+        "ratio": 6,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "inspector_title",
+        "found": true,
+        "text": "Trigger circuit breaker threshol",
+        "fontSize": 16,
+        "fontWeight": "680",
+        "fg": "rgb(22,35,51)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 15.88,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "inspector_identity",
+        "found": true,
+        "text": "qi-fte-poc·launch=4294·item=5329",
+        "fontSize": 11,
+        "fontWeight": "400",
+        "fg": "rgb(80,98,118)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 6.27,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "log_body_text",
+        "found": true,
+        "text": "[ERROR] 14:48:16AssertionError: ",
+        "fontSize": 11.5,
+        "fontWeight": "400",
+        "fg": "rgb(220,230,240)",
+        "bg": "rgb(20,32,45)",
+        "ratio": 13.04,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "log_ts_muted",
+        "found": true,
+        "text": "[ERROR] 14:48:16",
+        "fontSize": 11.5,
+        "fontWeight": "400",
+        "fg": "rgb(152,174,198)",
+        "bg": "rgb(20,32,45)",
+        "ratio": 7.22,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "page_info",
+        "found": true,
+        "text": "1–50",
+        "fontSize": 11.5,
+        "fontWeight": "580",
+        "fg": "rgb(76,94,114)",
+        "bg": "rgb(250,250,248)",
+        "ratio": 6.38,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "back_btn",
+        "found": true,
+        "text": "Back to search results",
+        "fontSize": 11,
+        "fontWeight": "560",
+        "fg": "rgb(22,35,51)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 15.88,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "rp_link",
+        "found": true,
+        "text": "Open item in ReportPortal (opens",
+        "fontSize": 11.5,
+        "fontWeight": "560",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(23,38,56)",
+        "ratio": 15.32,
+        "threshold": 4.5,
+        "pass": true
+      }
+    ],
+    "darkContrast": [
+      {
+        "name": "browse_item_id_ink4",
+        "found": true,
+        "text": "#53297",
+        "fontSize": 10,
+        "fontWeight": "400",
+        "fg": "rgb(124,145,168)",
+        "bg": "rgb(17,24,34)",
+        "ratio": 5.5,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "browse_tcid_ink3",
+        "found": true,
+        "text": "TC-FX_FWD-074",
+        "fontSize": 10.5,
+        "fontWeight": "400",
+        "fg": "rgb(144,164,187)",
+        "bg": "rgb(17,24,34)",
+        "ratio": 6.97,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "browse_row_tag_launch",
+        "found": true,
+        "text": "pf.env:uat",
+        "fontSize": 10,
+        "fontWeight": "610",
+        "fg": "rgb(164,200,239)",
+        "bg": "rgb(26,41,59)",
+        "ratio": 8.52,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "browse_row_tag_case",
+        "found": true,
+        "text": "instrument_type:FX_FWD",
+        "fontSize": 10,
+        "fontWeight": "400",
+        "fg": "rgb(212,190,244)",
+        "bg": "rgb(40,40,63)",
+        "ratio": 8.5,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "dialog_title",
+        "found": true,
+        "text": "Find test executions",
+        "fontSize": 13,
+        "fontWeight": "680",
+        "fg": "rgb(232,238,245)",
+        "bg": "rgb(22,31,44)",
+        "ratio": 14.2,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "project_pill",
+        "found": true,
+        "text": "qi-fte-poc",
+        "fontSize": 11,
+        "fontWeight": "620",
+        "fg": "rgb(232,238,245)",
+        "bg": "rgb(17,24,34)",
+        "ratio": 15.27,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "context_strip",
+        "found": true,
+        "text": "Dashboard preserved · #4294",
+        "fontSize": 11,
+        "fontWeight": "600",
+        "fg": "rgb(107,196,150)",
+        "bg": "rgb(32,51,57)",
+        "ratio": 6.26,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "search_btn",
+        "found": true,
+        "text": "Search",
+        "fontSize": 12,
+        "fontWeight": "620",
+        "fg": "rgb(243,247,252)",
+        "bg": "rgb(46,86,132)",
+        "ratio": 7.02,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "close_btn",
+        "found": true,
+        "text": "",
+        "fontSize": 11,
+        "fontWeight": "560",
+        "fg": "rgb(178,193,210)",
+        "bg": "rgb(22,31,44)",
+        "ratio": 9.04,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "dirty_indicator",
+        "found": true,
+        "text": "Draft",
+        "fontSize": 10.5,
+        "fontWeight": "660",
+        "fg": "rgb(239,198,120)",
+        "bg": "rgb(47,49,51)",
+        "ratio": 8.07,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "summary_text",
+        "found": true,
+        "text": "1–50 of ≤2,000",
+        "fontSize": 11.5,
+        "fontWeight": "630",
+        "fg": "rgb(232,238,245)",
+        "bg": "rgb(22,31,44)",
+        "ratio": 14.2,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "coverage_badge",
+        "found": true,
+        "text": "Verifying",
+        "fontSize": 10,
+        "fontWeight": "620",
+        "fg": "rgb(140,183,228)",
+        "bg": "rgb(34,47,65)",
+        "ratio": 6.42,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "partial_cap_badge",
+        "found": false
+      },
+      {
+        "name": "launch_or_chip",
+        "found": true,
+        "text": "sit×",
+        "fontSize": 10.5,
+        "fontWeight": "660",
+        "fg": "rgb(164,200,239)",
+        "bg": "rgb(30,47,67)",
+        "ratio": 7.87,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "launch_or_kw",
+        "found": true,
+        "text": "OR",
+        "fontSize": 9,
+        "fontWeight": "760",
+        "fg": "rgb(238,245,252)",
+        "bg": "rgb(46,88,133)",
+        "ratio": 6.7,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "case_chip_text",
+        "found": true,
+        "text": "priority:p2",
+        "fontSize": 10.5,
+        "fontWeight": "400",
+        "fg": "rgb(212,190,244)",
+        "bg": "rgb(45,46,72)",
+        "ratio": 7.84,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_launch",
+        "found": true,
+        "text": "pf.env:uat",
+        "fontSize": 9.5,
+        "fontWeight": "610",
+        "fg": "rgb(164,200,239)",
+        "bg": "rgb(26,41,59)",
+        "ratio": 8.52,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_launch_lvl",
+        "found": true,
+        "text": "L",
+        "fontSize": 8.5,
+        "fontWeight": "700",
+        "fg": "rgb(164,200,239)",
+        "bg": "rgb(26,41,59)",
+        "ratio": 8.52,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_case",
+        "found": true,
+        "text": "instrument_type:FX_FWD",
+        "fontSize": 9.5,
+        "fontWeight": "400",
+        "fg": "rgb(212,190,244)",
+        "bg": "rgb(40,40,63)",
+        "ratio": 8.5,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "row_tag_case_lvl",
+        "found": true,
+        "text": "C",
+        "fontSize": 8.5,
+        "fontWeight": "700",
+        "fg": "rgb(212,190,244)",
+        "bg": "rgb(40,40,63)",
+        "ratio": 8.5,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "and_sep",
+        "found": true,
+        "text": "AND",
+        "fontSize": 9,
+        "fontWeight": "700",
+        "fg": "rgb(144,164,187)",
+        "bg": "rgb(22,31,44)",
+        "ratio": 6.49,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "status_pill",
+        "found": true,
+        "text": "Failed",
+        "fontSize": 10,
+        "fontWeight": "620",
+        "fg": "rgb(243,149,140)",
+        "bg": "rgb(46,37,44)",
+        "ratio": 6.7,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "item_id_ink4",
+        "found": false
+      },
+      {
+        "name": "tcid_ink3",
+        "found": true,
+        "text": "TC-FX_FWD-074",
+        "fontSize": 10.5,
+        "fontWeight": "400",
+        "fg": "rgb(144,164,187)",
+        "bg": "rgb(17,24,34)",
+        "ratio": 6.97,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "muted_ink3_meta",
+        "found": true,
+        "text": "Page 1 · Row 1",
+        "fontSize": 11,
+        "fontWeight": "600",
+        "fg": "rgb(144,164,187)",
+        "bg": "rgb(22,31,44)",
+        "ratio": 6.49,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "inspector_title",
+        "found": true,
+        "text": "Trigger circuit breaker threshol",
+        "fontSize": 16,
+        "fontWeight": "680",
+        "fg": "rgb(232,238,245)",
+        "bg": "rgb(17,24,34)",
+        "ratio": 15.27,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "inspector_identity",
+        "found": true,
+        "text": "qi-fte-poc·launch=4294·item=5329",
+        "fontSize": 11,
+        "fontWeight": "400",
+        "fg": "rgb(144,164,187)",
+        "bg": "rgb(17,24,34)",
+        "ratio": 6.97,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "log_body_text",
+        "found": true,
+        "text": "[ERROR] 14:48:16AssertionError: ",
+        "fontSize": 11.5,
+        "fontWeight": "400",
+        "fg": "rgb(220,230,240)",
+        "bg": "rgb(9,14,21)",
+        "ratio": 15.31,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "log_ts_muted",
+        "found": true,
+        "text": "[ERROR] 14:48:16",
+        "fontSize": 11.5,
+        "fontWeight": "400",
+        "fg": "rgb(142,164,188)",
+        "bg": "rgb(9,14,21)",
+        "ratio": 7.54,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "page_info",
+        "found": true,
+        "text": "1–50",
+        "fontSize": 11.5,
+        "fontWeight": "580",
+        "fg": "rgb(178,193,210)",
+        "bg": "rgb(22,31,44)",
+        "ratio": 9.04,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "back_btn",
+        "found": true,
+        "text": "Back to search results",
+        "fontSize": 11,
+        "fontWeight": "560",
+        "fg": "rgb(232,238,245)",
+        "bg": "rgb(17,24,34)",
+        "ratio": 15.27,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "rp_link",
+        "found": true,
+        "text": "Open item in ReportPortal (opens",
+        "fontSize": 11.5,
+        "fontWeight": "560",
+        "fg": "rgb(243,247,252)",
+        "bg": "rgb(46,86,132)",
+        "ratio": 7.02,
+        "threshold": 4.5,
+        "pass": true
+      },
+      {
+        "name": "clearing_bounded_badge_dark",
+        "found": true,
+        "text": "Bounded",
+        "fontSize": 10,
+        "fontWeight": "620",
+        "fg": "rgb(231,184,101)",
+        "bg": "rgb(45,45,43)",
+        "ratio": 7.54,
+        "threshold": 4.5,
+        "pass": true
+      }
+    ],
+    "focusTrapResult": {
+      "bounds": {
+        "count": 76,
+        "firstTag": "fte-context-strip",
+        "lastTag": "A"
+      },
+      "afterTab": {
+        "insideDialog": true,
+        "active": "fte-context-strip"
+      },
+      "afterShiftTab": {
+        "insideDialog": true,
+        "active": "A"
+      },
+      "pass": true
+    }
+  },
+  "screenshots": [
+    "rc2_0match_cap_1440.png",
+    "rc2_429_empty_1440.png",
+    "rc2_expand_shortlog_1440.png",
+    "rc2_local_log_ts_1440.png",
+    "rc2_nick_uncapped_1440.png",
+    "rc2_or_status_defect_1440.png",
+    "rc2_rp_iframe_search_1280.png",
+    "rc2_split_upper_cap_1440.png",
+    "s2_clearing_pathd_1440.png",
+    "s2_dark_zhTW_split_1440.png",
+    "s2_def_0match_cap_hidden_1440.png",
+    "s2_def_429_empty_copy_1440.png",
+    "s2_facets_popover_1440.png",
+    "s2_mismatch_banner_fault_1440.png",
+    "s2_mismatch_dark_fault_1440.png",
+    "s2_nick_observed_1440.png",
+    "s2_qifte_browse_1280.png",
+    "s2_qifte_browse_1440.png",
+    "s2_qifte_browse_1920.png",
+    "s2_qifte_compact_vs_rich_1920.png",
+    "s2_qifte_expand_1440.png",
+    "s2_qifte_or_chips_1440.png",
+    "s2_qifte_siblings_div09_1440.png",
+    "s2_qifte_split_1280.png",
+    "s2_qifte_split_1920.png",
+    "s2_qifte_split_p3_1440.png",
+    "s2_risk_flag_off_1440.png",
+    "s2_rp_embedded_iframe_1280.png",
+    "s2_rp_embedded_split_1280.png",
+    "s2_stress_expand_logs_1440.png",
+    "s2_stress_longnames_1440.png",
+    "s2_zhCN_browse_1440.png",
+    "s2_zoom125_1152x720_overlay.png"
+  ],
+  "supplementalProbes": {
+    "note": "Direct follow-up Chrome 158.0.8127.108 read-only diagnostic probes confirming root causes of anomalies observed in primary verify_live_stage2.mjs run.",
+    "caseFacetsWith800msSettle": {
+      "endpoint": "/portfolio/api/projects/qi-fte-poc/executions/facets?source=item&limit=50",
+      "httpStatus": 200,
+      "count": 5,
+      "items": [
+        "component:",
+        "instrument_type:",
+        "layer:",
+        "pf.env:",
+        "priority:"
+      ],
+      "hasCounts": false,
+      "note": "Primary run slept 350ms after focus (shorter than 160ms debounce + ~250ms BFF RTT); clicking + 800ms displays all 5 separated item-own sample keys with Sample keys · no counts header."
+    },
+    "clean429RowPreservation": {
+      "baseRows": 50,
+      "rowsAfter429": 50,
+      "retryBtnDisabledDuringCountdown": true,
+      "banner": "Search service is busy. Retrying available in 2s — previous results are preserved. Retry ×",
+      "note": "429 preserves 100% of prior rows when executed cleanly; prior 0 count in primary Suite 3 was caused by DEF-S2-002 (header Cancel button silently re-submitting slow_cancel_probe after unroute)."
+    },
+    "defS2_002_headerCancelResubmit": {
+      "reproduced": true,
+      "searchReqsBeforeHeaderCancel": 1,
+      "searchReqsAfterHeaderCancel": 2,
+      "cancelBtnStillVisible": true,
+      "loadingBarStillVisible": true,
+      "bannerAfterHeaderCancel": null,
+      "loadingBarInlineCancelWorks": true,
+      "searchReqsAfterInlineCancel": 2,
+      "loadingBarAfterInlineCancel": false,
+      "bannerAfterInlineCancel": "Search cancelled. Previous results remain visible.",
+      "rootCause": "ExecutionSearchModal.tsx:2587-2610 lacks React key on button ternary inside <form>; React recycles DOM <button> node mutating type=\"button\" -> type=\"submit\" during click, causing Blink to fire form submit immediately."
+    },
+    "realDiv09DuplicateSiblings": {
+      "query": "mode=testCaseId, testCaseId=TC-DUP-001, window=90d, project=qi-fte-poc",
+      "rowsReturned": 50,
+      "pageDuplicateInLaunchTrueCount": 50,
+      "browseDupBadge": "2× ID",
+      "panelVisible": true,
+      "panelText": "2 ROWS SHARE THIS TESTCASEID IN LAUNCH #4299 (THIS PAGE) ● #53561 · Failed 3.8s Viewing #53557 · Passed 0.7s View On this page only — full-launch duplicate check omitted in fast preview.",
+      "identityBefore": "qi-fte-poc·launch=4299·item=53561·TC-DUP-001",
+      "identityAfterJump": "qi-fte-poc·launch=4299·item=53557·TC-DUP-001",
+      "jumpedToSibling": true,
+      "screenshot": "s2_qifte_siblings_div09_1440.png"
+    },
+    "liveEmbeddedReportPortalIframe": {
+      "rpUrl": "http://rp-2607.localhost:18080/ui/#qi-fte-poc/plugin/project-quality",
+      "iframeFound": true,
+      "iframeSrc": "http://rp-2607.localhost:18080/portfolio/?embed=rp&app=project",
+      "iframeSandboxAttr": "allow-same-origin allow-scripts allow-popups",
+      "host1280x720": {
+        "sidebarW": 56,
+        "iframeW": 1224,
+        "iframeH": 720,
+        "canvasW": 1175,
+        "modeViaQuickCta": "split",
+        "canvasWInSplit": 1173
+      },
+      "host1440x900": {
+        "sidebarW": 56,
+        "iframeW": 1384,
+        "iframeH": 900,
+        "canvasW": 1334
+      },
+      "shortcuts": {
+        "shiftEnterOpened": true,
+        "altShiftFOpened": true,
+        "escClosed": true
+      },
+      "defS2_001_sandboxFormBlock": {
+        "reproduced": true,
+        "consoleError": "Blocked form submission to '' because the form's frame is sandboxed and the 'allow-forms' permission is not set.",
+        "blockedOnEnterCount": 1,
+        "blockedOnSearchClickCount": 2,
+        "quickCtaTypeButtonWorked": true,
+        "quickCtaRows": 50,
+        "screenshots": [
+          "s2_rp_embedded_iframe_1280.png",
+          "s2_rp_embedded_split_1280.png"
+        ]
+      }
+    }
+  },
+  "noteOnSplitCardsSelector": "In suite5_viewportZoomMatrix.viewports[*].detail.splitCardsFullVis, [data-testid^=\"fte-row-\"] matched both the card container (fte-row-*) and its inner title button (fte-row-link-*), doubling the raw count. Visually verified actual card counts from PNGs: 1280×720 = 4+1, 1440×900 = 6+1/7, 1728×1117 & 1920×1080 = 8+1, 1536×864 = 6+1.",
+  "rc2Reverification": {
+    "meta": {
+      "release": "rp-portfolio:0.6.0-rc2",
+      "helmRev": 26,
+      "pod": "rp-portfolio-c6c4f8998-29cxt",
+      "searchMaxLaunches": 50,
+      "abortDrainHoldHeavyMs": 8000,
+      "timestamp": "2026-12-06T15:54:45.646Z",
+      "nodeVersion": "v22.14.0",
+      "chromeVersion": "158.0.8127.108",
+      "hostTimezone": "Asia/Shanghai",
+      "secretsPersisted": false,
+      "readOnly": true,
+      "live429EventsObserved": [
+        {
+          "url": "http://rp-2607.localhost:18080/portfolio/api/projects/qi-fte-poc/executions/search?window=30d&windowExplicit=true&lattr=pf.env%3Asit&lattr=pf.env%3Auat&status=PASSED&status=FAILED&issueType=ti001&issueType=pb001&sort=startTime_desc&pageSize=50&page=1",
+          "retryAfter": 3,
+          "attempt": 1
+        }
+      ]
+    },
+    "defects": {
+      "DEF-S2-001": {
+        "status": "VERIFIED_FIXED",
+        "iframeMeta": {
+          "src": "http://rp-2607.localhost:18080/portfolio/?embed=rp&app=project",
+          "sandbox": "allow-same-origin allow-scripts allow-popups",
+          "hasAllowForms": false,
+          "w": 1224,
+          "h": 720,
+          "sidebarW": 56
+        },
+        "modalFormCheck": {
+          "formCount": 0,
+          "submitBtnCount": 0,
+          "searchRoleCount": 1,
+          "searchBtnType": "button",
+          "canvasW": 1179
+        },
+        "enterSubmit": {
+          "httpStatus": 200,
+          "rows": 50,
+          "summary": "1–50 of 248 · 50/539 launches"
+        },
+        "buttonClickSubmit": {
+          "httpStatus": 200,
+          "rows": 50,
+          "summary": "1–50 of 200 · 50/539 launches",
+          "coverage": {
+            "covered": 50,
+            "candidates": 539,
+            "maxCap": 50
+          }
+        },
+        "shortcuts": {
+          "closedByEsc": true,
+          "reopenedShiftEnter": true
+        },
+        "blockedFormErrors": [],
+        "pageErrors": []
+      },
+      "DEF-S2-002": {
+        "status": "VERIFIED_FIXED",
+        "cancelEmpty": {
+          "cancelBtnCount": 0,
+          "searchBtnCount": 1,
+          "loadingBar": false,
+          "banner": "Search cancelled.",
+          "reqsBefore": 1,
+          "reqsAfter": 1,
+          "noDuplicateSubmit": true,
+          "noMisleadingPrevText": true
+        },
+        "cancelNonEmpty": {
+          "cancelBtnCount": 0,
+          "searchBtnCount": 1,
+          "loadingBar": false,
+          "rowsPreserved": 50,
+          "banner": "Search cancelled. Previous results remain visible.",
+          "reqsBefore": 1,
+          "reqsAfter": 1,
+          "noDuplicateSubmit": true
+        }
+      },
+      "DEF-S2-003": {
+        "status": "VERIFIED_FIXED",
+        "backendCoverage": {
+          "covered": 50,
+          "candidates": 539,
+          "reasons": [
+            "launch_cap_exceeded"
+          ]
+        },
+        "ui": {
+          "summary": "0 matches in newest 50 of 539 launches — older launches not searched",
+          "covBadge": "50 / 539 launches",
+          "covBadgeCls": "fte-meta-badge cov-partial",
+          "capBadge": null,
+          "capBadgeCls": null,
+          "emptyTitle": "No matching executions",
+          "emptyBody": "No matching executions 0 matches in the newest 50 of 539 matching launches — older launches were not searched. Narrow the time window, adjust Launch or Case filters, or search an earlier date range to inspect older launches. Reset all"
+        },
+        "badgeContrast": [
+          {
+            "name": "0match_cap_or_cov_badge",
+            "found": true,
+            "text": "50 / 539 launches",
+            "fg": "rgb(120,82,20)",
+            "bg": "rgb(245,239,230)",
+            "ratio": 6.11,
+            "pass": true
+          }
+        ]
+      },
+      "DEF-S2-004": {
+        "status": "VERIFIED_FIXED",
+        "orChipsInfo": {
+          "fullTrackText": "Status: Passed × OR Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C Defect: TI × OR PB ×",
+          "orChipsCount": 3,
+          "orChips": [
+            {
+              "cls": "fte-or-chip fte-or-chip--neutral has-pending",
+              "text": "Status: Passed × OR Failed ×"
+            },
+            {
+              "cls": "fte-or-chip has-pending",
+              "text": "L pf.env: sit × OR uat ×"
+            },
+            {
+              "cls": "fte-or-chip fte-or-chip--case has-pending",
+              "text": "C Defect: TI × OR PB ×"
+            }
+          ],
+          "andCount": 3,
+          "hasPassedAndFailed": false,
+          "hasTiAndPb": false
+        },
+        "afterRemove1Status": "Status: Passed ↺ OR Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C Defect: TI × OR PB ×",
+        "afterRemove1Defect": "Status: Passed ↺ OR Failed × AND Last 30d × AND L pf.env: sit × OR uat × AND C Defect: PB × OR TI ↺",
+        "allOrLight": [
+          {
+            "idx": 0,
+            "cls": "fte-or-chip fte-or-chip--neutral has-pending",
+            "key": {
+              "txt": "Status:",
+              "ratio": 6.38,
+              "pass": true
+            },
+            "val": {
+              "txt": "Passed×",
+              "ratio": 6.46,
+              "pass": true
+            },
+            "kw": {
+              "txt": "OR",
+              "ratio": 6.66,
+              "pass": true
+            }
+          },
+          {
+            "idx": 1,
+            "cls": "fte-or-chip has-pending",
+            "key": {
+              "txt": "pf.env:",
+              "ratio": 9.64,
+              "pass": true
+            },
+            "val": {
+              "txt": "sit×",
+              "ratio": 6.46,
+              "pass": true
+            },
+            "kw": {
+              "txt": "OR",
+              "ratio": 8.63,
+              "pass": true
+            }
+          },
+          {
+            "idx": 2,
+            "cls": "fte-or-chip fte-or-chip--case has-pending",
+            "key": {
+              "txt": "Defect:",
+              "ratio": 9.52,
+              "pass": true
+            },
+            "val": {
+              "txt": "TI×",
+              "ratio": 6.46,
+              "pass": true
+            },
+            "kw": {
+              "txt": "OR",
+              "ratio": 8.18,
+              "pass": true
+            }
+          }
+        ],
+        "allOrDark": [
+          {
+            "idx": 0,
+            "cls": "fte-or-chip fte-or-chip--neutral",
+            "key": {
+              "txt": "Status:",
+              "ratio": 8.21,
+              "pass": true
+            },
+            "val": {
+              "txt": "Passed×",
+              "ratio": 15.27,
+              "pass": true
+            },
+            "kw": {
+              "txt": "OR",
+              "ratio": 9.72,
+              "pass": true
+            }
+          },
+          {
+            "idx": 1,
+            "cls": "fte-or-chip",
+            "key": {
+              "txt": "pf.env:",
+              "ratio": 7.87,
+              "pass": true
+            },
+            "val": {
+              "txt": "sit×",
+              "ratio": 7.87,
+              "pass": true
+            },
+            "kw": {
+              "txt": "OR",
+              "ratio": 6.7,
+              "pass": true
+            }
+          },
+          {
+            "idx": 2,
+            "cls": "fte-or-chip fte-or-chip--case",
+            "key": {
+              "txt": "Defect:",
+              "ratio": 7.84,
+              "pass": true
+            },
+            "val": {
+              "txt": "TI×",
+              "ratio": 7.84,
+              "pass": true
+            },
+            "kw": {
+              "txt": "OR",
+              "ratio": 7.45,
+              "pass": true
+            }
+          }
+        ],
+        "orContrastOk": true
+      },
+      "DEF-S2-005": {
+        "status": "VERIFIED_FIXED",
+        "qifte": {
+          "rawIso": "2026-12-04T16:03:07.861Z",
+          "expectedLocalHms": "00:03:07",
+          "headerLine": "fte-poc-swap_fut-stress-adhoc",
+          "tsText": "[ERROR] 00:03:07",
+          "tsTitle": "2026-12-04T16:03:07.861Z",
+          "ribbonText": null,
+          "density": "compact",
+          "ok": true
+        },
+        "stress": {
+          "rawIso": "2026-12-04T11:35:19.140Z",
+          "expectedLocalHms": "19:35:19",
+          "headerLine": "clearing-ui-stress-regression-20261204-r4",
+          "tsText": "[ERROR] 19:35:19",
+          "tsTitle": "2026-12-04T11:35:19.140Z",
+          "ok": true
+        }
+      },
+      "DEF-S2-006": {
+        "status": "VERIFIED_FIXED",
+        "browseExactSummary": {
+          "summary": "1–50 of 500 · 50/539 launches",
+          "covBadge": "Bounded",
+          "covClass": "fte-meta-badge cov-partial",
+          "capBadge": null,
+          "backendCov": {
+            "covered": 50,
+            "candidates": 539,
+            "maxCap": 50,
+            "accuracy": "exact_within_bounds"
+          }
+        },
+        "browseNoDup": true,
+        "splitUpperSubbar": {
+          "summary": "1–50 of ≤500",
+          "covBadge": "Verifying",
+          "capBadge": "50/336",
+          "subbarText": "1–50 of ≤500 Verifying 50/336 Newest first Oldest first (pending verification) Name A–Z (pending verification) Name Z–A (pending verification) Status A–Z (pending verification) Status Z–A (pending verification)",
+          "ellipsized": false,
+          "clipped": false
+        }
+      },
+      "DEF-S2-007": {
+        "status": "VERIFIED_FIXED",
+        "busyEmptyCountdown": "Search service is busy. Retry available in 2s. Retry ×",
+        "busyEmptyReady": "Search service wait elapsed. You can retry your search now. Retry ×",
+        "busyNonEmptyCountdown": "Search service is busy. Retry available in 2s — previous results are preserved. Retry ×",
+        "busyNonEmptyReady": "Search service wait elapsed. You can retry your search now — previous results are preserved. Retry ×",
+        "rowsKeptOn429": 50,
+        "nickBanner": [
+          {
+            "testid": "fte-path-d-banner",
+            "cls": "fte-notice fte-notice--info",
+            "text": "All 13 completed launches searched (quick scope, max 18)."
+          }
+        ],
+        "nickChips": "Status: Passed × OR Failed × AND Last 90d ×",
+        "stressBanner": [
+          {
+            "testid": "fte-path-d-banner",
+            "cls": "fte-notice fte-notice--info",
+            "text": "All 4 completed launches searched (quick scope, max 18)."
+          }
+        ]
+      },
+      "DEF-S2-008": {
+        "status": "VERIFIED_FIXED",
+        "expandShortLog": {
+          "layoutMode": "expand",
+          "density": "expand",
+          "logBodyH": 88,
+          "logBodyMinH": "88px",
+          "logCardH": 124,
+          "singleAttemptText": "Single attempt",
+          "gapToPrevPx": 6
+        }
+      }
+    },
+    "regressionSpotChecks": {
+      "qifte50LPaginationAnd6Pt": {
+        "coveredLaunchCount": 50,
+        "maxLaunchCap": 50,
+        "p2HasOpaqueCursor": true,
+        "p3HasOpaqueCursor": true,
+        "prevCached": true,
+        "nextRevisitCached": true,
+        "ret6": {
+          "draft": "rc2_draft_keep",
+          "pageInfo": "Page 3 · 101–150",
+          "scrollTop": 195,
+          "activeTid": "fte-row-link-4289-52411",
+          "focusMatch": true,
+          "scrollDeltaPx": 0,
+          "zeroResearch": true
+        }
+      },
+      "clearingContextIdentical": true,
+      "i18nEn": {
+        "lang": "en",
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObj": false
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "pageErrors": [],
+      "riskFlagOff": {
+        "btn": 0,
+        "pop": 0,
+        "lazy": 0,
+        "exec": 0,
+        "errs": []
+      },
+      "cjkSpot": {
+        "zh-CN": {
+          "lang": "zh-CN",
+          "rawKeys": [],
+          "brokenIcu": [],
+          "hasObj": false,
+          "summary": "在最新 50 / 539 次运行中 0 匹配 — 更早运行未搜索",
+          "statusOrChip": "状态: 通过 × 或 失败 ×"
+        },
+        "zh-TW": {
+          "lang": "zh-HK",
+          "rawKeys": [],
+          "brokenIcu": [],
+          "hasObj": false,
+          "summary": "在最新 50 / 539 次運行中 0 符合 — 較早運行未搜尋",
+          "statusOrChip": "狀態: 通過 × 或 失敗 ×"
+        }
+      }
+    },
+    "screenshots": [
+      "rc2_rp_iframe_search_1280.png",
+      "rc2_429_empty_1440.png",
+      "rc2_local_log_ts_1440.png",
+      "rc2_expand_shortlog_1440.png",
+      "rc2_0match_cap_1440.png",
+      "rc2_or_status_defect_1440.png",
+      "rc2_split_upper_cap_1440.png",
+      "rc2_nick_uncapped_1440.png"
+    ]
+  }
+}

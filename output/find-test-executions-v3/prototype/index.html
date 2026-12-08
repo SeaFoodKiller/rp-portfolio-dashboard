@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Find Test Executions — V3.2 Design Integration Hub</title>
+  <link rel="stylesheet" href="./shared-tokens.css" />
+  <style>
+    .hub-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--topbar-bg);
+      backdrop-filter: saturate(140%) blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .hub-wrap {
+      width: min(1320px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+    .hub-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 46px;
+    }
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 660;
+      font-size: 14px;
+      letter-spacing: -0.015em;
+      min-width: 0;
+    }
+    .hub-stage-pill {
+      font-size: 10.5px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--attention-bg);
+      border: 1px solid var(--attention-line);
+      color: var(--attention);
+      white-space: nowrap;
+    }
+    .hub-main {
+      padding: 18px 0 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hub-intro {
+      max-width: 86ch;
+    }
+    .hub-eyebrow {
+      font-size: 10.5px;
+      font-weight: 680;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    .hub-intro h1 {
+      margin: 0 0 5px;
+      font-size: 24px;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 670;
+    }
+    .hub-intro p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ink-2);
+    }
+
+    /* ── Featured V3.2 Hero Card ── */
+    .v32-hero {
+      background: var(--surface);
+      border: 1.5px solid var(--slate);
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px var(--wash-border), var(--shadow-card);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+    .v32-hero-body {
+      padding: 20px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .v32-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .v32-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 740;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      letter-spacing: 0.02em;
+    }
+    .v32-decision-pill {
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+    .v32-hero-body h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 680;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .v32-hero-lead {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .v32-pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .v32-pillar {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--ink-2);
+    }
+    .v32-pillar strong {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 660;
+      color: var(--ink);
+      margin-bottom: 1px;
+    }
+    .v32-cta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .v32-cta-primary {
+      height: 34px;
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 640;
+    }
+    .v32-hero-wire {
+      background: var(--surface-3);
+      border-left: 1px solid var(--line);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .v32-hero-wire svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
+    }
+    .v32-wire-cap {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--ink-3);
+      font-family: var(--mono);
+    }
+
+    /* Section divider label */
+    .hub-sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .hub-sec-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 670;
+      color: var(--ink);
+    }
+    .hub-sec-head span {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* Compact V3.1 Reference Cards (DEF-UX-014b fixed CTA alignment!) */
+    .hub-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .opt-card {
+      background: var(--surface);
+      border: 1px solid var(--line-2);
+      border-radius: 10px;
+      box-shadow: var(--shadow-1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 140ms var(--ease-ui);
+    }
+    .opt-card:hover {
+      border-color: var(--slate);
+    }
+    .opt-wire {
+      background: var(--surface-3);
+      border-bottom: 1px solid var(--line);
+      padding: 8px 12px;
+      display: grid;
+      place-items: center;
+    }
+    .opt-wire svg {
+      width: 100%;
+      max-width: 210px;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      box-shadow: var(--shadow-1);
+    }
+    .opt-body {
+      padding: 11px 14px 13px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 6px;
+    }
+    .opt-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .opt-letter {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--surface-3);
+      border: 1px solid var(--line-2);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .opt-role-pill {
+      font-size: 10px;
+      font-weight: 640;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      background: var(--surface-2);
+      color: var(--ink-3);
+    }
+    .opt-role-pill.is-adopted {
+      color: var(--accent);
+      background: var(--wash);
+      border-color: var(--wash-border);
+    }
+    .opt-body h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 660;
+      letter-spacing: -0.015em;
+    }
+    .opt-body p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.44;
+    }
+    .opt-stat {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      padding: 4px 7px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+    }
+    .opt-actions {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    /* DEF-UX-014b: Equalize sub-links block height so all 3 primary buttons sit on one horizontal baseline */
+    .opt-sub-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 4px;
+      min-height: 46px;
+    }
+    .opt-sub-links a,
+    .v32-sub-links a {
+      font-size: 11px;
+      font-weight: 560;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+    .opt-sub-links a:hover,
+    .v32-sub-links a:hover {
+      border-color: var(--slate);
+      color: var(--accent);
+      background: var(--wash);
+    }
+    .v32-sub-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* Comparison Table & Guide */
+    .hub-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+    }
+    .hub-panel-head {
+      padding: 11px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hub-panel-head h2 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 660;
+    }
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .cmp-table th, .cmp-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+    .cmp-table th {
+      background: var(--table-head-bg);
+      font-size: 10.5px;
+      font-weight: 660;
+      color: var(--ink-3);
+    }
+    .cmp-table th.is-v32,
+    .cmp-table td.is-v32 {
+      background: color-mix(in srgb, var(--wash) 55%, var(--surface));
+    }
+    .cmp-table td:first-child {
+      font-weight: 620;
+      color: var(--ink);
+      width: 16%;
+    }
+    .cmp-table tr:last-child td { border-bottom: 0; }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px 16px;
+    }
+    .guide-step {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 12px;
+      line-height: 1.46;
+      color: var(--ink-2);
+    }
+    .guide-step strong {
+      display: block;
+      color: var(--ink);
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+
+    .hub-foot {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 1060px) {
+      .v32-hero { grid-template-columns: 1fr; }
+      .v32-hero-wire { border-left: 0; border-top: 1px solid var(--line); }
+      .hub-options { grid-template-columns: 1fr; }
+      .opt-sub-links { min-height: 0; }
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .v32-pillars { grid-template-columns: 1fr; }
+      .hub-stage-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hub-bar">
+    <div class="hub-wrap hub-bar-inner">
+      <div class="hub-brand">
+        <span class="pj-brand-mark">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <rect x="1" y="7" width="3" height="6" rx="0.7" fill="currentColor"/>
+            <rect x="5.5" y="4" width="3" height="9" rx="0.7" fill="currentColor"/>
+            <rect x="10" y="1" width="3" height="12" rx="0.7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span data-i18n="brand">ReportPortal Quality Intelligence · Find Test Executions</span>
+        <span class="hub-stage-pill" data-i18n="stage">MOCK PROTOTYPE · V3.2 · STOP POINT 1</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <select class="pj-select" id="hub-locale" aria-label="Language">
+          <option value="en">English (UK)</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <button type="button" class="btn btn--sm" id="hub-theme">Dark / Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-wrap hub-main">
+    <section class="hub-intro">
+      <div class="hub-eyebrow" data-i18n="eyebrow">Checkpoint 1 · V3.2 Final Design Integration (2026-12-06)</div>
+      <h1 data-i18n="h1">Integrated search &amp; continuous execution investigation</h1>
+      <p data-i18n="lead">
+        Synthesised from human review of V3.1: combines Option C’s cohesive top query bar &amp; pill popovers with Option B’s live side-by-side Split View &amp; full-sheet Expand reader. Runs 100% offline with identical simulated datasets across clearing and payments-api, zero production code changes.
+      </p>
+    </section>
+
+    <!-- Featured V3.2 Final · Refined Hero Card -->
+    <section class="v32-hero" aria-label="V3.2 Final Refined Prototype">
+      <div class="v32-hero-body">
+        <div class="v32-meta-row">
+          <span class="v32-badge">V3.2 FINAL · REFINED</span>
+          <span class="v32-decision-pill" data-i18n="v32Pill">Accepted Direction · FINAL-01..08 Applied</span>
+        </div>
+        <h2 data-i18n="v32Title">Unified Sheet &amp; Adaptive Investigation</h2>
+        <p class="v32-hero-lead" data-i18n="v32Desc">
+          Focused craft refinement over the preserved V3.2.1 baseline (12+1 rows, 4.8/5 review): task-ordered columns (Scenario | Status | Executed | Launch | Tags | RP), single-line Status + Defect, safe double-click row open, receding Split rail &amp; 980px reading measure, structural semantic tag scoring (2L + 2C), compound Launch OR chips, unambiguous Target-Mismatch Banner with consecutive-skip, and single non-repetitive coverage summaries.
+        </p>
+
+        <div class="v32-pillars">
+          <div class="v32-pillar">
+            <strong data-i18n="p1Title">Scan order &amp; row ergonomics (FINAL-01..03)</strong>
+            <span data-i18n="p1Body">Executed moved next to single-line Status+Defect; zero empty column desert; safe double-click row open (protects selectable IDs &amp; drags).</span>
+          </div>
+          <div class="v32-pillar">
+            <strong data-i18n="p2Title">Split poise &amp; visual economy (FINAL-04/08)</strong>
+            <span data-i18n="p2Body">1680px sheet cap, sunken left rail vs elevated active card, 980px reading measure, compact timing ribbon, and single non-repetitive count.</span>
+          </div>
+          <div class="v32-pillar">
+            <strong data-i18n="p3Title">Semantic tags &amp; OR/AND clarity (FINAL-05/06)</strong>
+            <span data-i18n="p3Body">Domain-neutral scorer ranks categorical key:values ahead of bare flags/builds (2L+2C); same-key Launch OR rendered as one compound chip.</span>
+          </div>
+          <div class="v32-pillar">
+            <strong data-i18n="p4Title">Error &amp; evidence context (FINAL-07)</strong>
+            <span data-i18n="p4Body">Target-Mismatch Banner separates Requested vs Still showing, dims retained evidence, and skips across consecutive unavailable rows.</span>
+          </div>
+        </div>
+
+        <div class="v32-cta-row">
+          <a class="btn btn--primary v32-cta-primary launch-link" data-testid="hub-launch-v33" data-base="./option-hybrid-v33.html" href="./option-hybrid-v33.html" data-i18n="launchV33">Launch V3.2 Final →</a>
+          <a class="btn btn--sm launch-link" style="height:34px;padding:0 13px;font-size:12px" data-testid="hub-compare-v321" data-base="./option-hybrid-final.html" href="./option-hybrid-final.html" data-i18n="compareV321">Compare vs V3.2.1 baseline</a>
+          <div class="v32-sub-links" style="width:100%">
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="view=dashboard" href="./option-hybrid-v33.html?view=dashboard" data-i18n="subDash">From Dashboard</a>
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="preset=orQuery" href="./option-hybrid-v33.html?preset=orQuery" data-i18n="subOr">Launch OR (sit OR uat)</a>
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="preset=heavy&amp;popover=chips" href="./option-hybrid-v33.html?preset=heavy&amp;popover=chips" data-i18n="subHeavy">Heavy filters (10 tags)</a>
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="page=3&amp;row=108&amp;state=consec_unavail" href="./option-hybrid-v33.html?page=3&amp;row=108&amp;state=consec_unavail" data-i18n="subConsec">Consec. unavailable (P3 108→111)</a>
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="preset=longLog" href="./option-hybrid-v33.html?preset=longLog" data-i18n="subLog">Long stack trace</a>
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="preset=longLog&amp;detail=expand" href="./option-hybrid-v33.html?preset=longLog&amp;detail=expand" data-i18n="subExpand">Expand 2-col</a>
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="project=payments-api" href="./option-hybrid-v33.html?project=payments-api">payments-api (≤18)</a>
+            <a class="launch-link" data-base="./option-hybrid-v33.html" data-qs="state=partial_launch_fail" href="./option-hybrid-v33.html?state=partial_launch_fail" data-i18n="subPartialFail">Partial launch fail</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="v32-hero-wire">
+        <svg viewBox="0 0 420 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="420" height="250" fill="var(--ink)" opacity="0.18"/>
+          <!-- Floating Unified Sheet -->
+          <rect x="9" y="8" width="402" height="234" rx="9" fill="var(--surface)" stroke="var(--slate)" stroke-width="1.4"/>
+          <!-- Band 1: Top identity + green preserved pill -->
+          <rect x="9" y="8" width="402" height="20" rx="9" fill="var(--surface-2)"/>
+          <rect x="9" y="20" width="402" height="8" fill="var(--surface-2)"/>
+          <line x1="9" y1="28" x2="411" y2="28" stroke="var(--line)"/>
+          <rect x="18" y="14" width="62" height="8" rx="2" fill="var(--ink)" opacity="0.32"/>
+          <rect x="86" y="13" width="84" height="10" rx="5" fill="var(--green-bg)" stroke="var(--green-border)"/>
+          <rect x="94" y="16.5" width="66" height="3" rx="1.5" fill="var(--green)" opacity="0.7"/>
+          <rect x="348" y="13" width="52" height="10" rx="2" fill="var(--surface-3)"/>
+          <!-- Band 2: Joined Command Search -->
+          <rect x="18" y="34" width="334" height="16" rx="3.5" fill="var(--surface-2)" stroke="var(--line-2)"/>
+          <rect x="18" y="34" width="64" height="16" rx="3.5" fill="var(--surface-3)"/>
+          <rect x="90" y="40" width="142" height="4" rx="1.5" fill="var(--ink)" opacity="0.22"/>
+          <rect x="358" y="34" width="44" height="16" rx="3.5" fill="var(--btn-primary-bg)"/>
+          <!-- Band 3: Facet Pills + Bounded Chip Tray + +N more -->
+          <rect x="9" y="55" width="402" height="19" fill="var(--surface-2)"/>
+          <line x1="9" y1="55" x2="411" y2="55" stroke="var(--line)"/>
+          <line x1="9" y1="74" x2="411" y2="74" stroke="var(--line-2)"/>
+          <rect x="18" y="59" width="38" height="11" rx="3" fill="var(--wash)" stroke="var(--wash-border)"/>
+          <rect x="60" y="59" width="38" height="11" rx="3" fill="var(--surface)" stroke="var(--line-2)"/>
+          <rect x="102" y="59" width="48" height="11" rx="3" fill="var(--ltag-bg)" stroke="var(--ltag-border)"/>
+          <rect x="154" y="59" width="44" height="11" rx="3" fill="var(--itag-bg)" stroke="var(--itag-border)"/>
+          <line x1="204" y1="59" x2="204" y2="70" stroke="var(--line-2)"/>
+          <rect x="210" y="60" width="44" height="9" rx="4.5" fill="var(--ltag-bg)" stroke="var(--ltag-border)"/>
+          <rect x="258" y="60" width="44" height="9" rx="4.5" fill="var(--itag-bg)" stroke="var(--itag-border)"/>
+          <rect x="306" y="60" width="42" height="9" rx="4.5" fill="var(--draft-bg)" stroke="var(--draft-border)" stroke-dasharray="2 1.5"/>
+          <rect x="352" y="60" width="36" height="9" rx="4.5" fill="var(--surface)" stroke="var(--line-strong)"/>
+          <!-- Split Mode Left List -->
+          <rect x="9" y="74" width="144" height="168" fill="var(--surface-2)"/>
+          <line x1="153" y1="74" x2="153" y2="242" stroke="var(--line-2)"/>
+          <rect x="17" y="83" width="128" height="22" rx="3" fill="var(--surface)" stroke="var(--line)"/>
+          <rect x="17" y="109" width="128" height="26" rx="3" fill="var(--surface)" stroke="var(--slate)" stroke-width="1.2"/>
+          <rect x="17" y="109" width="3.5" height="26" rx="1" fill="var(--slate)"/>
+          <rect x="25" y="115" width="84" height="4.5" rx="1.5" fill="var(--ink)" opacity="0.35"/>
+          <rect x="25" y="124" width="42" height="5" rx="2" fill="var(--ltag-bg)"/>
+          <rect x="70" y="124" width="38" height="5" rx="2" fill="var(--itag-bg)"/>
+          <rect x="17" y="139" width="128" height="22" rx="3" fill="var(--surface)" stroke="var(--line)"/>
+          <rect x="17" y="165" width="128" height="22" rx="3" fill="var(--surface)" stroke="var(--line)"/>
+          <rect x="17" y="191" width="128" height="22" rx="3" fill="var(--surface)" stroke="var(--line)"/>
+          <!-- Compact Left Footer -->
+          <rect x="9" y="222" width="144" height="20" fill="var(--surface-2)"/>
+          <line x1="9" y1="222" x2="153" y2="222" stroke="var(--line)"/>
+          <rect x="17" y="228" width="44" height="7" rx="2" fill="var(--ink)" opacity="0.16"/>
+          <rect x="108" y="227" width="36" height="9" rx="2" fill="var(--surface)" stroke="var(--line-2)"/>
+          <!-- Right Live Evidence Inspector -->
+          <rect x="153" y="74" width="258" height="20" fill="var(--surface-2)"/>
+          <line x1="153" y1="94" x2="411" y2="94" stroke="var(--line-2)"/>
+          <rect x="162" y="79" width="70" height="10" rx="2.5" fill="var(--surface)" stroke="var(--line-2)"/>
+          <rect x="294" y="79" width="44" height="10" rx="2.5" fill="var(--surface)" stroke="var(--line-2)"/>
+          <rect x="344" y="79" width="58" height="10" rx="2.5" fill="var(--wash)" stroke="var(--slate)"/>
+          <rect x="164" y="103" width="186" height="9" rx="2" fill="var(--ink)" opacity="0.30"/>
+          <rect x="164" y="117" width="236" height="18" rx="3" fill="var(--wash)"/>
+          <!-- Dark Stack Trace Log Box -->
+          <rect x="164" y="141" width="236" height="58" rx="4" fill="var(--log-bg)"/>
+          <rect x="172" y="149" width="140" height="3.5" rx="1" fill="#8ea4bc" opacity="0.7"/>
+          <rect x="172" y="157" width="196" height="3.5" rx="1" fill="#f7a69f"/>
+          <rect x="172" y="165" width="174" height="3.5" rx="1" fill="#f7a69f" opacity="0.85"/>
+          <rect x="172" y="173" width="160" height="3.5" rx="1" fill="#f0cb83"/>
+          <rect x="172" y="181" width="188" height="3.5" rx="1" fill="#dce6f0" opacity="0.65"/>
+          <!-- Case & Launch Tags Row -->
+          <rect x="164" y="205" width="66" height="10" rx="5" fill="var(--itag-bg)" stroke="var(--itag-badge-bg)"/>
+          <rect x="234" y="205" width="62" height="10" rx="5" fill="var(--ltag-bg)" stroke="var(--ltag-badge-bg)"/>
+          <!-- Sticky Inspector Footer -->
+          <line x1="153" y1="222" x2="411" y2="222" stroke="var(--line)"/>
+          <rect x="164" y="227" width="68" height="10" rx="2.5" fill="var(--btn-primary-bg)"/>
+          <rect x="236" y="227" width="56" height="10" rx="2.5" fill="var(--surface-2)" stroke="var(--line-2)"/>
+          <rect x="336" y="228" width="64" height="8" rx="4" fill="var(--green-bg)" stroke="var(--green-border)"/>
+          <!-- Subtle Floating Popover Hint -->
+          <rect x="102" y="72" width="76" height="42" rx="4" fill="var(--surface)" stroke="var(--ltag-badge-bg)" stroke-width="1.2" opacity="0.93"/>
+          <rect x="102" y="72" width="76" height="3.5" rx="1.5" fill="var(--ltag-badge-bg)"/>
+          <rect x="108" y="81" width="64" height="8" rx="1.5" fill="var(--surface-2)" stroke="var(--line-2)"/>
+          <rect x="108" y="93" width="44" height="7" rx="3.5" fill="var(--ltag-bg)"/>
+          <rect x="148" y="102" width="24" height="7" rx="1.5" fill="var(--btn-primary-bg)"/>
+        </svg>
+        <div class="v32-wire-cap">
+          <span>Option C query + popovers (111px fixed)</span>
+          <span>+</span>
+          <span>Option B live Split / Expand (≥1160px)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- V3.1 Preserved Reference Prototypes -->
+    <div class="hub-sec-head">
+      <h2 data-i18n="refTitle">V3.1 Reference Prototypes (Preserved Untouched)</h2>
+      <span data-i18n="refNote">Verified baseline prototypes from the 2026-12-06 human decision · 0 px overflow across 84 Chrome 158 viewport runs</span>
+    </div>
+
+    <section class="hub-options" aria-label="V3.1 reference prototypes">
+      <!-- Option A -->
+      <article class="opt-card">
+        <div class="opt-wire">
+          <svg viewBox="0 0 320 155" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="320" height="155" fill="var(--surface)" stroke="var(--line-2)"/>
+            <rect y="0" width="320" height="24" fill="var(--surface-2)" stroke="var(--line)"/>
+            <rect x="0" y="24" width="76" height="131" fill="var(--surface-2)" stroke="var(--line)"/>
+            <rect x="7" y="32" width="62" height="34" rx="2.5" fill="var(--ltag-bg)" stroke="var(--ltag-border)"/>
+            <rect x="7" y="72" width="62" height="34" rx="2.5" fill="var(--itag-bg)" stroke="var(--itag-border)"/>
+            <rect x="85" y="33" width="226" height="9" rx="1.5" fill="var(--table-head-bg)"/>
+            <rect x="85" y="48" width="150" height="6" rx="1.5" fill="var(--ink)" opacity="0.16"/>
+            <rect x="85" y="61" width="138" height="6" rx="1.5" fill="var(--ink)" opacity="0.14"/>
+            <rect x="85" y="74" width="146" height="6" rx="1.5" fill="var(--ink)" opacity="0.16"/>
+            <rect x="85" y="87" width="132" height="6" rx="1.5" fill="var(--ink)" opacity="0.14"/>
+            <rect x="228" y="24" width="92" height="131" fill="var(--surface)" stroke="var(--slate)" stroke-dasharray="3 2"/>
+          </svg>
+        </div>
+        <div class="opt-body">
+          <div class="opt-top-meta">
+            <span class="opt-letter">OPTION A · V3.1</span>
+            <span class="opt-role-pill" data-i18n="aRole">Not selected</span>
+          </div>
+          <h3 data-i18n="aTitle">Workspace Sheet + Left Rail</h3>
+          <p data-i18n="aDesc">Full-viewport overlay with persistent left facet rail and right slide-over drawer. Deprioritised because separate rail splits attention for a lightweight discovery utility.</p>
+          <div class="opt-stat">1440×900: 10+1 rows (eq 11.35 · ~6.7× V2 · 0% occluded)</div>
+          <div class="opt-actions">
+            <a class="btn btn--sm launch-link" data-base="./option-a-workspace-sheet.html" href="./option-a-workspace-sheet.html" data-i18n="launchA">Open Option A →</a>
+            <div class="opt-sub-links">
+              <a class="launch-link" data-base="./option-a-workspace-sheet.html" data-qs="view=dashboard" href="./option-a-workspace-sheet.html?view=dashboard" data-i18n="subDash">From Dashboard</a>
+              <a class="launch-link" data-base="./option-a-workspace-sheet.html" data-qs="page=3" href="./option-a-workspace-sheet.html?page=3" data-i18n="subP3">Page 3</a>
+              <a class="launch-link" data-base="./option-a-workspace-sheet.html" data-qs="project=payments-api" href="./option-a-workspace-sheet.html?project=payments-api">payments-api</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Option B -->
+      <article class="opt-card">
+        <div class="opt-wire">
+          <svg viewBox="0 0 320 155" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="320" height="155" fill="var(--bg)" stroke="var(--line-2)"/>
+            <rect x="8" y="8" width="304" height="18" rx="3" fill="var(--surface)" stroke="var(--line-2)"/>
+            <rect x="8" y="32" width="126" height="115" rx="3" fill="var(--surface)" stroke="var(--line-2)"/>
+            <rect x="14" y="54" width="114" height="16" rx="2" fill="var(--table-row-active)"/>
+            <rect x="14" y="54" width="3" height="16" fill="var(--slate)"/>
+            <rect x="140" y="32" width="172" height="115" rx="3" fill="var(--surface)" stroke="var(--slate)"/>
+            <rect x="148" y="76" width="156" height="58" rx="2.5" fill="var(--log-bg)"/>
+          </svg>
+        </div>
+        <div class="opt-body">
+          <div class="opt-top-meta">
+            <span class="opt-letter">OPTION B · V3.1</span>
+            <span class="opt-role-pill is-adopted" data-i18n="bRole">Detail flow adopted</span>
+          </div>
+          <h3 data-i18n="bTitle">Full-Width Canvas + Split View</h3>
+          <p data-i18n="bDesc">Full-width canvas with floating left filter drawer and docked side-by-side Split View. Its continuous multi-execution investigation flow powers V3.2.</p>
+          <div class="opt-stat">1440×900: 13+1 rows (eq 14.77 · ~8.7× V2 · 24.3% drawer)</div>
+          <div class="opt-actions">
+            <a class="btn btn--sm launch-link" data-base="./option-b-split-drawer.html" href="./option-b-split-drawer.html" data-i18n="launchB">Open Option B →</a>
+            <div class="opt-sub-links">
+              <a class="launch-link" data-base="./option-b-split-drawer.html" data-qs="view=dashboard" href="./option-b-split-drawer.html?view=dashboard" data-i18n="subDash">From Dashboard</a>
+              <a class="launch-link" data-base="./option-b-split-drawer.html" data-qs="filters=open" href="./option-b-split-drawer.html?filters=open" data-i18n="subFilt">Drawer open</a>
+              <a class="launch-link" data-base="./option-b-split-drawer.html" data-qs="page=3" href="./option-b-split-drawer.html?page=3" data-i18n="subP3">Page 3</a>
+              <a class="launch-link" data-base="./option-b-split-drawer.html" data-qs="project=payments-api" href="./option-b-split-drawer.html?project=payments-api">payments-api</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Option C -->
+      <article class="opt-card">
+        <div class="opt-wire">
+          <svg viewBox="0 0 320 155" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="320" height="155" fill="var(--ink)" opacity="0.20"/>
+            <rect x="10" y="8" width="300" height="139" rx="6" fill="var(--surface)" stroke="var(--line-strong)"/>
+            <rect x="18" y="20" width="242" height="12" rx="2" fill="var(--surface-2)" stroke="var(--line-2)"/>
+            <rect x="264" y="20" width="38" height="12" rx="2" fill="var(--btn-primary-bg)"/>
+            <rect x="18" y="38" width="44" height="9" rx="4.5" fill="var(--wash)" stroke="var(--wash-border)"/>
+            <rect x="66" y="38" width="48" height="9" rx="4.5" fill="var(--ltag-bg)" stroke="var(--ltag-border)"/>
+            <rect x="118" y="38" width="44" height="9" rx="4.5" fill="var(--itag-bg)" stroke="var(--itag-border)"/>
+            <rect x="66" y="51" width="94" height="58" rx="4" fill="var(--surface)" stroke="var(--ltag-badge-bg)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="opt-body">
+          <div class="opt-top-meta">
+            <span class="opt-letter">OPTION C · V3.1</span>
+            <span class="opt-role-pill is-adopted" data-i18n="cRole">Search flow adopted</span>
+          </div>
+          <h3 data-i18n="cTitle">Edge-to-Edge Modal + Popovers</h3>
+          <p data-i18n="cDesc">Floating modal sheet with cohesive top search bar and compact pill popovers. Its natural query-to-filter-to-results ergonomics power V3.2.</p>
+          <div class="opt-stat">1440×900: 9+1 rows (eq 10.37 · ~6.1× V2 · 9.3% popover)</div>
+          <div class="opt-actions">
+            <a class="btn btn--sm launch-link" data-base="./option-c-command-focus.html" href="./option-c-command-focus.html" data-i18n="launchC">Open Option C →</a>
+            <div class="opt-sub-links">
+              <a class="launch-link" data-base="./option-c-command-focus.html" data-qs="view=dashboard" href="./option-c-command-focus.html?view=dashboard" data-i18n="subDash">From Dashboard</a>
+              <a class="launch-link" data-base="./option-c-command-focus.html" data-qs="popover=lattr" href="./option-c-command-focus.html?popover=lattr" data-i18n="subPop">Tag popover</a>
+              <a class="launch-link" data-base="./option-c-command-focus.html" data-qs="page=3" href="./option-c-command-focus.html?page=3" data-i18n="subP3">Page 3</a>
+              <a class="launch-link" data-base="./option-c-command-focus.html" data-qs="project=payments-api" href="./option-c-command-focus.html?project=payments-api">payments-api</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="hub-panel">
+      <div class="hub-panel-head">
+        <h2 data-i18n="cmpTitle">Architectural Comparison</h2>
+        <span style="font-size:11.5px;color:var(--ink-3)" data-i18n="cmpNote">V3.1 counts are verified Chrome 158 independent audit measurements (Compact density, filters open, harness collapsed, 0 px overflow). V3.2 audit pending.</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th data-i18n="thDim">Dimension</th>
+              <th class="is-v32">V3.2 Final · Refined ★</th>
+              <th>V3.2.1 Baseline</th>
+              <th>V3.1 Option B</th>
+              <th>V3.1 Option C</th>
+              <th>V3.1 Option A</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="rFoot">Surface geometry</td>
+              <td class="is-v32"><strong>Unified sheet</strong> (<code class="mono">min(96.5vw, 1680px)</code>) + 980px reading measure</td>
+              <td><code class="mono">min(97.5vw, 1800px)</code> (unconstrained KPI width)</td>
+              <td>100% × 100% canvas</td>
+              <td>Modal (<code class="mono">min(96vw, 1720px)</code>)</td>
+              <td>100% × 100% overlay</td>
+            </tr>
+            <tr>
+              <td data-i18n="rCols">Browse column order</td>
+              <td class="is-v32"><strong>Scenario · Status (+Defect 1-line) · Executed · Launch · Tags (2L+2C) · RP</strong></td>
+              <td>Scenario · Status (2-line) · Launch · Tags (1L+1C) · Executed · RP</td>
+              <td>Scenario · ID · Status · Launch · Tags · Time · Dur · RP</td>
+              <td>Scenario · Status · Launch · Tags · Executed · RP</td>
+              <td>Scenario · Status · Launch · Tags · Executed · RP</td>
+            </tr>
+            <tr>
+              <td data-i18n="rFilt">Filter logic &amp; chips</td>
+              <td class="is-v32"><strong>Compound same-key Launch OR chip</strong> + quiet <code class="mono">AND</code> separators + <code class="mono">+N more ▾</code></td>
+              <td>Separate flat chips + <code class="mono">+N more ▾</code></td>
+              <td>Floating left drawer (344px)</td>
+              <td>Top popovers (multi-line chips)</td>
+              <td>Persistent left rail (~268px)</td>
+            </tr>
+            <tr>
+              <td data-i18n="rRows">1440×900 rows (filters open)</td>
+              <td class="is-v32"><em>Pending final Chrome re-check</em> (111px constant header)</td>
+              <td><strong>12+1</strong> (eq 13.50 · ~7.9× V2 · 4.8/5)</td>
+              <td>13+1 (eq 14.77 · ~8.7× V2)</td>
+              <td>9+1 (eq 10.37 · ~6.1× V2)</td>
+              <td>10+1 (eq 11.35 · ~6.7× V2)</td>
+            </tr>
+            <tr>
+              <td data-i18n="rDet">Detail &amp; error context</td>
+              <td class="is-v32"><strong>Sunken list ↔ Split (≥1160px) / Overlay + Expand</strong> · Target-Mismatch Banner + consecutive-skip</td>
+              <td>Split (≥1180px) / Overlay + Expand · single-step skip</td>
+              <td>Split (window ≥1380px) / Overlay</td>
+              <td>Full-sheet 2-col sub-view only</td>
+              <td>Right slide-over drawer only</td>
+            </tr>
+            <tr>
+              <td data-i18n="rTags">Row tag ranking</td>
+              <td class="is-v32"><strong>Structural semantic scorer</strong> (categorical <code class="mono">k:v</code> over flags/builds)</td>
+              <td>Pure frequency variance (flags/builds surfaced first)</td>
+              <td>First raw Launch / Case tag</td>
+              <td>First raw Launch / Case tag</td>
+              <td>First raw Launch / Case tag</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="hub-panel">
+      <div class="hub-panel-head">
+        <h2 data-i18n="guideTitle">Quick Verification Walkthrough — V3.2 &amp; Contract Edge States</h2>
+        <span class="meta-badge" data-i18n="guideData">clearing: 28 launches · 324 simulated rows | payments-api: 23 launches · 154 simulated rows</span>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-step">
+          <strong>1. Cohesive top search + continuous Split &amp; Expand investigation</strong>
+          Open V3.2 Final (pre-loaded flagship query: <strong>138 FAILED</strong> across 3 pages; <code class="mono">cycle_id</code> &amp; <code class="mono">component</code> folded so differentiating tags like <code class="mono">env</code>, <code class="mono">instrument_type</code>, <code class="mono">layer</code>, <code class="mono">priority</code> lead). Click Page 2 → Page 3, scroll slightly, open row #102 (<code class="mono">22-line</code> stack trace), step with <kbd class="pj-kbd">J</kbd>/<kbd class="pj-kbd">K</kbd>, toggle <strong>Expand</strong> (<kbd class="pj-kbd">E</kbd>) &amp; <strong>Wrap / No wrap</strong>, then click <strong>← Back to search results</strong> (or <kbd class="pj-kbd">Esc</kbd>) — exact page, scroll offset, draft edits, and focus restore with zero re-query.
+        </div>
+        <div class="guide-step">
+          <strong>2. Bounded chip tray under heavy load (HYB-04)</strong>
+          Select preset <strong>Heavy filters (10 tags)</strong> from the review bar (13 total chips incl. Launch OR key, colon values, and bare tags). Confirm the header stays locked at <strong>110 px</strong> with a crisp <strong>+N more ▾</strong> pill. Click it to manage all chips grouped by Status/window, Launch, and Case — try removing a tag to see pending dashed amber indicator &amp; <em>Discard</em>.
+        </div>
+        <div class="guide-step">
+          <strong>3. Container-aware Split ↔ Overlay resize (HYB-02)</strong>
+          Open any execution at <code class="mono">1440×900</code> or <code class="mono">1280×720</code> (measured canvas ≥1160px → <strong>Split</strong>). Narrow browser window below ~1205px (or test 125% zoom at <code class="mono">1440×900</code> = <code class="mono">1152px</code> CSS width) — V3.2 automatically shifts to <strong>Overlay</strong> drawer without squeezing either pane or losing selected item, draft, or scroll position.
+        </div>
+        <div class="guide-step">
+          <strong>4. Honest search_preview, unavailable targets &amp; AUD-34 coverage</strong>
+          Inspect duplicate rows <code class="mono">#91002/#91003</code> (<code class="mono">TC-MRG-0108</code>) or <code class="mono">#91011/#91012</code> (<code class="mono">TC-MRG-0115</code> where <code class="mono">#91012</code> is 404 — click <em>View</em> or step with <kbd class="pj-kbd">↓</kbd> to verify inline notice without substitution!). Test <strong>200/540 cap</strong> (<code class="mono">upper_bound</code>) vs <strong>Partial launch failure</strong> (strict <code class="mono">partial_coverage</code>, null totals), and switch to <code class="mono">payments-api</code> (clears stale state immediately; generic API tags).
+        </div>
+      </div>
+    </section>
+
+    <footer class="hub-foot">
+      <span>Design tokens: <code class="mono">prototype/src/styles/tokens.css</code> &amp; <code class="mono">project.css</code> (v0.5.7 · <code class="mono">bfdc56b</code>) · 100% offline, zero external CDNs.</span>
+      <span>Specs (serve HTTP from <code class="mono">find-test-executions-v3/</code> or open via <code class="mono">file://</code>): <a href="../design/V32_FINAL_REFINEMENT_NOTES.md"><code class="mono">design/V32_FINAL_REFINEMENT_NOTES.md</code></a> · <a href="../design/V32_DESIGN_SPEC.md"><code class="mono">design/V32_DESIGN_SPEC.md</code></a> · <a href="../design/V3_DESIGN_EXPLORATION.md"><code class="mono">design/V3_DESIGN_EXPLORATION.md</code></a> · Simulated mock data.</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var theme = 'light';
+      var locale = 'en';
+
+      var HUB_I18N = {
+        en: {
+          brand: 'ReportPortal Quality Intelligence · Find Test Executions',
+          stage: 'MOCK PROTOTYPE · V3.2 · STOP POINT 1',
+          eyebrow: 'Checkpoint 1 · V3.2 Final Design Integration (2026-12-06)',
+          h1: 'Integrated search & continuous execution investigation',
+          lead: 'Synthesised from human review of V3.1: combines Option C’s cohesive top query bar & pill popovers with Option B’s live side-by-side Split View & full-sheet Expand reader. Runs 100% offline with identical simulated datasets across clearing and payments-api, zero production code changes.',
+          v32Pill: 'Accepted Direction · FINAL-01..08 Applied',
+          v32Title: 'Unified Sheet & Adaptive Investigation',
+          v32Desc: 'Focused craft refinement over the preserved V3.2.1 baseline (12+1 rows, 4.8/5 review): task-ordered columns (Scenario | Status | Executed | Launch | Tags | RP), single-line Status + Defect, safe double-click row open, receding Split rail & 980px reading measure, structural semantic tag scoring (2L + 2C), compound Launch OR chips, unambiguous Target-Mismatch Banner with consecutive-skip, and single non-repetitive coverage summaries.',
+          p1Title: 'Scan order & row ergonomics (FINAL-01..03)',
+          p1Body: 'Executed moved next to single-line Status+Defect; zero empty column desert; safe double-click row open (protects selectable IDs & drags).',
+          p2Title: 'Split poise & visual economy (FINAL-04/08)',
+          p2Body: '1680px sheet cap, sunken left rail vs elevated active card, 980px reading measure, compact timing ribbon, and single non-repetitive count.',
+          p3Title: 'Semantic tags & OR/AND clarity (FINAL-05/06)',
+          p3Body: 'Domain-neutral scorer ranks categorical key:values ahead of bare flags/builds (2L+2C); same-key Launch OR rendered as one compound chip.',
+          p4Title: 'Error & evidence context (FINAL-07)',
+          p4Body: 'Target-Mismatch Banner separates Requested vs Still showing, dims retained evidence, and skips across consecutive unavailable rows.',
+          launchV33: 'Launch V3.2 Final →',
+          compareV321: 'Compare vs V3.2.1 baseline',
+          subOr: 'Launch OR (sit OR uat)',
+          subConsec: 'Consec. unavailable (P3 108→111)',
+          rCols: 'Browse column order',
+          subDash: 'From Dashboard',
+          subPop: 'Tag popover',
+          subP3: 'Page 3 (101–138)',
+          subHeavy: 'Heavy filters (10 tags)',
+          subLog: 'Long stack trace',
+          subExpand: 'Expand 2-col',
+          subPartialFail: 'Partial launch fail',
+          subFilt: 'Drawer open',
+          refTitle: 'V3.1 Reference Prototypes (Preserved Untouched)',
+          refNote: 'Verified baseline prototypes from the 2026-12-06 human decision · 0 px overflow across 84 Chrome 158 viewport runs',
+          aRole: 'Not selected',
+          bRole: 'Detail flow adopted',
+          cRole: 'Search flow adopted',
+          aTitle: 'Workspace Sheet + Left Rail',
+          aDesc: 'Full-viewport overlay with persistent left facet rail and right slide-over drawer. Deprioritised because separate rail splits attention for a lightweight discovery utility.',
+          bTitle: 'Full-Width Canvas + Split View',
+          bDesc: 'Full-width canvas with floating left filter drawer and docked side-by-side Split View. Its continuous multi-execution investigation flow powers V3.2.',
+          cTitle: 'Edge-to-Edge Modal + Popovers',
+          cDesc: 'Floating modal sheet with cohesive top search bar and compact pill popovers. Its natural query-to-filter-to-results ergonomics power V3.2.',
+          launchA: 'Open Option A →',
+          launchB: 'Open Option B →',
+          launchC: 'Open Option C →',
+          cmpTitle: 'Architectural Comparison',
+          cmpNote: 'V3.1 counts are verified Chrome 158 independent audit measurements (Compact density, filters open, harness collapsed, 0 px overflow). V3.2 audit pending.',
+          thDim: 'Dimension',
+          rFoot: 'Surface geometry',
+          rFilt: 'Search & filters',
+          rRows: '1440×900 rows (filters open)',
+          rDet: 'Detail reading modes',
+          rTags: 'Row tag display',
+          rSib: 'Duplicate ID disclosure',
+          guideTitle: 'Quick Verification Walkthrough — V3.2 & Contract Edge States',
+          guideData: 'clearing: 28 launches · 324 simulated rows | payments-api: 23 launches · 154 simulated rows'
+        },
+        'zh-CN': {
+          brand: 'ReportPortal 质量洞察 · 跨运行查找测试执行',
+          stage: '模拟原型 · V3.2 · 停点 1',
+          eyebrow: '检查点 1 · V3.2 最终融合设计（2026-12-06）',
+          h1: '融合搜索与连续执行排查体验',
+          lead: '基于 V3.1 真人评审结论融合：采用方案 C 内聚的顶部搜索与胶囊浮层筛选，结合方案 B 的并排分屏连续排查与全宽双栏日志阅读模式。100% 离线运行，覆盖 clearing 与 payments-api 两套模拟数据，未改动任何生产代码。',
+          v32Pill: '已确认方向 · 已完成 FINAL-01..08 精修',
+          v32Title: '统一浮层与自适应连续排查',
+          v32Desc: '在完整保留 V3.2.1 基线（12+1 行、4.8/5 评分）之上聚焦精修：任务导向列序（场景 | 状态 | 执行时间 | 运行 | 标签 | RP）、单行状态+缺陷、防误触双击行打开、沉降左侧分屏列表与 980px 阅读宽度、通用语义标签排序（2L+2C）、复合运行 OR 胶囊、目标不一致错误横幅与连续跳过，以及去重后的单一覆盖率摘要。',
+          p1Title: '列序与行交互优化（FINAL-01..03）',
+          p1Body: '执行时间移至单行“状态+缺陷”旁，消除大片空白；支持安全双击行打开详情（保护 ID 复制与拖选文本）。',
+          p2Title: '分屏层次与视觉精简（FINAL-04/08）',
+          p2Body: '1680px 上限、沉降左栏对比抬升选中卡、980px 阅读宽度、紧凑耗时条与去重后的单一数量披露。',
+          p3Title: '语义标签与 OR/AND 逻辑（FINAL-05/06）',
+          p3Body: '无领域硬编码排序将分类键值置于裸标签/构建号前（2L+2C）；同键运行 OR 合并为复合胶囊。',
+          p4Title: '错误与证据上下文（FINAL-07）',
+          p4Body: '目标不一致横幅清晰区分“请求目标”与“下方仍显示”，弱化保留证据并支持连续跳过多个不可用行。',
+          launchV33: '打开 V3.2 最终精修版 →',
+          compareV321: '对比 V3.2.1 基线',
+          subOr: '运行 OR（sit 或 uat）',
+          subConsec: '连续不可用（P3 108→111）',
+          rCols: '浏览表列序',
+          subDash: '从仪表盘进入',
+          subPop: '展开标签浮层',
+          subP3: '第 3 页 (101–138)',
+          subHeavy: '高负载筛选 (10 标签)',
+          subLog: '长堆栈日志详情',
+          subExpand: '展开双栏阅读',
+          subPartialFail: '部分运行读取失败',
+          subFilt: '展开筛选抽屉',
+          refTitle: 'V3.1 历史参考原型（保持原样未改）',
+          refNote: '2026-12-06 真人评审基线 · Chrome 158 独立测试 84 次视口运行 0 px 溢出',
+          aRole: '未作为主方向',
+          bRole: '已采纳详情体验',
+          cRole: '已采纳搜索筛选',
+          aTitle: '全屏工作区浮层 + 左侧栏',
+          aDesc: '常驻左侧筛选栏配右侧滑出详情。因轻量级查找场景下独立侧栏分散注意力，未作为主方向。',
+          bTitle: '全宽画布 + 并排分屏',
+          bDesc: '默认全宽结果表配左侧浮动抽屉与宽屏左右分屏。其连续排查多条执行的体验已融入 V3.2。',
+          cTitle: '近全屏弹窗 + 胶囊浮层',
+          cDesc: '悬浮弹窗配顶部内聚查询栏与紧凑胶囊浮层。其自然的查询-筛选-结果体验已融入 V3.2。',
+          launchA: '查看方案 A →',
+          launchB: '查看方案 B →',
+          launchC: '查看方案 C →',
+          cmpTitle: '架构对比总览',
+          cmpNote: 'V3.1 行数为 Chrome 158 独立验收实测值（紧凑密度、筛选展开、顶条折叠、0 px 溢出）；V3.2 待独立复验。',
+          thDim: '对比维度',
+          rFoot: '容器几何形态',
+          rFilt: '搜索与筛选形态',
+          rRows: '1440×900 可见行数（展开筛选）',
+          rDet: '详情阅读模式',
+          rTags: '行内标签展示',
+          rSib: '重复 ID 提示口径',
+          guideTitle: '快速走查指南 — V3.2 核心改进与契约边界态',
+          guideData: 'clearing：28 次运行 · 324 条模拟记录 | payments-api：23 次运行 · 154 条模拟记录'
+        },
+        'zh-TW': {
+          brand: 'ReportPortal 品質洞察 · 跨運行查找測試執行',
+          stage: '模擬原型 · V3.2 · 停點 1',
+          eyebrow: '檢查點 1 · V3.2 最終融合設計（2026-12-06）',
+          h1: '融合搜尋與連續執行排查體驗',
+          lead: '按 V3.1 真人評審決定融合：採用方案 C 內聚的頂部搜尋與膠囊浮層篩選，結合方案 B 的並排分欄連續排查與全寬雙欄日誌閱讀模式。100% 離線運行，涵蓋 clearing 與 payments-api 兩套模擬數據，未改動任何生產程式碼。',
+          v32Pill: '已確認方向 · 已完成 FINAL-01..08 精修',
+          v32Title: '統一浮層與自適應連續排查',
+          v32Desc: '於完整保留 V3.2.1 基線（12+1 行、4.8/5 評分）之上聚焦精修：任務導向欄序（場景 | 狀態 | 執行時間 | 運行 | 標籤 | RP）、單行狀態+缺陷、防誤觸雙擊列開啟、沉降左側分欄列表與 980px 閱讀寬度、通用語意標籤排序（2L+2C）、複合運行 OR 膠囊、目標不一致錯誤橫幅與連續跳過，以及去重後的單一覆蓋率摘要。',
+          p1Title: '欄序與列互動優化（FINAL-01..03）',
+          p1Body: '執行時間移至單行「狀態+缺陷」旁，消除大片空白；支援安全雙擊列開啟詳情（保護 ID 複製與拖選文字）。',
+          p2Title: '分欄層次與視覺精簡（FINAL-04/08）',
+          p2Body: '1680px 上限、沉降左欄對比抬升選中卡、980px 閱讀寬度、緊湊耗時列與去重後的單一數量披露。',
+          p3Title: '語意標籤與 OR/AND 邏輯（FINAL-05/06）',
+          p3Body: '無領域硬編碼排序將分類鍵值置於裸標籤／建置號前（2L+2C）；同鍵運行 OR 合併為複合膠囊。',
+          p4Title: '錯誤與證據上下文（FINAL-07）',
+          p4Body: '目標不一致橫幅清晰區分「要求目標」與「下方仍顯示」，弱化保留證據並支援連續跳過多個無法取得列。',
+          launchV33: '開啟 V3.2 最終精修版 →',
+          compareV321: '對比 V3.2.1 基線',
+          subOr: '運行 OR（sit 或 uat）',
+          subConsec: '連續無法取得（P3 108→111）',
+          rCols: '瀏覽表欄序',
+          subDash: '從儀表板進入',
+          subPop: '展開標籤浮層',
+          subP3: '第 3 頁 (101–138)',
+          subHeavy: '高負載篩選 (10 標籤)',
+          subLog: '長堆疊日誌詳情',
+          subExpand: '展開雙欄閱讀',
+          subPartialFail: '部分運行讀取失敗',
+          subFilt: '展開篩選抽屜',
+          refTitle: 'V3.1 歷史參考原型（維持原樣未改）',
+          refNote: '2026-12-06 真人評審基線 · Chrome 158 獨立測試 84 次視口運行 0 px 溢出',
+          aRole: '未作為主方向',
+          bRole: '已採納詳情體驗',
+          cRole: '已採納搜尋篩選',
+          aTitle: '全螢幕工作區浮層 + 左側欄',
+          aDesc: '常駐左側篩選欄配右側滑出詳情。因輕量級查找情境下獨立側欄分散注意力，未作為主方向。',
+          bTitle: '全寬畫布 + 並排分欄',
+          bDesc: '預設全寬結果表配左側浮動抽屜與寬螢幕左右分欄。其連續排查多條執行的體驗已融入 V3.2。',
+          cTitle: '近全螢幕彈窗 + 膠囊浮層',
+          cDesc: '懸浮彈窗配頂部內聚查詢列與緊湊膠囊浮層。其自然的查詢-篩選-結果體驗已融入 V3.2。',
+          launchA: '檢視方案 A →',
+          launchB: '檢視方案 B →',
+          launchC: '檢視方案 C →',
+          cmpTitle: '架構對比總覽',
+          cmpNote: 'V3.1 行數為 Chrome 158 獨立驗收實測值（緊湊密度、篩選展開、頂條摺疊、0 px 溢出）；V3.2 待獨立覆驗。',
+          thDim: '對比維度',
+          rFoot: '容器幾何形態',
+          rFilt: '搜尋與篩選形態',
+          rRows: '1440×900 可見行數（展開篩選）',
+          rDet: '詳情閱讀模式',
+          rTags: '行內標籤顯示',
+          rSib: '重複 ID 提示口徑',
+          guideTitle: '快速走查指南 — V3.2 核心改進與契約邊界態',
+          guideData: 'clearing：28 次運行 · 324 條模擬紀錄 | payments-api：23 次運行 · 154 條模擬紀錄'
+        }
+      };
+
+      function syncLinks() {
+        var links = document.querySelectorAll('.launch-link');
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i];
+          var base = a.getAttribute('data-base');
+          var parts = [];
+          var extra = a.getAttribute('data-qs');
+          if (extra) parts.push(extra);
+          if (theme === 'dark') parts.push('theme=dark');
+          if (locale !== 'en') parts.push('locale=' + encodeURIComponent(locale));
+          a.setAttribute('href', parts.length ? (base + '?' + parts.join('&')) : base);
+        }
+      }
+
+      function applyLocale() {
+        document.documentElement.lang = locale === 'zh-TW' ? 'zh-HK' : (locale === 'en' ? 'en-GB' : locale);
+        var dict = HUB_I18N[locale] || HUB_I18N.en;
+        var nodes = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute('data-i18n');
+          if (dict[key]) nodes[i].textContent = dict[key];
+        }
+        syncLinks();
+      }
+
+      document.getElementById('hub-theme').addEventListener('click', function () {
+        theme = theme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        syncLinks();
+      });
+
+      document.getElementById('hub-locale').addEventListener('change', function (ev) {
+        locale = ev.target.value;
+        applyLocale();
+      });
+    })();
+  </script>
+</body>
+</html>

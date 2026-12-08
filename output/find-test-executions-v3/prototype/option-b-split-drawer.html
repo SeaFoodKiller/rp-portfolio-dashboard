@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-density="compact" data-harness="open">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Option B · Full-Width Canvas + Filter Drawer + Side-by-Side Split — Find Test Executions V3</title>
+  <link rel="stylesheet" href="./shared-tokens.css" />
+  <style>
+    /* =====================================================================
+     * OPTION B — 100% Full-Width Results Canvas + Floating Query Header
+     * + Left Slide-Over Filter Drawer + Docked Side-by-Side Split Inspector
+     * ===================================================================== */
+    .optb-shell {
+      position: fixed;
+      top: var(--harness-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .optb-shell.is-entering {
+      animation: optbEnter 140ms var(--ease-ui);
+    }
+    @keyframes optbEnter {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Elevated Floating Query Bar inside warm canvas rim */
+    .optb-top-wrap {
+      padding: 8px 12px 6px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .optb-query-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-1);
+      min-width: 0;
+    }
+    .optb-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 8px;
+      border-right: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .optb-brand-pill h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 660;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .optb-input-group {
+      display: flex;
+      align-items: center;
+      flex: 1 1 260px;
+      min-width: 170px;
+      height: 30px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-xs);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .optb-input-group:focus-within {
+      background: var(--surface);
+      border-color: var(--slate);
+      box-shadow: var(--focus-ring);
+    }
+    .optb-mode-sel {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 100%;
+      padding: 0 21px 0 8px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background-color: transparent;
+      background-image: var(--select-chev);
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      background-size: 11px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .optb-mode-sel:focus { outline: none; box-shadow: none; }
+    .optb-input-group input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0 8px;
+      font-size: 12.5px;
+    }
+    .optb-input-group input:focus { outline: none; box-shadow: none; }
+    .optb-inline-sel {
+      height: 30px;
+      font-size: 12px;
+      flex-shrink: 0;
+      max-width: 146px;
+    }
+    .optb-inline-sel.is-window {
+      min-width: 174px;
+      max-width: 210px;
+    }
+    .optb-util-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      padding-left: 6px;
+      border-left: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .optb-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--wash-strong);
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* Main Framed Results Canvas (100% width by default, splits on row open >=1380px) */
+    .optb-stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      padding: 0 12px 10px;
+      display: flex;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .optb-results-card {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+    }
+    .optb-stage-wrap.is-split .optb-results-card {
+      flex: 0 0 clamp(440px, 41%, 590px);
+    }
+
+    .optb-chips-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 5px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .optb-dirty-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1.5px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--draft-bg);
+      border: 1px dashed var(--draft-border);
+      color: var(--draft-fg);
+      margin-left: auto;
+    }
+    .optb-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px;
+      height: 33px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .optb-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .optb-summary-left strong {
+      color: var(--ink);
+      font-weight: 610;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .optb-table-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Full-width spacious 8-column proportions — fixed px cols + auto Scenario so 0px table overflow (DEF-UX-009) */
+    .optb-c-scen { width: auto; }
+    .optb-c-tcid { width: 148px; }
+    .optb-c-stat { width: 108px; }
+    .optb-c-lnch { width: 16%; }
+    .optb-c-tags { width: 19%; }
+    .optb-c-time { width: 92px; }
+    .optb-c-dur  { width: 62px; text-align: right; white-space: nowrap; }
+    .optb-c-rp   { width: 52px; text-align: right; padding-left: 3px !important; padding-right: 9px !important; white-space: nowrap; }
+    .optb-dur-inline { display: none; font-size: 10.5px; color: var(--ink-3); margin-top: 1.5px; }
+    .optb-results-card .fte-footer.is-compact { padding: 0 9px; gap: 6px; font-size: 11px; }
+    .optb-results-card .fte-footer.is-compact .fte-page-btn { min-width: 24px; padding: 0 5px; font-size: 11px; }
+
+    /* Compact Triage List Rows when Split View is open */
+    .optb-triage-row {
+      padding: calc(var(--row-py) + 2px) 12px;
+      border-bottom: 1px solid var(--line);
+      transition: background 80ms var(--ease-ui);
+    }
+    .optb-triage-row:hover { background: var(--table-row-hover); }
+    .optb-triage-row.is-active {
+      background: var(--table-row-active);
+      box-shadow: inset 3px 0 0 var(--slate);
+    }
+    .optb-triage-row.is-row-error { background: rgb(150 60 53 / 0.045); }
+    .optb-triage-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    /* Docked Right Side-by-Side Inspector Card */
+    .optb-split-inspector {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .optb-split-inspector.is-entering {
+      animation: optbSlideIn 140ms var(--ease-ui);
+    }
+    @keyframes optbSlideIn {
+      from { opacity: 0.75; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .optb-insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 14px;
+      height: 46px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line-2);
+      flex-shrink: 0;
+    }
+    .optb-insp-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+    }
+
+    /* Overlay fallback for inspector on narrower viewports (<1380px) or user toggle */
+    .fte-detail-scrim {
+      position: absolute;
+      inset: 0 12px 10px 12px;
+      z-index: 35;
+      border-radius: var(--radius-sm);
+      background: var(--scrim-soft);
+      display: flex;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    .fte-detail-scrim .optb-split-inspector {
+      flex: none;
+      width: clamp(480px, 60%, 720px);
+      max-width: 98%;
+      border-radius: 0;
+      border-top: 0;
+      border-right: 0;
+      border-bottom: 0;
+      box-shadow: var(--shadow-sheet);
+    }
+
+    /* Floating Left Slide-Over Filter Sheet (zero vertical table compression!) */
+    .optb-filter-scrim {
+      position: absolute;
+      inset: 0 12px 10px 12px;
+      z-index: 40;
+      border-radius: var(--radius-sm);
+      background: rgb(15 23 34 / 0.14);
+      display: flex;
+      justify-content: flex-start;
+      padding: 8px;
+      pointer-events: auto;
+    }
+    .optb-filter-drawer {
+      width: 344px;
+      max-width: calc(100% - 16px);
+      max-height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-pop);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .optb-filter-drawer.is-entering {
+      animation: optbDrawerIn 140ms var(--ease-ui);
+    }
+    @keyframes optbDrawerIn {
+      from { transform: translateX(-14px); opacity: 0.85; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .optb-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+    .optb-drawer-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 660;
+    }
+    .optb-drawer-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 11px 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .optb-grp {
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .optb-grp.launch {
+      border-top: 2.5px solid var(--ltag-badge-bg);
+      background: color-mix(in srgb, var(--ltag-bg) 34%, var(--surface));
+    }
+    .optb-grp.case {
+      border-top: 2.5px solid var(--itag-badge-bg);
+      background: color-mix(in srgb, var(--itag-bg) 34%, var(--surface));
+    }
+    .optb-grp-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 660;
+      color: var(--ink);
+    }
+    .optb-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+    .optb-note {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      line-height: 1.32;
+    }
+    .optb-text {
+      width: 100%;
+      height: 27px;
+      padding: 0 7px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      font-size: 11.5px;
+    }
+    .optb-text:focus { outline: none; border-color: var(--slate); box-shadow: var(--focus-ring); }
+    .optb-drawer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 13px;
+      border-top: 1px solid var(--line-2);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1379px) {
+      .optb-hide-md { display: none !important; }
+      .optb-c-tcid { display: none; }
+      .optb-c-dur  { display: none; }
+      .optb-dur-inline { display: block; }
+      .optb-c-stat { width: 104px; }
+      .optb-c-lnch { width: 19%; }
+      .optb-c-tags { width: 22%; }
+      .optb-c-time { width: 88px; }
+      .optb-c-rp   { width: 48px; }
+    }
+    @media (max-width: 1120px) {
+      .optb-inline-sel, .fte-hide-narrow, .optb-hide-sm { display: none !important; }
+      .optb-c-stat { width: 96px; }
+      .optb-c-lnch { width: 20%; }
+      .optb-c-tags { width: 21%; }
+      .optb-c-time { width: 82px; }
+      .optb-c-rp   { width: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root"></div>
+
+  <script src="./shared-data.js"></script>
+  <script src="./shared-i18n.js"></script>
+  <script src="./shared-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var V3 = window.FTE_V3;
+      var DATA = window.FTE_V3_DATA;
+      var esc = V3.esc;
+      var IC = V3.ICONS;
+
+      function canSplitNow(state) {
+        return state.detailMode === 'split' && window.innerWidth >= 1380;
+      }
+
+      function renderFilterDrawer(state, tr, api) {
+        if (!state.filtersOpen) return '';
+        var d = state.draft;
+        var app = state.applied || V3.emptyQuery();
+        var dirty = api.isDirty();
+        var orKey = api.getActiveOrKey();
+        var statuses = ['FAILED', 'PASSED', 'SKIPPED', 'INTERRUPTED'];
+        var defects = [
+          { code: 'TO_INVESTIGATE', short: 'TI' },
+          { code: 'PRODUCT_BUG', short: 'PB' },
+          { code: 'AUTOMATION_BUG', short: 'AB' },
+          { code: 'SYSTEM_ISSUE', short: 'SI' }
+        ];
+        var lSuggest = state.openSuggestScope === 'launch'
+          ? V3.renderSuggestionsHtml(state.project, 'launch', state.lattrDraftInput, d.lattr, state.noSuggestions, tr)
+          : '';
+        var cSuggest = state.openSuggestScope === 'case'
+          ? V3.renderSuggestionsHtml(state.project, 'case', state.iattrDraftInput, d.iattr, state.noSuggestions, tr)
+          : '';
+
+        return '' +
+          '<div class="optb-filter-scrim">' +
+            '<aside class="optb-filter-drawer' + (state.animateDrawer ? ' is-entering' : '') + '" data-testid="fte-filter-panel" role="region" aria-label="' + esc(tr.t('fte.filters')) + '">' +
+              '<header class="optb-drawer-head">' +
+                '<h3>' + esc(tr.t('fte.filters')) + '</h3>' +
+                '<button type="button" class="btn btn--xs btn--ghost" data-action="close-filter-drawer" aria-label="Close filters">' + IC.close + '</button>' +
+              '</header>' +
+              '<div class="optb-drawer-scroll">' +
+                // Status, Defect & Window
+                '<section class="optb-grp">' +
+                  '<div class="optb-grp-h"><span>' + esc(tr.t('flt.general')) + '</span></div>' +
+                  '<div>' +
+                    '<span class="optb-lbl">' + esc(tr.t('flt.status')) + '</span>' +
+                    '<div class="status-toggle-grid">' +
+                      statuses.map(function (st) {
+                        var on = d.statuses.indexOf(st) !== -1;
+                        return '<button type="button" class="status-toggle st-' + st + '" data-testid="fte-status-' + st + '" data-toggle-status="' + st + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(tr.t('st.' + st)) + '</button>';
+                      }).join('') +
+                    '</div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<span class="optb-lbl">' + esc(tr.t('flt.defect')) + ' · ' + esc(tr.t('flt.defectHint')) + '</span>' +
+                    '<div class="status-toggle-grid">' +
+                      defects.map(function (df) {
+                        var on = d.defects.indexOf(df.code) !== -1;
+                        return '<button type="button" class="def-toggle" data-toggle-defect="' + df.code + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + df.short + '</button>';
+                      }).join('') +
+                    '</div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="optb-lbl" for="optb-drawer-win">' + esc(tr.t('flt.window')) + '</label>' +
+                    '<select id="optb-drawer-win" class="pj-select" style="width:100%" data-testid="fte-window-select">' +
+                      ['14d_auto', '24h', '7d', '14d', '30d', '90d', 'custom'].map(function (w) {
+                        return '<option value="' + w + '"' + (d.window === w ? ' selected' : '') + '>' + esc(tr.t('flt.win.' + w)) + '</option>';
+                      }).join('') +
+                    '</select>' +
+                    (d.window === 'custom'
+                      ? '<div class="fte-date-row">' +
+                          '<input type="date" data-testid="fte-date-from" value="' + esc(d.dateFrom) + '" />' +
+                          '<input type="date" data-testid="fte-date-to" value="' + esc(d.dateTo) + '" />' +
+                        '</div>'
+                      : '') +
+                  '</div>' +
+                '</section>' +
+
+                // Launch tags (lattr)
+                '<section class="optb-grp launch">' +
+                  '<div class="optb-grp-h">' +
+                    '<span style="display:inline-flex;align-items:center;gap:5px"><span class="tag-scope-pip" style="background:var(--ltag-badge-bg);color:var(--ltag-badge-fg)">' + esc(tr.t('flt.scopeLaunch')) + '</span>' + esc(tr.t('flt.launchSection')) + '</span>' +
+                    '<span class="mono" style="font-size:10.5px;color:var(--ink-3)">' + d.lattr.length + '/8</span>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="optb-lbl" for="optb-lname">' + esc(tr.t('flt.launchName')) + '</label>' +
+                    '<input id="optb-lname" class="optb-text" data-testid="fte-launch-name-input" type="text" value="' + esc(d.launchName) + '" placeholder="' + esc(tr.t('flt.launchNamePh')) + '" autocomplete="off" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between">' +
+                      '<label class="optb-lbl" for="optb-lattr">' + esc(tr.t('flt.launchTags')) + '</label>' +
+                      (orKey ? '<span class="meta-badge or-pill">' + esc(tr.t('flt.orActive', { key: orKey })) + '</span>' : '') +
+                    '</div>' +
+                    '<div class="tag-input-wrap">' +
+                      '<div class="tag-input-row">' +
+                        '<input id="optb-lattr" data-testid="fte-lattr-input" type="text" value="' + esc(state.lattrDraftInput) + '" placeholder="' + esc(tr.t('flt.launchPh')) + '" autocomplete="off" />' +
+                        '<button type="button" class="btn btn--sm" data-testid="fte-lattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                      '</div>' +
+                      '<div class="tag-suggest-menu' + (lSuggest ? ' open' : '') + '" data-testid="fte-lattr-suggestions">' + lSuggest + '</div>' +
+                    '</div>' +
+                    (state.tagError.launch ? '<div class="fte-val-msg danger" style="margin-top:5px" role="alert" data-testid="fte-validation-error">' + esc(state.tagError.launch) + '</div>' : '') +
+                    '<div class="optb-note" style="margin-top:4px">' + esc(state.noSuggestions ? tr.t('flt.noSuggestMode') : tr.t('flt.launchRule')) + '</div>' +
+                  '</div>' +
+                  (d.lattr.length > 0
+                    ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' +
+                        d.lattr.map(function (t) {
+                          var isPending = !state.applied || app.lattr.indexOf(t) === -1;
+                          return '<span class="tag-chip tag-chip--launch' + (isPending ? ' tag-chip--pending-add' : '') + '"><span class="tag-chip-text">' + V3.formatTagHtml(t) + '</span><button type="button" class="tag-chip-x" data-chip-remove="lattr" data-chip-val="' + esc(t) + '">×</button></span>';
+                        }).join('') +
+                      '</div>'
+                    : '') +
+                  '<label class="checkbox-row"><input type="checkbox" data-testid="fte-include-interrupted"' + (d.includeInterrupted ? ' checked' : '') + ' /><span>' + esc(tr.t('flt.includeInterrupted')) + '</span></label>' +
+                '</section>' +
+
+                // Case tags (iattr)
+                '<section class="optb-grp case">' +
+                  '<div class="optb-grp-h">' +
+                    '<span style="display:inline-flex;align-items:center;gap:5px"><span class="tag-scope-pip" style="background:var(--itag-badge-bg);color:var(--itag-badge-fg)">' + esc(tr.t('flt.scopeCase')) + '</span>' + esc(tr.t('flt.caseSection')) + '</span>' +
+                    '<span class="mono" style="font-size:10.5px;color:var(--ink-3)">' + d.iattr.length + '/5</span>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="optb-lbl" for="optb-iattr">' + esc(tr.t('flt.caseTags')) + '</label>' +
+                    '<div class="tag-input-wrap">' +
+                      '<div class="tag-input-row">' +
+                        '<input id="optb-iattr" data-testid="fte-iattr-input" type="text" value="' + esc(state.iattrDraftInput) + '" placeholder="' + esc(tr.t('flt.casePh')) + '" autocomplete="off" />' +
+                        '<button type="button" class="btn btn--sm" data-testid="fte-iattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                      '</div>' +
+                      '<div class="tag-suggest-menu' + (cSuggest ? ' open' : '') + '" data-testid="fte-iattr-suggestions">' + cSuggest + '</div>' +
+                    '</div>' +
+                    (state.tagError.case ? '<div class="fte-val-msg danger" style="margin-top:5px" role="alert" data-testid="fte-validation-error">' + esc(state.tagError.case) + '</div>' : '') +
+                    '<div class="optb-note" style="margin-top:4px">' + esc(state.noSuggestions ? tr.t('flt.noSuggestMode') : tr.t('flt.caseRule')) + '</div>' +
+                  '</div>' +
+                  (d.iattr.length > 0
+                    ? '<div style="display:flex;flex-wrap:wrap;gap:4px">' +
+                        d.iattr.map(function (t) {
+                          var isPending = !state.applied || app.iattr.indexOf(t) === -1;
+                          return '<span class="tag-chip tag-chip--case' + (isPending ? ' tag-chip--pending-add' : '') + '"><span class="tag-chip-text">' + V3.formatTagHtml(t) + '</span><button type="button" class="tag-chip-x" data-chip-remove="iattr" data-chip-val="' + esc(t) + '">×</button></span>';
+                        }).join('') +
+                      '</div>'
+                    : '') +
+                  '<label class="checkbox-row"><input type="checkbox" data-testid="fte-has-retries"' + (d.hasRetries ? ' checked' : '') + ' /><span>' + esc(tr.t('flt.hasRetries')) + '</span></label>' +
+                '</section>' +
+              '</div>' +
+              '<footer class="optb-drawer-foot">' +
+                '<div style="display:flex;gap:5px">' +
+                  '<button type="button" class="btn btn--sm btn--ghost" data-action="reset-all">' + esc(tr.t('fte.reset')) + '</button>' +
+                  (dirty ? '<button type="button" class="btn btn--sm" data-testid="fte-discard-draft-btn">' + esc(tr.t('fte.discardDraft')) + '</button>' : '') +
+                '</div>' +
+                '<button type="button" class="btn btn--sm btn--primary' + (dirty ? ' is-dirty' : '') + '" data-action="apply-and-search">' +
+                  (dirty ? '<span class="dirty-dot"></span>' : '') +
+                  esc(tr.t('fte.applySearch')) +
+                '</button>' +
+              '</footer>' +
+            '</aside>' +
+          '</div>';
+      }
+
+      function renderFullTable(state, tr) {
+        var res = state.result;
+        return '' +
+          '<table class="fte-table" data-testid="fte-results-table">' +
+            '<thead><tr>' +
+              '<th class="optb-c-scen">' + esc(tr.t('col.scenario')) + '</th>' +
+              '<th class="optb-c-tcid">' + esc(tr.t('col.tcid')) + '</th>' +
+              '<th class="optb-c-stat">' + esc(tr.t('col.status')) + '</th>' +
+              '<th class="optb-c-lnch">' + esc(tr.t('col.launchOnly')) + '</th>' +
+              '<th class="optb-c-tags">' + esc(tr.t('col.tagsOnly')) + '</th>' +
+              '<th class="optb-c-time">' + esc(tr.t('col.executed')) + '</th>' +
+              '<th class="optb-c-dur">' + esc(tr.t('col.duration')) + '</th>' +
+              '<th class="optb-c-rp">' + esc(tr.t('col.rp')) + '</th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              res.rows.map(function (item, idx) {
+                var key = item.launchId + ':' + item.itemId;
+                var isActive = state.activeRowKey === key;
+                var isRet = state.lastReturnedRowKey === key;
+                var rowErr = state.rowErrors[key];
+                var isDup = item.testCaseId && res.dupTcidMap[item.launchId + '::' + item.testCaseId] > 1;
+                var rpHref = '#rp-mock/' + encodeURIComponent(item.project) + '/launches/all/' + item.launchId + '/' + item.itemId;
+                var trCls = (isActive ? 'is-active ' : '') + (isRet ? 'is-returning ' : '') + (rowErr ? 'is-row-error' : '');
+
+                return '' +
+                  '<tr class="' + trCls.trim() + '" data-testid="fte-row-' + item.launchId + '-' + item.itemId + '" data-row-index="' + (res.fromIndex + idx) + '">' +
+                    '<td class="optb-c-scen">' +
+                      '<button type="button" class="fte-row-link" data-testid="fte-row-link-' + item.launchId + '-' + item.itemId + '" data-open-launch="' + item.launchId + '" data-open-item="' + item.itemId + '">' +
+                        esc(item.name) +
+                        (item.paramsLabel ? ' <span class="mono" style="font-size:11px;font-weight:450;color:var(--ink-3)">[' + esc(item.paramsLabel) + ']</span>' : '') +
+                      '</button>' +
+                      (rowErr
+                        ? '<div class="fte-row-inline-err" role="alert" data-testid="fte-row-error-' + item.launchId + '-' + item.itemId + '">' +
+                            '<span>' + esc(tr.t('row.err.' + rowErr, { itemId: item.itemId })) + '</span>' +
+                            '<span style="display:inline-flex;gap:5px">' +
+                              (rowErr === 'evidence_unavailable' ? '<a class="fte-rp-mini" href="' + esc(rpHref) + '" onclick="return false">' + esc(tr.t('row.openRp')) + '</a>' : '') +
+                              '<button type="button" class="btn btn--xs" data-dismiss-row-err="' + esc(key) + '">' + esc(tr.t('row.dismiss')) + '</button>' +
+                            '</span>' +
+                          '</div>'
+                        : '') +
+                    '</td>' +
+                    '<td class="optb-c-tcid">' +
+                      '<div class="mono wrap-token" style="font-size:11px;color:var(--ink-2)">' + esc(item.testCaseId || tr.t('row.noTcid')) + '</div>' +
+                      '<div style="display:flex;align-items:center;gap:4px;margin-top:2px;flex-wrap:wrap">' +
+                        '<span class="mono" style="font-size:10px;color:var(--ink-4)">#' + item.itemId + '</span>' +
+                        (isDup ? '<span class="meta-badge dup">' + esc(tr.t('row.dupId')) + '</span>' : '') +
+                      '</div>' +
+                    '</td>' +
+                    '<td class="optb-c-stat">' +
+                      '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' +
+                        '<span class="status-pill ' + item.status + '">' + esc(tr.t('st.' + item.status)) + '</span>' +
+                        (item.defect ? '<span class="def-tag ' + item.defect.code + '">' + esc(item.defect.short) + '</span>' : '') +
+                      '</div>' +
+                      (item.hasRetries ? '<div style="margin-top:2px"><span class="meta-badge">' + esc(tr.t('row.retries', { n: item.attemptCount })) + '</span></div>' : '') +
+                    '</td>' +
+                    '<td class="optb-c-lnch">' +
+                      '<div style="font-size:11px;font-weight:580;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="#' + item.launchId + ' ' + esc(item.launchName) + '"><span class="mono" style="color:var(--ink-3);font-size:10.5px">#' + item.launchId + '</span> ' + esc(item.launchName) + '</div>' +
+                      '<div style="display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden;margin-top:2px">' +
+                        (item.launchShape === 'shared_system_launch' ? '<span class="meta-badge">' + esc(tr.t('row.sharedLaunch')) + '</span>' : '') +
+                        V3.renderExclusionBadge(item, tr) +
+                      '</div>' +
+                    '</td>' +
+                    '<td class="optb-c-tags">' + V3.renderRowMicroTags(item, tr, 1, 1) + '</td>' +
+                    '<td class="optb-c-time mono" style="font-size:11px;color:var(--ink-2)">' +
+                      '<div>' + esc(tr.fmtDateTime(item.startTime)) + '</div>' +
+                      '<div class="optb-dur-inline">' + esc(tr.fmtDuration(item.finalDurationMs)) + '</div>' +
+                    '</td>' +
+                    '<td class="optb-c-dur mono" style="font-size:11px;color:var(--ink-2)">' + esc(tr.fmtDuration(item.finalDurationMs)) + '</td>' +
+                    '<td class="optb-c-rp"><a class="fte-rp-mini" href="' + esc(rpHref) + '" onclick="return false">RP ↗</a></td>' +
+                  '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>';
+      }
+
+      // Compact scrollable triage list rendered on LEFT when Side-by-Side Split Inspector is docked!
+      function renderTriageList(state, tr) {
+        var res = state.result;
+        return '<div data-testid="fte-results-table" role="list">' +
+          res.rows.map(function (item, idx) {
+            var key = item.launchId + ':' + item.itemId;
+            var isActive = state.activeRowKey === key;
+            var rowErr = state.rowErrors[key];
+            var isDup = item.testCaseId && res.dupTcidMap[item.launchId + '::' + item.testCaseId] > 1;
+            var rpHref = '#rp-mock/' + encodeURIComponent(item.project) + '/launches/all/' + item.launchId + '/' + item.itemId;
+            return '' +
+              '<div class="optb-triage-row' + (isActive ? ' is-active' : '') + (rowErr ? ' is-row-error' : '') + '" role="listitem" data-testid="fte-row-' + item.launchId + '-' + item.itemId + '" data-row-index="' + (res.fromIndex + idx) + '">' +
+                '<button type="button" class="fte-row-link" data-testid="fte-row-link-' + item.launchId + '-' + item.itemId + '" data-open-launch="' + item.launchId + '" data-open-item="' + item.itemId + '">' +
+                  esc(item.name) +
+                  (item.paramsLabel ? ' <span class="mono" style="font-size:10.5px;color:var(--ink-3)">[' + esc(item.paramsLabel) + ']</span>' : '') +
+                '</button>' +
+                '<div class="optb-triage-meta">' +
+                  '<span class="status-pill ' + item.status + '">' + esc(tr.t('st.' + item.status)) + '</span>' +
+                  (item.defect ? '<span class="def-tag ' + item.defect.code + '">' + esc(item.defect.short) + '</span>' : '') +
+                  '<span class="mono">#' + item.launchId + '</span>' +
+                  '<span class="mono">' + esc(item.testCaseId || tr.t('row.noTcid')) + '</span>' +
+                  (isDup ? '<span class="meta-badge dup">' + esc(tr.t('row.dupId')) + '</span>' : '') +
+                  V3.renderExclusionBadge(item, tr) +
+                  '<span class="mono" style="margin-left:auto">' + esc(tr.fmtDuration(item.finalDurationMs)) + '</span>' +
+                '</div>' +
+                (rowErr
+                  ? '<div class="fte-row-inline-err" role="alert" data-testid="fte-row-error-' + item.launchId + '-' + item.itemId + '">' +
+                      '<span>' + esc(tr.t('row.err.' + rowErr, { itemId: item.itemId })) + '</span>' +
+                      '<span style="display:inline-flex;gap:5px">' +
+                        (rowErr === 'evidence_unavailable' ? '<a class="fte-rp-mini" href="' + esc(rpHref) + '" onclick="return false">' + esc(tr.t('row.openRp')) + '</a>' : '') +
+                        '<button type="button" class="btn btn--xs" data-dismiss-row-err="' + esc(key) + '">' + esc(tr.t('row.dismiss')) + '</button>' +
+                      '</span>' +
+                    '</div>'
+                  : '') +
+              '</div>';
+          }).join('') +
+        '</div>';
+      }
+
+      function renderInspectorPane(state, tr, isDockedSplit) {
+        var det = state.activeDetail;
+        var cursorIdx = state.inspectorStepError ? state.inspectorStepError.idxOnPage : det.idxOnPage;
+        var hasPrev = state.result && cursorIdx > 0;
+        var hasNext = state.result && cursorIdx >= 0 && cursorIdx < state.result.rows.length - 1;
+        var wideEnough = window.innerWidth >= 1380;
+        var enterCls = state.animateInspector ? ' is-entering' : '';
+        var pane = '' +
+          '<section class="optb-split-inspector' + enterCls + '" data-testid="fte-inspector" role="region" aria-labelledby="fte-insp-heading">' +
+            '<header class="optb-insp-head">' +
+              '<button type="button" class="btn btn--back" data-testid="fte-back-to-results">' + IC.back + '<span>' + esc(tr.t('insp.back')) + '</span></button>' +
+              '<div style="display:flex;align-items:center;gap:6px">' +
+                '<span class="mono" style="font-size:11px;color:var(--ink-3)">' + esc(tr.t('insp.position', { page: state.page, row: det.rowNumber })) + '</span>' +
+                '<button type="button" class="btn btn--xs" data-testid="fte-inspector-prev"' + (!hasPrev ? ' disabled' : '') + '>↑ ' + esc(tr.t('insp.prev')) + '</button>' +
+                '<button type="button" class="btn btn--xs" data-testid="fte-inspector-next"' + (!hasNext ? ' disabled' : '') + '>↓ ' + esc(tr.t('insp.next')) + '</button>' +
+                (wideEnough
+                  ? '<button type="button" class="btn btn--xs btn--ghost" data-action="toggle-detail-mode" title="Toggle split vs overlay">' + IC.split + '<span>' + esc(tr.t(isDockedSplit ? 'insp.dockOverlay' : 'insp.dockSplit')) + '</span></button>'
+                  : '') +
+              '</div>' +
+            '</header>' +
+            V3.renderInspectorStepError(state, tr) +
+            '<div class="optb-insp-scroll">' +
+              V3.renderInspectorContent(det, state.dashCtx, tr, false, true) +
+            '</div>' +
+            V3.renderInspectorFooter(det, state.dashCtx, tr) +
+          '</section>';
+        return isDockedSplit ? pane : ('<div class="fte-detail-scrim">' + pane + '</div>');
+      }
+
+      function renderOverlay(state, tr, api) {
+        var proj = DATA.projects[state.project];
+        var d = state.draft;
+        var dirty = api.isDirty();
+        var fltCount = api.countActiveFilters();
+        var chips = V3.buildDiffChips(d, state.applied, tr);
+        var summary = V3.renderSummaryText(state.result, tr);
+        var placeholder = d.mode === 'testCaseId'
+          ? tr.t('fte.placeholder.testCaseId', { sample: proj.sampleTcid })
+          : tr.t('fte.placeholder.scenarioName');
+        var splitActive = Boolean(state.activeDetail && canSplitNow(state));
+        var singleStatus = d.statuses.length === 1 ? d.statuses[0] : '';
+
+        var bodyHtml = '';
+        if (state.accessRevoked) {
+          bodyHtml = '<div class="fte-empty-state" role="alert"><h3>' + esc(tr.t('notice.403Title')) + '</h3><p>' + esc(tr.t('notice.403Body', { project: state.project })) + '</p><button type="button" class="btn btn--primary" data-action="restore-access">' + esc(tr.t('notice.restoreAccess')) + '</button></div>';
+        } else if (!state.result) {
+          bodyHtml = '<div class="fte-empty-state"><h3>' + esc(tr.t('empty.readyTitle', { project: state.project })) + '</h3><p>' + esc(tr.t('empty.readyBody')) + '</p><button type="button" class="btn btn--primary" data-action="load-flagship">' + esc(tr.t('empty.quickFlagship')) + '</button></div>';
+        } else if (state.result.rows.length === 0) {
+          bodyHtml = '<div class="fte-empty-state"><h3>' + esc(tr.t('empty.noMatchesTitle')) + '</h3><p>' + esc(tr.t('empty.noMatchesBody')) + '</p><button type="button" class="btn" data-action="reset-all">' + esc(tr.t('fte.reset')) + '</button></div>';
+        } else {
+          bodyHtml = splitActive ? renderTriageList(state, tr) : renderFullTable(state, tr);
+        }
+
+        return '' +
+          '<div class="optb-shell' + (state.animateSheet ? ' is-entering' : '') + '" role="dialog" aria-modal="true" aria-labelledby="fte-dialog-title" data-testid="fte-dialog" tabindex="-1">' +
+            V3.renderContextStrip(state, tr) +
+            '<div class="optb-top-wrap">' +
+              '<header class="optb-query-card">' +
+                '<div class="optb-brand-pill">' +
+                  '<h2 id="fte-dialog-title">' + esc(tr.t('fte.title')) + '</h2>' +
+                  '<select class="pj-select bold" style="height:26px;font-size:12px" data-testid="fte-project-select" aria-label="Switch project">' +
+                    DATA.projectOrder.map(function (pk) {
+                      return '<option value="' + pk + '"' + (pk === state.project ? ' selected' : '') + '>' + esc(pk) + '</option>';
+                    }).join('') +
+                  '</select>' +
+                '</div>' +
+                '<div class="optb-input-group">' +
+                  '<select class="optb-mode-sel" data-testid="fte-mode-select" aria-label="Search field">' +
+                    '<option value="scenarioName"' + (d.mode === 'scenarioName' ? ' selected' : '') + '>' + esc(tr.t('fte.mode.scenarioName')) + '</option>' +
+                    '<option value="testCaseId"' + (d.mode === 'testCaseId' ? ' selected' : '') + '>' + esc(tr.t('fte.mode.testCaseId')) + '</option>' +
+                  '</select>' +
+                  '<input data-testid="fte-query-input" type="search" value="' + esc(d.text) + '" placeholder="' + esc(placeholder) + '" autocomplete="off" />' +
+                '</div>' +
+                '<select class="pj-select optb-inline-sel" data-testid="fte-status-select" aria-label="' + esc(tr.t('flt.status')) + '">' +
+                  '<option value="">' + esc(tr.t('flt.statusAll')) + (d.statuses.length > 1 ? ' (' + d.statuses.length + ')' : '') + '</option>' +
+                  ['FAILED', 'PASSED', 'SKIPPED', 'INTERRUPTED'].map(function (st) {
+                    return '<option value="' + st + '"' + (singleStatus === st ? ' selected' : '') + '>' + esc(tr.t('st.' + st)) + '</option>';
+                  }).join('') +
+                '</select>' +
+                (!state.filtersOpen
+                  ? '<select class="pj-select optb-inline-sel is-window" data-testid="fte-window-select" aria-label="' + esc(tr.t('flt.window')) + '">' +
+                      ['14d_auto', '24h', '7d', '14d', '30d', '90d', 'custom'].map(function (w) {
+                        return '<option value="' + w + '"' + (d.window === w ? ' selected' : '') + '>' + esc(tr.t('flt.win.' + w)) + '</option>';
+                      }).join('') +
+                    '</select>'
+                  : '') +
+                '<button type="button" class="btn" data-testid="fte-filter-toggle" aria-expanded="' + (state.filtersOpen ? 'true' : 'false') + '">' +
+                  IC.filter + '<span>' + esc(tr.t('fte.filters')) + '</span>' +
+                  (fltCount > 0 ? '<span class="optb-count-badge">' + fltCount + '</span>' : '') +
+                '</button>' +
+                '<button type="button" class="btn btn--primary' + (dirty ? ' is-dirty' : '') + '" data-testid="fte-search-btn"' + (state.loading ? ' disabled' : '') + '>' +
+                  (dirty ? '<span class="dirty-dot"></span>' : '') +
+                  esc(state.loading ? tr.t('fte.searching') : tr.t('fte.search')) +
+                '</button>' +
+                '<div class="optb-util-cluster">' +
+                  '<button type="button" class="btn btn--ghost btn--sm optb-hide-sm" data-testid="fte-density-toggle" title="Density">' + IC.density + '</button>' +
+                  '<select class="pj-select optb-hide-sm" style="height:26px;font-size:11px" data-testid="fte-locale-select" aria-label="Language">' +
+                    '<option value="en"' + (state.locale === 'en' ? ' selected' : '') + '>EN</option>' +
+                    '<option value="zh-CN"' + (state.locale === 'zh-CN' ? ' selected' : '') + '>简</option>' +
+                    '<option value="zh-TW"' + (state.locale === 'zh-TW' ? ' selected' : '') + '>繁</option>' +
+                  '</select>' +
+                  '<button type="button" class="btn btn--ghost btn--sm" data-testid="fte-theme-toggle" aria-label="Toggle theme">' + (state.theme === 'dark' ? IC.sun : IC.moon) + '</button>' +
+                  '<button type="button" class="btn btn--ghost btn--sm optb-hide-md" data-testid="fte-reset-btn">' + esc(tr.t('fte.reset')) + '</button>' +
+                  '<button type="button" class="btn btn--sm" data-testid="fte-close-btn">' + esc(tr.t('fte.close')) + ' ' + IC.close + '</button>' +
+                '</div>' +
+              '</header>' +
+            '</div>' +
+
+            '<div class="optb-stage-wrap' + (splitActive ? ' is-split' : '') + '">' +
+              '<div class="optb-results-card">' +
+                (state.validationError
+                  ? '<div class="fte-notice fte-notice--warn" role="alert" data-testid="fte-validation-error"><div class="fte-notice-body">' + IC.warn + ' <span>' + esc(state.validationError) + '</span></div></div>'
+                  : '') +
+                (state.loading
+                  ? '<div class="fte-loading-bar" role="status" aria-live="polite"><span style="display:inline-flex;align-items:center;gap:8px"><span class="fte-spinner"></span><span>' + esc(tr.t('fte.searching')) + '</span></span><button type="button" class="btn btn--sm btn--danger-soft" data-testid="fte-cancel-btn">' + esc(tr.t('fte.cancel')) + '</button></div>'
+                  : '') +
+                (chips.length > 0 || dirty || (d.window === 'custom' && !state.filtersOpen)
+                  ? '<div class="optb-chips-strip" data-testid="fte-active-chips">' +
+                      V3.renderChipsHtml(chips, tr) +
+                      (d.window === 'custom' && !state.filtersOpen
+                        ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-3)">' +
+                            '<input type="date" data-testid="fte-date-from" value="' + esc(d.dateFrom) + '" style="height:22px;padding:0 4px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);font-size:11px" aria-label="' + esc(tr.t('flt.from')) + '" />' +
+                            '<span>→</span>' +
+                            '<input type="date" data-testid="fte-date-to" value="' + esc(d.dateTo) + '" style="height:22px;padding:0 4px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);font-size:11px" aria-label="' + esc(tr.t('flt.to')) + '" />' +
+                          '</span>'
+                        : '') +
+                      (dirty
+                        ? '<span class="optb-dirty-chip" data-testid="fte-dirty-indicator"><span class="dirty-dot"></span>' + esc(tr.t('fte.dirty')) + '</span>' +
+                          (!state.filtersOpen ? '<button type="button" class="btn btn--xs" data-testid="fte-discard-draft-btn">' + esc(tr.t('fte.discardDraft')) + '</button>' : '')
+                        : '') +
+                    '</div>'
+                  : '') +
+                V3.renderNoticeBanner(state, tr) +
+                '<div class="optb-summary-bar" data-testid="fte-summary-bar" aria-live="polite">' +
+                  '<div class="optb-summary-left"><strong class="num">' + esc(summary.text) + '</strong>' + summary.badgeHtml + '</div>' +
+                  '<label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-3);flex-shrink:0">' +
+                    '<span class="optb-hide-md">' + esc(tr.t('sort.label')) + '</span>' +
+                    '<select class="pj-select" style="height:24px;font-size:11.5px" data-testid="fte-sort-select">' + V3.renderSortOptions(state.sort, tr) + '</select>' +
+                  '</label>' +
+                '</div>' +
+                '<div class="optb-table-scroll" data-testid="fte-table-scroll" tabindex="0">' + bodyHtml + '</div>' +
+                V3.renderPaginationFooter(state, tr, splitActive) +
+              '</div>' +
+              (state.activeDetail ? renderInspectorPane(state, tr, splitActive) : '') +
+              renderFilterDrawer(state, tr, api) +
+            '</div>' +
+          '</div>';
+      }
+
+      var ctrl = V3.createController({
+        option: 'B',
+        defaultFiltersOpen: false,
+        focusInspectorOnOpen: true,
+        renderRoot: function (state, tr, api) {
+          var root = document.getElementById('app-root');
+          root.innerHTML = '' +
+            V3.renderHarnessBar('B', state, tr) +
+            '<div class="pj-root"' + (state.searchOpen ? ' aria-hidden="true" inert' : '') + '>' +
+              V3.renderDashboardShell(state, tr) +
+            '</div>' +
+            (state.searchOpen ? renderOverlay(state, tr, api) : '');
+        }
+      });
+
+      // Re-adapt split vs overlay gracefully on viewport resize / browser zoom change
+      var lastSplit = window.innerWidth >= 1380;
+      window.addEventListener('resize', function () {
+        var nowSplit = window.innerWidth >= 1380;
+        if (nowSplit !== lastSplit) {
+          lastSplit = nowSplit;
+          if (window.__FTE_V3_STATE__ && window.__FTE_V3_STATE__.activeDetail) {
+            ctrl.render({ preserveScroll: true });
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

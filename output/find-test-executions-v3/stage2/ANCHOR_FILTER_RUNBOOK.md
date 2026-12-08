@@ -162,17 +162,22 @@ All switches execute via `helm upgrade --reuse-values` *(wait for explicit pilot
 
 ---
 
-## 6. Full Helm Rollback to Baseline Revision `18` (`v0.5.7`)
+## 6. Full Rollback to Frozen `v0.5.7` Baseline
 
 If a full chart/image rollback is required:
 ```bash
-# Inspect history first
+# Inspect live Helm history first (recommend passing --history-max 20 on future upgrades)
 helm history rp-portfolio -n rp-portfolio
 
-# Roll back to verified v0.5.7 baseline (Revision 18)
-helm rollback rp-portfolio 18 -n rp-portfolio --wait --timeout 120s
+# Option A: when the prior v0.5.7 revision is still present in Helm history
+helm rollback rp-portfolio <v0.5.7-revision> -n rp-portfolio --wait --timeout 120s
+
+# Option B: when Helm's default --history-max=10 pruned older revisions (as in kind-rp2607, where Rev 18 was pruned during Stage 2.1)
+mkdir -p /tmp/rp-v057 && git archive v0.5.7 deploy/helm/rp-portfolio | tar -x -C /tmp/rp-v057
+helm upgrade rp-portfolio /tmp/rp-v057/deploy/helm/rp-portfolio -n rp-portfolio \
+  -f /tmp/rp-v057/deploy/helm/rp-portfolio/values.executive.yaml --wait --timeout 120s
 
 # Confirm single healthy pod and baseline /healthz
 kubectl get pods -n rp-portfolio -l app.kubernetes.io/name=rp-portfolio
 ```
-*(No database rollback or ReportPortal cleanup is required — the BFF performs zero writes upstream and introduces zero database schema changes or external infrastructure. Leaving `qi-all-default-launches` in ReportPortal is harmless and read-only.)*
+*(No database rollback or ReportPortal cleanup is required — the BFF performs zero writes upstream and introduces zero database schema changes or external infrastructure. Leaving `qi-all-default-launches` in ReportPortal is harmless and read-only. Frozen `v0.5.7` tag `bfdc56b` and image `rp-portfolio:0.5.7` `sha256:286fdccb92e1...` remain intact.)*

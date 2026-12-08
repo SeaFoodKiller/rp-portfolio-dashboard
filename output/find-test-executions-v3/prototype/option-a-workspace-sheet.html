@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-density="compact" data-harness="open">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Option A · Workspace Sheet + Left Filter Rail — Find Test Executions V3</title>
+  <link rel="stylesheet" href="./shared-tokens.css" />
+  <style>
+    /* =====================================================================
+     * OPTION A — Full-Viewport Workspace Overlay + Collapsible Left Filter Rail
+     * + Right Slide-Over Evidence Inspector
+     * Mirrors the exact left-rail Facets grammar of v0.5.7 Failures workspace.
+     * ===================================================================== */
+    .opta-sheet {
+      position: fixed;
+      top: var(--harness-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .opta-sheet.is-entering {
+      animation: optaEnter 140ms var(--ease-ui);
+    }
+    @keyframes optaEnter {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Compact single-row header (48px) */
+    .opta-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      height: 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-2);
+      flex-shrink: 0;
+      min-width: 0;
+    }
+    .opta-title-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .opta-title-cluster h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 660;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .opta-query-combo {
+      display: flex;
+      align-items: center;
+      flex: 1 1 320px;
+      max-width: 560px;
+      min-width: 190px;
+      height: 31px;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-xs);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
+    }
+    .opta-query-combo:focus-within {
+      border-color: var(--slate);
+      box-shadow: var(--focus-ring);
+    }
+    .opta-mode-sel {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 100%;
+      padding: 0 22px 0 8px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background-color: var(--surface-2);
+      background-image: var(--select-chev);
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      background-size: 11px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .opta-mode-sel:focus { outline: none; box-shadow: none; }
+    .opta-exact-pill {
+      font-size: 9.5px;
+      font-weight: 650;
+      color: var(--accent);
+      background: var(--wash);
+      border: 1px solid var(--wash-border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      margin-left: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .opta-query-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0 9px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .opta-query-input:focus { outline: none; box-shadow: none; }
+    .opta-query-input::placeholder { color: var(--ink-3); }
+    .opta-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .opta-rail-toggle-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--wash-strong);
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* Main Split Body: Left Filter Rail | Right Results Stage */
+    .opta-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 278px minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .opta-body.rail-closed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Collapsible Left Filter Rail */
+    .opta-rail {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--line-2);
+      overflow: hidden;
+    }
+    .opta-rail-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opta-rail-section {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .opta-rail-section.is-launch {
+      border-left: 3px solid var(--ltag-badge-bg);
+      background: color-mix(in srgb, var(--ltag-bg) 35%, var(--surface));
+    }
+    .opta-rail-section.is-case {
+      border-left: 3px solid var(--itag-badge-bg);
+      background: color-mix(in srgb, var(--itag-bg) 35%, var(--surface));
+    }
+    .opta-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 680;
+      color: var(--ink);
+    }
+    .opta-sec-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .opta-sec-limit {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+    .opta-field-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+    .opta-rule-note {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      line-height: 1.32;
+    }
+    .opta-text-input {
+      width: 100%;
+      height: 27px;
+      padding: 0 7px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+    .opta-text-input:focus {
+      outline: none;
+      border-color: var(--slate);
+      box-shadow: var(--focus-ring);
+    }
+    .opta-rail-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .opta-rail-foot {
+      padding: 9px 11px;
+      border-top: 1px solid var(--line-2);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .opta-dirty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--draft-fg);
+      background: var(--draft-bg);
+      border: 1px dashed var(--draft-border);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Right Results Stage */
+    .opta-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .opta-chips-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 5px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+    .opta-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      height: 34px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .opta-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .opta-summary-left strong {
+      color: var(--ink);
+      font-weight: 610;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .opta-table-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Column widths: clean 5-column layout with fixed RP/Status/Executed so 0px table overflow at all zooms (DEF-UX-009) */
+    .opta-col-scenario { width: auto; }
+    .opta-col-status { width: 108px; }
+    .opta-col-launch { width: 32%; }
+    .opta-col-exec { width: 96px; }
+    .opta-col-rp { width: 52px; text-align: right; padding-left: 3px !important; padding-right: 9px !important; white-space: nowrap; }
+
+    .opta-launch-title {
+      font-size: 11px;
+      font-weight: 590;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .opta-launch-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .opta-launch-tags {
+      margin-top: 2px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Right Slide-Over Evidence Inspector */
+    .fte-detail-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: var(--scrim-soft);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .fte-detail-scrim.is-entering {
+      animation: optaFade 120ms var(--ease-ui);
+    }
+    @keyframes optaFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .opta-inspector {
+      width: clamp(480px, 47%, 700px);
+      max-width: 96%;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--line-2);
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .opta-inspector.is-entering {
+      animation: optaSlide 150ms var(--ease-ui);
+    }
+    @keyframes optaSlide {
+      from { transform: translateX(18px); opacity: 0.9; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .opta-insp-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 16px;
+      height: 46px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line-2);
+      flex-shrink: 0;
+    }
+    .opta-insp-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 18px 18px;
+    }
+
+    /* Responsive tuning for 1280x720 and 125% zoom (~1024px) */
+    @media (max-width: 1340px) {
+      .opta-body { grid-template-columns: 248px minmax(0, 1fr); }
+      .opta-col-status { width: 102px; }
+      .opta-col-launch { width: 30%; }
+      .opta-col-exec { width: 88px; }
+      .opta-col-rp { width: 48px; }
+    }
+    @media (max-width: 1120px) {
+      .opta-body { grid-template-columns: 226px minmax(0, 1fr); }
+      .opta-col-status { width: 96px; }
+      .opta-col-launch { width: 29%; }
+      .opta-col-exec { width: 82px; }
+      .opta-col-rp { width: 46px; }
+      .opta-hide-sm, .fte-hide-narrow { display: none !important; }
+      .opta-inspector { width: min(620px, 92%); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root"></div>
+
+  <script src="./shared-data.js"></script>
+  <script src="./shared-i18n.js"></script>
+  <script src="./shared-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var V3 = window.FTE_V3;
+      var DATA = window.FTE_V3_DATA;
+      var esc = V3.esc;
+      var IC = V3.ICONS;
+
+      function renderLeftRail(state, tr, api) {
+        var d = state.draft;
+        var app = state.applied || V3.emptyQuery();
+        var dirty = api.isDirty();
+        var orKey = api.getActiveOrKey();
+        var statuses = ['FAILED', 'PASSED', 'SKIPPED', 'INTERRUPTED'];
+        var defects = [
+          { code: 'TO_INVESTIGATE', short: 'TI' },
+          { code: 'PRODUCT_BUG', short: 'PB' },
+          { code: 'AUTOMATION_BUG', short: 'AB' },
+          { code: 'SYSTEM_ISSUE', short: 'SI' }
+        ];
+
+        var lSuggest = state.openSuggestScope === 'launch'
+          ? V3.renderSuggestionsHtml(state.project, 'launch', state.lattrDraftInput, d.lattr, state.noSuggestions, tr)
+          : '';
+        var cSuggest = state.openSuggestScope === 'case'
+          ? V3.renderSuggestionsHtml(state.project, 'case', state.iattrDraftInput, d.iattr, state.noSuggestions, tr)
+          : '';
+
+        return '' +
+          '<aside class="opta-rail" data-testid="fte-filter-panel" aria-label="' + esc(tr.t('fte.filters')) + '">' +
+            '<div class="opta-rail-scroll">' +
+              // Section 1: Status & Window
+              '<section class="opta-rail-section">' +
+                '<div class="opta-sec-head"><span>' + esc(tr.t('flt.general')) + '</span></div>' +
+                '<div>' +
+                  '<span class="opta-field-lbl">' + esc(tr.t('flt.status')) + '</span>' +
+                  '<div class="status-toggle-grid">' +
+                    statuses.map(function (st) {
+                      var on = d.statuses.indexOf(st) !== -1;
+                      return '<button type="button" class="status-toggle st-' + st + '" data-testid="fte-status-' + st + '" data-toggle-status="' + st + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(tr.t('st.' + st)) + '</button>';
+                    }).join('') +
+                  '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="opta-field-lbl" for="opta-win-sel">' + esc(tr.t('flt.window')) + '</label>' +
+                  '<select id="opta-win-sel" class="pj-select" style="width:100%" data-testid="fte-window-select">' +
+                    ['14d_auto', '24h', '7d', '14d', '30d', '90d', 'custom'].map(function (w) {
+                      return '<option value="' + w + '"' + (d.window === w ? ' selected' : '') + '>' + esc(tr.t('flt.win.' + w)) + '</option>';
+                    }).join('') +
+                  '</select>' +
+                  (d.window === 'custom'
+                    ? '<div class="fte-date-row">' +
+                        '<input type="date" data-testid="fte-date-from" value="' + esc(d.dateFrom) + '" aria-label="' + esc(tr.t('flt.from')) + '" />' +
+                        '<input type="date" data-testid="fte-date-to" value="' + esc(d.dateTo) + '" aria-label="' + esc(tr.t('flt.to')) + '" />' +
+                      '</div>'
+                    : '') +
+                '</div>' +
+                '<div>' +
+                  '<span class="opta-field-lbl">' + esc(tr.t('flt.defect')) + ' <span style="font-weight:400;opacity:0.8">· ' + esc(tr.t('flt.defectHint')) + '</span></span>' +
+                  '<div class="status-toggle-grid">' +
+                    defects.map(function (df) {
+                      var on = d.defects.indexOf(df.code) !== -1;
+                      return '<button type="button" class="def-toggle" data-toggle-defect="' + df.code + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + df.short + '</button>';
+                    }).join('') +
+                  '</div>' +
+                '</div>' +
+              '</section>' +
+
+              // Section 2: Launch criteria & tags (lattr)
+              '<section class="opta-rail-section is-launch">' +
+                '<div class="opta-sec-head">' +
+                  '<span class="opta-sec-head-left">' +
+                    '<span class="tag-scope-pip" style="background:var(--ltag-badge-bg);color:var(--ltag-badge-fg)">' + esc(tr.t('flt.scopeLaunch')) + '</span>' +
+                    '<span>' + esc(tr.t('flt.launchSection')) + '</span>' +
+                  '</span>' +
+                  '<span class="opta-sec-limit">' + d.lattr.length + '/8</span>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="opta-field-lbl" for="opta-lname">' + esc(tr.t('flt.launchName')) + '</label>' +
+                  '<input id="opta-lname" class="opta-text-input" data-testid="fte-launch-name-input" type="text" value="' + esc(d.launchName) + '" placeholder="' + esc(tr.t('flt.launchNamePh')) + '" autocomplete="off" />' +
+                '</div>' +
+                '<div>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:4px">' +
+                    '<label class="opta-field-lbl" for="opta-lattr">' + esc(tr.t('flt.launchTags')) + '</label>' +
+                    (orKey ? '<span class="meta-badge or-pill">' + esc(tr.t('flt.orActive', { key: orKey })) + '</span>' : '') +
+                  '</div>' +
+                  '<div class="tag-input-wrap">' +
+                    '<div class="tag-input-row">' +
+                      '<input id="opta-lattr" data-testid="fte-lattr-input" type="text" value="' + esc(state.lattrDraftInput) + '" placeholder="' + esc(tr.t('flt.launchPh')) + '" autocomplete="off" />' +
+                      '<button type="button" class="btn btn--sm" data-testid="fte-lattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                    '</div>' +
+                    '<div class="tag-suggest-menu' + (lSuggest ? ' open' : '') + '" data-testid="fte-lattr-suggestions">' + lSuggest + '</div>' +
+                  '</div>' +
+                  (state.tagError.launch ? '<div class="fte-val-msg danger" style="margin-top:5px" role="alert" data-testid="fte-validation-error">' + esc(state.tagError.launch) + '</div>' : '') +
+                  '<div class="opta-rule-note" style="margin-top:4px">' + esc(state.noSuggestions ? tr.t('flt.noSuggestMode') : tr.t('flt.launchRule')) + '</div>' +
+                '</div>' +
+                (d.lattr.length > 0
+                  ? '<div class="opta-rail-tags">' +
+                      d.lattr.map(function (t) {
+                        var isPending = !state.applied || app.lattr.indexOf(t) === -1;
+                        return '<span class="tag-chip tag-chip--launch' + (isPending ? ' tag-chip--pending-add' : '') + '">' +
+                          '<span class="tag-chip-text">' + V3.formatTagHtml(t) + '</span>' +
+                          '<button type="button" class="tag-chip-x" data-chip-remove="lattr" data-chip-val="' + esc(t) + '" aria-label="Remove ' + esc(t) + '">×</button>' +
+                        '</span>';
+                      }).join('') +
+                    '</div>'
+                  : '') +
+                '<label class="checkbox-row">' +
+                  '<input type="checkbox" data-testid="fte-include-interrupted"' + (d.includeInterrupted ? ' checked' : '') + ' />' +
+                  '<span>' + esc(tr.t('flt.includeInterrupted')) + '</span>' +
+                '</label>' +
+              '</section>' +
+
+              // Section 3: Case criteria & tags (iattr)
+              '<section class="opta-rail-section is-case">' +
+                '<div class="opta-sec-head">' +
+                  '<span class="opta-sec-head-left">' +
+                    '<span class="tag-scope-pip" style="background:var(--itag-badge-bg);color:var(--itag-badge-fg)">' + esc(tr.t('flt.scopeCase')) + '</span>' +
+                    '<span>' + esc(tr.t('flt.caseSection')) + '</span>' +
+                  '</span>' +
+                  '<span class="opta-sec-limit">' + d.iattr.length + '/5</span>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="opta-field-lbl" for="opta-iattr">' + esc(tr.t('flt.caseTags')) + '</label>' +
+                  '<div class="tag-input-wrap">' +
+                    '<div class="tag-input-row">' +
+                      '<input id="opta-iattr" data-testid="fte-iattr-input" type="text" value="' + esc(state.iattrDraftInput) + '" placeholder="' + esc(tr.t('flt.casePh')) + '" autocomplete="off" />' +
+                      '<button type="button" class="btn btn--sm" data-testid="fte-iattr-add-btn">' + esc(tr.t('flt.add')) + '</button>' +
+                    '</div>' +
+                    '<div class="tag-suggest-menu' + (cSuggest ? ' open' : '') + '" data-testid="fte-iattr-suggestions">' + cSuggest + '</div>' +
+                  '</div>' +
+                  (state.tagError.case ? '<div class="fte-val-msg danger" style="margin-top:5px" role="alert" data-testid="fte-validation-error">' + esc(state.tagError.case) + '</div>' : '') +
+                  '<div class="opta-rule-note" style="margin-top:4px">' + esc(state.noSuggestions ? tr.t('flt.noSuggestMode') : tr.t('flt.caseRule')) + '</div>' +
+                '</div>' +
+                (d.iattr.length > 0
+                  ? '<div class="opta-rail-tags">' +
+                      d.iattr.map(function (t) {
+                        var isPending = !state.applied || app.iattr.indexOf(t) === -1;
+                        return '<span class="tag-chip tag-chip--case' + (isPending ? ' tag-chip--pending-add' : '') + '">' +
+                          '<span class="tag-chip-text">' + V3.formatTagHtml(t) + '</span>' +
+                          '<button type="button" class="tag-chip-x" data-chip-remove="iattr" data-chip-val="' + esc(t) + '" aria-label="Remove ' + esc(t) + '">×</button>' +
+                        '</span>';
+                      }).join('') +
+                    '</div>'
+                  : '') +
+                '<label class="checkbox-row">' +
+                  '<input type="checkbox" data-testid="fte-has-retries"' + (d.hasRetries ? ' checked' : '') + ' />' +
+                  '<span>' + esc(tr.t('flt.hasRetries')) + '</span>' +
+                '</label>' +
+              '</section>' +
+            '</div>' +
+
+            // Sticky bottom action footer inside left rail
+            '<div class="opta-rail-foot">' +
+              (dirty
+                ? '<div class="opta-dirty-pill" data-testid="fte-dirty-indicator"><span class="dirty-dot"></span><span>' + esc(tr.t('fte.dirty')) + '</span></div>'
+                : '') +
+              '<div style="display:flex;gap:6px">' +
+                '<button type="button" class="btn btn--primary' + (dirty ? ' is-dirty' : '') + '" style="flex:1" data-action="apply-and-search"' + (state.loading ? ' disabled' : '') + '>' +
+                  (dirty ? '<span class="dirty-dot"></span>' : '') +
+                  esc(state.loading ? tr.t('fte.searching') : tr.t('fte.search')) +
+                '</button>' +
+                (dirty
+                  ? '<button type="button" class="btn btn--sm" style="height:30px" data-testid="fte-discard-draft-btn">' + esc(tr.t('fte.discardDraft')) + '</button>'
+                  : '') +
+              '</div>' +
+            '</div>' +
+          '</aside>';
+      }
+
+      function renderTableRows(state, tr) {
+        var res = state.result;
+        return res.rows.map(function (item, idx) {
+          var key = item.launchId + ':' + item.itemId;
+          var isActive = state.activeRowKey === key;
+          var isRet = state.lastReturnedRowKey === key;
+          var rowErr = state.rowErrors[key];
+          var isDup = item.testCaseId && res.dupTcidMap[item.launchId + '::' + item.testCaseId] > 1;
+          var rowNum = res.fromIndex + idx;
+          var trCls = (isActive ? 'is-active ' : '') + (isRet ? 'is-returning ' : '') + (rowErr ? 'is-row-error' : '');
+          var rpHref = '#rp-mock/' + encodeURIComponent(item.project) + '/launches/all/' + item.launchId + '/' + item.itemId;
+
+          return '' +
+            '<tr class="' + trCls.trim() + '" data-testid="fte-row-' + item.launchId + '-' + item.itemId + '" data-row-index="' + rowNum + '">' +
+              '<td class="opta-col-scenario">' +
+                '<button type="button" class="fte-row-link" data-testid="fte-row-link-' + item.launchId + '-' + item.itemId + '" data-open-launch="' + item.launchId + '" data-open-item="' + item.itemId + '" aria-label="' + esc(tr.t('row.openDetailAria', { name: item.name, launchId: item.launchId, itemId: item.itemId })) + '">' +
+                  esc(item.name) +
+                  (item.paramsLabel ? ' <span class="mono" style="font-size:11px;font-weight:450;color:var(--ink-3)">[' + esc(item.paramsLabel) + ']</span>' : '') +
+                '</button>' +
+                '<div class="fte-row-sub">' +
+                  '<span class="mono">' + esc(item.testCaseId || tr.t('row.noTcid')) + '</span>' +
+                  '<span class="mono" style="color:var(--ink-4)">#' + item.itemId + '</span>' +
+                  (isDup ? '<span class="meta-badge dup">' + esc(tr.t('row.dupId')) + '</span>' : '') +
+                  (item.hasRetries ? '<span class="meta-badge">' + esc(tr.t('row.retries', { n: item.attemptCount })) + '</span>' : '') +
+                '</div>' +
+                (rowErr
+                  ? '<div class="fte-row-inline-err" role="alert" data-testid="fte-row-error-' + item.launchId + '-' + item.itemId + '">' +
+                      '<span>' + esc(tr.t('row.err.' + rowErr, { itemId: item.itemId })) + '</span>' +
+                      '<span style="display:inline-flex;gap:6px;flex-shrink:0">' +
+                        (rowErr === 'evidence_unavailable' ? '<a class="fte-rp-mini" href="' + esc(rpHref) + '" onclick="return false">' + esc(tr.t('row.openRp')) + '</a>' : '') +
+                        '<button type="button" class="btn btn--xs" data-dismiss-row-err="' + esc(key) + '">' + esc(tr.t('row.dismiss')) + '</button>' +
+                      '</span>' +
+                    '</div>'
+                  : '') +
+              '</td>' +
+              '<td class="opta-col-status">' +
+                '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' +
+                  '<span class="status-pill ' + item.status + '">' + esc(tr.t('st.' + item.status)) + '</span>' +
+                  (item.defect ? '<span class="def-tag ' + item.defect.code + '" title="' + esc(item.defect.label) + '">' + esc(item.defect.short) + '</span>' : '') +
+                '</div>' +
+              '</td>' +
+              '<td class="opta-col-launch">' +
+                '<div class="opta-launch-title">' +
+                  '<span class="mono" style="color:var(--ink-3);font-size:10.5px;flex:none">#' + item.launchId + '</span>' +
+                  '<span class="opta-launch-name" title="' + esc(item.launchName) + '">' + esc(item.launchName) + '</span>' +
+                  (item.launchShape === 'shared_system_launch' ? '<span class="meta-badge" style="flex:none">' + esc(tr.t('row.sharedLaunch')) + '</span>' : '') +
+                  V3.renderExclusionBadge(item, tr) +
+                '</div>' +
+                '<div class="opta-launch-tags">' + V3.renderRowMicroTags(item, tr, 2, 1) + '</div>' +
+              '</td>' +
+              '<td class="opta-col-exec">' +
+                '<div class="mono" style="font-size:11.5px;color:var(--ink-2)">' + esc(tr.fmtDateTime(item.startTime)) + '</div>' +
+                '<div class="mono" style="font-size:10.5px;color:var(--ink-3);margin-top:2px">' + esc(tr.fmtDuration(item.finalDurationMs)) + '</div>' +
+              '</td>' +
+              '<td class="opta-col-rp">' +
+                '<a class="fte-rp-mini" href="' + esc(rpHref) + '" onclick="return false" title="Open in ReportPortal">RP ↗</a>' +
+              '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function renderOverlay(state, tr, api) {
+        var proj = DATA.projects[state.project];
+        var d = state.draft;
+        var dirty = api.isDirty();
+        var fltCount = api.countActiveFilters();
+        var chips = V3.buildDiffChips(d, state.applied, tr);
+        var summary = V3.renderSummaryText(state.result, tr);
+        var placeholder = d.mode === 'testCaseId'
+          ? tr.t('fte.placeholder.testCaseId', { sample: proj.sampleTcid })
+          : tr.t('fte.placeholder.scenarioName');
+
+        var detailHtml = '';
+        if (state.activeDetail) {
+          var det = state.activeDetail;
+          var cursorIdx = state.inspectorStepError ? state.inspectorStepError.idxOnPage : det.idxOnPage;
+          var hasPrev = state.result && cursorIdx > 0;
+          var hasNext = state.result && cursorIdx >= 0 && cursorIdx < state.result.rows.length - 1;
+          var enterCls = state.animateInspector ? ' is-entering' : '';
+          detailHtml = '' +
+            '<div class="fte-detail-scrim' + enterCls + '">' +
+              '<section class="opta-inspector' + enterCls + '" data-testid="fte-inspector" role="region" aria-labelledby="fte-insp-heading">' +
+                '<header class="opta-insp-bar">' +
+                  '<button type="button" class="btn btn--back" data-testid="fte-back-to-results">' + IC.back + '<span>' + esc(tr.t('insp.back')) + '</span></button>' +
+                  '<div style="display:flex;align-items:center;gap:6px">' +
+                    '<span class="mono" style="font-size:11px;color:var(--ink-3)">' + esc(tr.t('insp.position', { page: state.page, row: det.rowNumber })) + '</span>' +
+                    '<button type="button" class="btn btn--xs" data-testid="fte-inspector-prev"' + (!hasPrev ? ' disabled' : '') + '>↑ ' + esc(tr.t('insp.prev')) + '</button>' +
+                    '<button type="button" class="btn btn--xs" data-testid="fte-inspector-next"' + (!hasNext ? ' disabled' : '') + '>↓ ' + esc(tr.t('insp.next')) + '</button>' +
+                  '</div>' +
+                '</header>' +
+                V3.renderInspectorStepError(state, tr) +
+                '<div class="opta-insp-body">' +
+                  V3.renderInspectorContent(det, state.dashCtx, tr, false, true) +
+                '</div>' +
+                V3.renderInspectorFooter(det, state.dashCtx, tr) +
+              '</section>' +
+            '</div>';
+        }
+
+        var stageContent = '';
+        if (state.accessRevoked) {
+          stageContent = '' +
+            '<div class="fte-empty-state" role="alert">' +
+              '<h3>' + esc(tr.t('notice.403Title')) + '</h3>' +
+              '<p>' + esc(tr.t('notice.403Body', { project: state.project })) + '</p>' +
+              '<button type="button" class="btn btn--primary" data-action="restore-access">' + esc(tr.t('notice.restoreAccess')) + '</button>' +
+            '</div>';
+        } else if (!state.result) {
+          stageContent = '' +
+            '<div class="fte-empty-state">' +
+              '<h3>' + esc(tr.t('empty.readyTitle', { project: state.project })) + '</h3>' +
+              '<p>' + esc(tr.t('empty.readyBody')) + '</p>' +
+              '<button type="button" class="btn btn--primary" data-action="load-flagship">' + esc(tr.t('empty.quickFlagship')) + '</button>' +
+            '</div>';
+        } else if (state.result.rows.length === 0) {
+          stageContent = '' +
+            '<div class="fte-empty-state">' +
+              '<h3>' + esc(tr.t('empty.noMatchesTitle')) + '</h3>' +
+              '<p>' + esc(tr.t('empty.noMatchesBody')) + '</p>' +
+              '<button type="button" class="btn" data-action="reset-all">' + esc(tr.t('fte.reset')) + '</button>' +
+            '</div>';
+        } else {
+          stageContent = '' +
+            '<table class="fte-table" data-testid="fte-results-table">' +
+              '<thead><tr>' +
+                '<th class="opta-col-scenario">' + esc(tr.t('col.scenario')) + '</th>' +
+                '<th class="opta-col-status">' + esc(tr.t('col.status')) + '</th>' +
+                '<th class="opta-col-launch">' + esc(tr.t('col.launch')) + '</th>' +
+                '<th class="opta-col-exec">' + esc(tr.t('col.executed')) + '</th>' +
+                '<th class="opta-col-rp">' + esc(tr.t('col.rp')) + '</th>' +
+              '</tr></thead>' +
+              '<tbody>' + renderTableRows(state, tr) + '</tbody>' +
+            '</table>';
+        }
+
+        return '' +
+          '<div class="opta-sheet' + (state.animateSheet ? ' is-entering' : '') + '" role="dialog" aria-modal="true" aria-labelledby="fte-dialog-title" data-testid="fte-dialog" tabindex="-1">' +
+            V3.renderContextStrip(state, tr) +
+            '<header class="opta-header">' +
+              '<div class="opta-title-cluster">' +
+                '<h2 id="fte-dialog-title">' + esc(tr.t('fte.title')) + '</h2>' +
+                '<select class="pj-select bold" style="height:26px;font-size:12px" data-testid="fte-project-select" aria-label="Switch project">' +
+                  DATA.projectOrder.map(function (pk) {
+                    return '<option value="' + pk + '"' + (pk === state.project ? ' selected' : '') + '>' + esc(pk) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="opta-query-combo">' +
+                '<select class="opta-mode-sel" data-testid="fte-mode-select" aria-label="Search field">' +
+                  '<option value="scenarioName"' + (d.mode === 'scenarioName' ? ' selected' : '') + '>' + esc(tr.t('fte.mode.scenarioName')) + '</option>' +
+                  '<option value="testCaseId"' + (d.mode === 'testCaseId' ? ' selected' : '') + '>' + esc(tr.t('fte.mode.testCaseId')) + '</option>' +
+                '</select>' +
+                (d.mode === 'testCaseId' ? '<span class="opta-exact-pill">' + esc(tr.t('fte.mode.exactTag')) + '</span>' : '') +
+                '<input class="opta-query-input" data-testid="fte-query-input" type="search" value="' + esc(d.text) + '" placeholder="' + esc(placeholder) + '" autocomplete="off" />' +
+              '</div>' +
+              '<button type="button" class="btn btn--primary' + (dirty ? ' is-dirty' : '') + '" data-testid="fte-search-btn"' + (state.loading ? ' disabled' : '') + '>' +
+                (dirty ? '<span class="dirty-dot"></span>' : '') +
+                esc(state.loading ? tr.t('fte.searching') : tr.t('fte.search')) +
+              '</button>' +
+              '<button type="button" class="btn" data-testid="fte-filter-toggle" aria-expanded="' + (state.filtersOpen ? 'true' : 'false') + '">' +
+                IC.filter + '<span>' + esc(tr.t('fte.filters')) + '</span>' +
+                (fltCount > 0 ? '<span class="opta-rail-toggle-count">' + fltCount + '</span>' : '') +
+              '</button>' +
+              '<div class="opta-header-actions">' +
+                '<button type="button" class="btn btn--ghost btn--sm opta-hide-sm" data-testid="fte-density-toggle" title="Density">' + IC.density + '<span>' + esc(tr.t('dash.density.' + state.density)) + '</span></button>' +
+                '<select class="pj-select opta-hide-sm" style="height:26px;font-size:11.5px" data-testid="fte-locale-select" aria-label="Language">' +
+                  '<option value="en"' + (state.locale === 'en' ? ' selected' : '') + '>EN</option>' +
+                  '<option value="zh-CN"' + (state.locale === 'zh-CN' ? ' selected' : '') + '>简</option>' +
+                  '<option value="zh-TW"' + (state.locale === 'zh-TW' ? ' selected' : '') + '>繁</option>' +
+                '</select>' +
+                '<button type="button" class="btn btn--ghost btn--sm" data-testid="fte-theme-toggle" aria-label="Toggle theme">' + (state.theme === 'dark' ? IC.sun : IC.moon) + '</button>' +
+                '<button type="button" class="btn btn--ghost btn--sm" data-testid="fte-reset-btn">' + esc(tr.t('fte.reset')) + '</button>' +
+                '<button type="button" class="btn btn--sm" data-testid="fte-close-btn">' + esc(tr.t('fte.close')) + ' ' + IC.close + '</button>' +
+              '</div>' +
+            '</header>' +
+
+            '<div class="opta-body' + (state.filtersOpen ? '' : ' rail-closed') + '">' +
+              (state.filtersOpen ? renderLeftRail(state, tr, api) : '') +
+              '<div class="opta-stage">' +
+                (state.validationError
+                  ? '<div class="fte-notice fte-notice--warn" role="alert" data-testid="fte-validation-error"><div class="fte-notice-body">' + IC.warn + ' <span>' + esc(state.validationError) + '</span></div></div>'
+                  : '') +
+                (state.loading
+                  ? '<div class="fte-loading-bar" role="status" aria-live="polite">' +
+                      '<span style="display:inline-flex;align-items:center;gap:8px"><span class="fte-spinner"></span><span>' + esc(tr.t('fte.searching')) + '</span></span>' +
+                      '<button type="button" class="btn btn--sm btn--danger-soft" data-testid="fte-cancel-btn">' + esc(tr.t('fte.cancel')) + '</button>' +
+                    '</div>'
+                  : '') +
+                (chips.length > 0 || (!state.filtersOpen && dirty)
+                  ? '<div class="opta-chips-bar" data-testid="fte-active-chips">' +
+                      V3.renderChipsHtml(chips, tr) +
+                      (!state.filtersOpen && dirty
+                        ? '<span class="opta-dirty-pill" style="margin-left:auto" data-testid="fte-dirty-indicator"><span class="dirty-dot"></span>' + esc(tr.t('fte.dirty')) + '</span>' +
+                          '<button type="button" class="btn btn--xs" data-testid="fte-discard-draft-btn">' + esc(tr.t('fte.discardDraft')) + '</button>'
+                        : '') +
+                    '</div>'
+                  : '') +
+                V3.renderNoticeBanner(state, tr) +
+                '<div class="opta-summary-bar" data-testid="fte-summary-bar" aria-live="polite">' +
+                  '<div class="opta-summary-left">' +
+                    '<strong class="num">' + esc(summary.text) + '</strong>' +
+                    summary.badgeHtml +
+                  '</div>' +
+                  '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-3);flex-shrink:0">' +
+                    '<span>' + esc(tr.t('sort.label')) + '</span>' +
+                    '<select class="pj-select" style="height:24px;font-size:11.5px" data-testid="fte-sort-select">' +
+                      V3.renderSortOptions(state.sort, tr) +
+                    '</select>' +
+                  '</label>' +
+                '</div>' +
+                '<div class="opta-table-scroll" data-testid="fte-table-scroll" tabindex="0">' +
+                  stageContent +
+                '</div>' +
+                V3.renderPaginationFooter(state, tr) +
+                detailHtml +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      V3.createController({
+        option: 'A',
+        defaultFiltersOpen: true,
+        focusInspectorOnOpen: true,
+        renderRoot: function (state, tr, api) {
+          var root = document.getElementById('app-root');
+          root.innerHTML = '' +
+            V3.renderHarnessBar('A', state, tr) +
+            '<div class="pj-root"' + (state.searchOpen ? ' aria-hidden="true" inert' : '') + '>' +
+              V3.renderDashboardShell(state, tr) +
+            '</div>' +
+            (state.searchOpen ? renderOverlay(state, tr, api) : '');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

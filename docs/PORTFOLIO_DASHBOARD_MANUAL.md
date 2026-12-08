@@ -258,9 +258,12 @@ helm upgrade --install rp-portfolio deploy/helm/rp-portfolio \
 kubectl -n rp-portfolio get deploy,svc,ingress,pods
 curl -sS http://rp-2607.localhost:18080/portfolio/healthz   # 期望 {"status":"ok"}
 
-# 5. 紧急关闭跨 Launch 检索（<30s 生效、零 504）或回滚至冻结 v0.5.7 基线（Rev 18）
+# 5. 紧急关闭跨 Launch 检索（<30s 生效、零 504）或回滚至冻结 v0.5.7 基线
 helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio --reuse-values --set search.enabled=false --wait
-helm rollback rp-portfolio 18 --namespace rp-portfolio --wait
+# 若历史中保留原 v0.5.7 修订（建议升级时附带 --history-max 20）：helm rollback rp-portfolio <rev> -n rp-portfolio --wait
+# 若旧修订已被 Helm 默认 history-max=10 清理（如 kind-rp2607）：可从 v0.5.7 标签直接部署冻结 Chart 与已加载镜像 rp-portfolio:0.5.7
+mkdir -p /tmp/rp-v057 && git archive v0.5.7 deploy/helm/rp-portfolio | tar -x -C /tmp/rp-v057
+helm upgrade rp-portfolio /tmp/rp-v057/deploy/helm/rp-portfolio -n rp-portfolio -f /tmp/rp-v057/deploy/helm/rp-portfolio/values.executive.yaml --wait
 ```
 
 ### 4.4 注册与卸载 ReportPortal 左侧栏 `REMOTE` 插件

@@ -1,0 +1,402 @@
+{
+  "meta": {
+    "release": "rp-portfolio:0.6.0-rc3",
+    "helmRev": 54,
+    "pod": "rp-portfolio-6c7f4bf6fd-sdqdm",
+    "searchMaxLaunches": 50,
+    "searchMaxEstimatedItems": 8000,
+    "scope": "Stage 2.1 estimated_item_budget_exceeded coverage communication ONLY",
+    "timestamp": "2026-12-07T15:52:23.863Z",
+    "nodeVersion": "v22.14.0",
+    "chromeVersion": "158.0.8127.108",
+    "secretsPersisted": false,
+    "readOnly": true,
+    "live429EventsObserved": []
+  },
+  "denseProject": {
+    "enLight": {
+      "backendCoverage": {
+        "complete": false,
+        "truncationReasons": [
+          "estimated_item_budget_exceeded"
+        ],
+        "windowApplied": {
+          "preset": "90d",
+          "explicit": true,
+          "fromMs": 1788882754814,
+          "toMs": 1796658754814,
+          "fromIso": "2026-09-08T15:52:34.814Z",
+          "toIso": "2026-12-07T15:52:34.814Z",
+          "field": "launch.startTime"
+        },
+        "candidateLaunchCount": 10,
+        "coveredLaunchCount": 5,
+        "anchorHorizonLimit": 2000,
+        "maxLaunchCap": 50,
+        "horizonExcludedCount": 0,
+        "urlTrimmedCount": 0,
+        "itemBudgetTrimmedCount": 5,
+        "estimatedCoveredItems": 8000,
+        "maxEstimatedItems": 8000,
+        "upstreamUrlBytes": 308,
+        "includeInterrupted": false,
+        "excludedLaunchKinds": [
+          "DEBUG",
+          "IN_PROGRESS",
+          "INTERRUPTED"
+        ],
+        "failedLaunchIds": [],
+        "unscannedLaunchIds": [],
+        "anchorValidation": {
+          "validated": true,
+          "postChecked": true,
+          "filterName": "qi-all-default-launches",
+          "note": "Validated Launch filter condition (number gte 1) and sort (startTime DESC) before and after item query."
+        }
+      },
+      "backendAccuracy": "exact_within_bounds",
+      "ui1440": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "htmlLang": "en",
+        "theme": "light",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "bannerPresent": true,
+        "bannerCls": "fte-notice fte-notice--info",
+        "bannerText": "Searched the newest 5 of 10 matching launches to stay within the ~8,000 execution safety budget. Narrow the time window, launch name, or Launch tags to reach older launches.",
+        "bannerOverflowX": 0,
+        "bannerH": 29,
+        "summaryText": "1–50 of 800 · 5/10 launches",
+        "summaryTitle": "1–50 of 800 · 5/10 launches",
+        "covBadgeText": "Bounded",
+        "covBadgeCls": "fte-meta-badge cov-partial",
+        "covBadgeTitle": "Searched the newest 5 of 10 matching launches within the ~8,000 execution safety budget. Narrow by time window, launch name, or Launch tags to inspect older launches.",
+        "capBadgeText": null,
+        "emptyText": null,
+        "rowsCount": 50,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObj": false,
+        "jargonHits": []
+      },
+      "ui1280": {
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "bannerPresent": true,
+        "bannerOverflowX": 0,
+        "bannerH": 29
+      },
+      "contrastLight": [
+        {
+          "name": "item_budget_banner_light",
+          "found": true,
+          "text": "Searched the newest 5 of 10 matching launches to stay within the",
+          "fg": "rgb(22,35,51)",
+          "bg": "rgb(239,242,245)",
+          "ratio": 14.16,
+          "pass": true
+        },
+        {
+          "name": "bounded_badge_light",
+          "found": true,
+          "text": "Bounded",
+          "fg": "rgb(120,82,20)",
+          "bg": "rgb(245,239,230)",
+          "ratio": 6.11,
+          "pass": true
+        }
+      ],
+      "detailCheck": {
+        "open": true,
+        "title": "verify recon ledger OPTION margin settlement case 1590",
+        "density": "rich",
+        "maxMeasureW": 819,
+        "bannerStillVisibleInSplit": true,
+        "docOverflow": 0,
+        "evStatus": 200,
+        "backRestoredBrowse": true
+      },
+      "zeroMatch": {
+        "backendCoverage": {
+          "complete": false,
+          "truncationReasons": [
+            "estimated_item_budget_exceeded"
+          ],
+          "windowApplied": {
+            "preset": "90d",
+            "explicit": true,
+            "fromMs": 1788882757165,
+            "toMs": 1796658757165,
+            "fromIso": "2026-09-08T15:52:37.165Z",
+            "toIso": "2026-12-07T15:52:37.165Z",
+            "field": "launch.startTime"
+          },
+          "candidateLaunchCount": 10,
+          "coveredLaunchCount": 5,
+          "anchorHorizonLimit": 2000,
+          "maxLaunchCap": 50,
+          "horizonExcludedCount": 0,
+          "urlTrimmedCount": 0,
+          "itemBudgetTrimmedCount": 5,
+          "estimatedCoveredItems": 8000,
+          "maxEstimatedItems": 8000,
+          "upstreamUrlBytes": 338,
+          "includeInterrupted": false,
+          "excludedLaunchKinds": [
+            "DEBUG",
+            "IN_PROGRESS",
+            "INTERRUPTED"
+          ],
+          "failedLaunchIds": [],
+          "unscannedLaunchIds": [],
+          "anchorValidation": {
+            "validated": true,
+            "postChecked": true,
+            "filterName": "qi-all-default-launches",
+            "note": "Validated Launch filter condition (number gte 1) and sort (startTime DESC) before and after item query."
+          }
+        },
+        "ui": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "htmlLang": "en",
+          "theme": "light",
+          "docOverflow": 0,
+          "tableOverflow": 0,
+          "bannerPresent": true,
+          "bannerCls": "fte-notice fte-notice--info",
+          "bannerText": "Searched the newest 5 of 10 matching launches to stay within the ~8,000 execution safety budget. Narrow the time window, launch name, or Launch tags to reach older launches.",
+          "bannerOverflowX": 0,
+          "bannerH": 29,
+          "summaryText": "0 matches in newest 5 of 10 launches — older launches not searched",
+          "summaryTitle": "0 matches in newest 5 of 10 launches — older launches not searched",
+          "covBadgeText": "5 / 10 launches",
+          "covBadgeCls": "fte-meta-badge cov-partial",
+          "covBadgeTitle": "Searched the newest 5 of 10 matching launches within the ~8,000 execution safety budget. Narrow by time window, launch name, or Launch tags to inspect older launches.",
+          "capBadgeText": null,
+          "emptyText": "No matching executions 0 matches in the newest 5 of 10 matching launches — older launches were not searched. Narrow the time window, adjust Launch or Case filters, or search an earlier date range to inspect older launches. Reset all",
+          "rowsCount": 0,
+          "rawKeys": [],
+          "brokenIcu": [],
+          "hasObj": false,
+          "jargonHits": []
+        },
+        "contrast": [
+          {
+            "name": "0match_item_budget_banner_light",
+            "found": true,
+            "text": "Searched the newest 5 of 10 matching launches to stay within the",
+            "fg": "rgb(22,35,51)",
+            "bg": "rgb(239,242,245)",
+            "ratio": 14.16,
+            "pass": true
+          },
+          {
+            "name": "0match_cap_badge_light",
+            "found": true,
+            "text": "5 / 10 launches",
+            "fg": "rgb(120,82,20)",
+            "bg": "rgb(245,239,230)",
+            "ratio": 6.11,
+            "pass": true
+          }
+        ]
+      },
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "zhCN": {
+      "ui1440": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "htmlLang": "zh-CN",
+        "theme": "light",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "bannerPresent": true,
+        "bannerCls": "fte-notice fte-notice--info",
+        "bannerText": "为控制在约 8,000 条测试执行的安全预算内，本次仅搜索了 10 次匹配运行中最新的 5 次。可缩小时间窗、指定运行名称或添加运行标签以排查更早的运行。",
+        "bannerOverflowX": 0,
+        "bannerH": 29,
+        "summaryText": "1–50 / 800 · 5/10 次运行",
+        "summaryTitle": "1–50 / 800 · 5/10 次运行",
+        "covBadgeText": "有界",
+        "covBadgeCls": "fte-meta-badge cov-partial",
+        "covBadgeTitle": "在约 8,000 条测试执行的安全预算内，已搜索 10 次匹配运行中最新的 5 次。可缩小时间窗、指定运行名称或运行标签以查看更早运行。",
+        "capBadgeText": null,
+        "emptyText": null,
+        "rowsCount": 50,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObj": false,
+        "jargonHits": []
+      },
+      "ui1280Ovf": {
+        "doc": 0,
+        "table": 0,
+        "bannerX": 0
+      },
+      "contrastLight": [
+        {
+          "name": "zhCN_banner_light",
+          "found": true,
+          "text": "为控制在约 8,000 条测试执行的安全预算内，本次仅搜索了 10 次匹配运行中最新的 5 次。可缩小时间窗、指定运行名称或添加",
+          "fg": "rgb(22,35,51)",
+          "bg": "rgb(239,242,245)",
+          "ratio": 14.16,
+          "pass": true
+        },
+        {
+          "name": "zhCN_badge_light",
+          "found": true,
+          "text": "有界",
+          "fg": "rgb(120,82,20)",
+          "bg": "rgb(245,239,230)",
+          "ratio": 6.11,
+          "pass": true
+        }
+      ],
+      "contrastDark": [
+        {
+          "name": "zhCN_banner_dark",
+          "found": true,
+          "text": "为控制在约 8,000 条测试执行的安全预算内，本次仅搜索了 10 次匹配运行中最新的 5 次。可缩小时间窗、指定运行名称或添加",
+          "fg": "rgb(232,238,245)",
+          "bg": "rgb(30,41,56)",
+          "ratio": 12.55,
+          "pass": true
+        },
+        {
+          "name": "zhCN_badge_dark",
+          "found": true,
+          "text": "有界",
+          "fg": "rgb(231,184,101)",
+          "bg": "rgb(45,45,43)",
+          "ratio": 7.54,
+          "pass": true
+        }
+      ]
+    },
+    "zhTWDark": {
+      "ui1440": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "htmlLang": "zh-HK",
+        "theme": "dark",
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "bannerPresent": true,
+        "bannerCls": "fte-notice fte-notice--info",
+        "bannerText": "為控制在約 8,000 條測試執行的安全預算內，是次僅搜尋了 10 次符合運行中最新的 5 次。可收窄時間窗、指定運行名稱或新增運行標籤以排查較早的運行。",
+        "bannerOverflowX": 0,
+        "bannerH": 29,
+        "summaryText": "1–50 / 800 · 5/10 次運行",
+        "summaryTitle": "1–50 / 800 · 5/10 次運行",
+        "covBadgeText": "有界",
+        "covBadgeCls": "fte-meta-badge cov-partial",
+        "covBadgeTitle": "在約 8,000 條測試執行的安全預算內，已搜尋 10 次符合運行中最新的 5 次。可收窄時間窗、指定運行名稱或運行標籤以檢視較早運行。",
+        "capBadgeText": null,
+        "emptyText": null,
+        "rowsCount": 50,
+        "rawKeys": [],
+        "brokenIcu": [],
+        "hasObj": false,
+        "jargonHits": []
+      },
+      "ui1280": {
+        "docOverflow": 0,
+        "tableOverflow": 0,
+        "bannerPresent": true,
+        "bannerOverflowX": 0,
+        "bannerH": 29
+      },
+      "contrastDark": [
+        {
+          "name": "item_budget_banner_dark",
+          "found": true,
+          "text": "為控制在約 8,000 條測試執行的安全預算內，是次僅搜尋了 10 次符合運行中最新的 5 次。可收窄時間窗、指定運行名稱或新增",
+          "fg": "rgb(232,238,245)",
+          "bg": "rgb(30,41,56)",
+          "ratio": 12.55,
+          "pass": true
+        },
+        {
+          "name": "bounded_badge_dark",
+          "found": true,
+          "text": "有界",
+          "fg": "rgb(231,184,101)",
+          "bg": "rgb(45,45,43)",
+          "ratio": 7.54,
+          "pass": true
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "normalProject": {
+    "qiftePoc": {
+      "backendCoverage": {
+        "complete": false,
+        "truncationReasons": [
+          "launch_cap_exceeded"
+        ],
+        "windowApplied": {
+          "preset": "90d",
+          "explicit": true,
+          "fromMs": 1788882769660,
+          "toMs": 1796658769660,
+          "fromIso": "2026-09-08T15:52:49.660Z",
+          "toIso": "2026-12-07T15:52:49.660Z",
+          "field": "launch.startTime"
+        },
+        "candidateLaunchCount": 539,
+        "coveredLaunchCount": 50,
+        "anchorHorizonLimit": 2000,
+        "maxLaunchCap": 50,
+        "horizonExcludedCount": 0,
+        "urlTrimmedCount": 0,
+        "itemBudgetTrimmedCount": 0,
+        "estimatedCoveredItems": 4000,
+        "maxEstimatedItems": 8000,
+        "upstreamUrlBytes": 522,
+        "includeInterrupted": false,
+        "excludedLaunchKinds": [
+          "DEBUG",
+          "IN_PROGRESS",
+          "INTERRUPTED"
+        ],
+        "failedLaunchIds": [],
+        "unscannedLaunchIds": [],
+        "anchorValidation": {
+          "validated": true,
+          "postChecked": true,
+          "filterName": "qi-all-default-launches",
+          "note": "Validated Launch filter condition (number gte 1) and sort (startTime DESC) before and after item query."
+        }
+      },
+      "bannerDomCount": 0,
+      "summaryText": "1–50 of 500 · 50/539 launches",
+      "covBadgeText": "Bounded",
+      "covBadgeTitle": "Covered 50 of 539 matching completed launches due to session cap or URL budget.",
+      "docOverflow": 0,
+      "tableOverflow": 0,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "screenshots": [
+    "rc3_dense_item_budget_1440.png",
+    "rc3_dense_0match_budget_1440.png",
+    "rc3_dense_item_budget_dark_zhTW_1440.png"
+  ]
+}
