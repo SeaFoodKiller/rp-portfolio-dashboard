@@ -10,15 +10,15 @@
                                    (2026-12-07T21:24:59+08:00 · STAGE 2.1 H-01..H-06 AUTHORIZED)
   CHECKPOINT 2 — ROUND 2:          RECORDED — SCOPE FREEZE & FINAL RELEASE PREP
                                    (2026-12-08T19:26:17+08:00 · 0.6.0-rc4 PREPARED)
-  FINAL RELEASE TAG & PILOT ACTIVATION (`0.6.0-rc4` -> `v0.6.0`):
-                                   PENDING — AWAITING INITIATING USER CONFIRMATION
-                                   (OFFICIAL TAG & ACTIVE PROJECT PILOT NOT AUTHORIZED)
+  OFFICIAL RELEASE (`v0.6.0`):     AUTHORIZED & TAGGED (2026-12-13T22:05:09+08:00)
+                                   (Chart 0.3.0 · rp-portfolio:0.6.0 · DEFAULT-OFF)
+  CONTROLLED PILOT ACTIVATION:     PENDING — NOT AUTHORIZED (NO ACTIVE PROJECTS ENABLED)
 ================================================================================
 ```
 
 > **CRITICAL NON-DELEGABILITY RULE:**  
 > Per [REPORTPORTAL_V3_AGENT_HANDOFF.md](../../REPORTPORTAL_V3_AGENT_HANDOFF.md#L7-L8) (and lines 20, 37, 46), **old discovery `CONDITIONAL GO`, automated checks, and Agent reviews do NOT constitute authorization to implement or release. Only an explicit confirmation message from the initiating user in conversation authorizes advancing past each Stop Point.**  
-> **Checkpoint 1** (`2026-12-06T18:07:45+08:00`, `2026-12-06T18:11:31+08:00`), **Checkpoint 2 Round 1 (`Option A — HOLD`, `2026-12-07T21:24:59+08:00`)**, and **Checkpoint 2 Round 2 (`Scope Freeze & Final Release Preparation`, `2026-12-08T19:26:17+08:00`)** record explicit conversation messages posted by the initiating user. **Final Release Tag Publication (`v0.6.0`) and Pilot Activation on active projects remain PENDING & NOT AUTHORIZED — neither automation nor any Agent may check a Final Release/Pilot sign-off box or sign off on behalf of the initiating user.**
+> **Checkpoint 1** (`2026-12-06T18:07:45+08:00`, `2026-12-06T18:11:31+08:00`), **Checkpoint 2 Round 1 (`Option A — HOLD`, `2026-12-07T21:24:59+08:00`)**, **Checkpoint 2 Round 2 (`Scope Freeze & Final Release Preparation`, `2026-12-08T19:26:17+08:00`)**, and **Official `v0.6.0` Release Authorization (`2026-12-13T22:05:09+08:00`)** record explicit conversation messages posted by the initiating user. **Controlled Pilot Activation on active projects (`search.enabled=true` / `search.allowedProjects`) remains PENDING & NOT AUTHORIZED — neither automation nor any Agent may check a Pilot Activation box or enable search on active projects without explicit user authorization.**
 
 ---
 
@@ -202,32 +202,31 @@ Routine implementation and visual-craft decisions resolved within approved bound
 
 ---
 
-### 5.4 Final Release Tag (`v0.6.0`) & Pilot Activation Sign-Off (`PENDING — AWAITING INITIATING USER CONFIRMATION`)
+### 5.4 Official Release (`v0.6.0`) Recorded & Controlled Pilot Activation (`PENDING`)
 
 #### 5.4A Completed Final Release Preparation & Independent `0.6.0-rc4` Verification Inputs
-*(Verified tool/agent inputs ONLY — **do NOT authorize official `v0.6.0` tag publication or active project pilot enablement!**)*
+*(Verified tool/agent inputs ONLY — do NOT authorize pilot activation!)*
 
 - [x] **`DEF-QA-S21-001` & `DEF-QA-S2-006` resolved and independently verified on `rp-portfolio:0.6.0-rc4`:** Frozen commit `808b1e85d7fb2155b16bb751587dc47d54a1209b` (`0`-byte code diff under `bff/`, `prototype/`, `deploy/`); live dense `5L=8k` `0`-survivor `iattr` returned `HTTP 200` (`10,605 ms < 12 s`, `partial_coverage`, `deadline_exceeded`, `postChecked=true`, valid `nextCursor`, `0` `DRAIN_HOLD`; continuation `HTTP 200`); single-launch `> budget` exception verified live (`1/5` launch, `1,600` items, `4` trimmed); `84/84` QA inventory PASS (`4.3.0-rc4`), `0` open defects (`bff` `82/82`, `prototype` `179/179`, Python `15/15`, Helm `3/3` + `4/4` guards).
-- [x] **Consolidated docs, release metadata & default-off staging restored:** Updated [CURRENT_RELEASE.md](../../../CURRENT_RELEASE.md), [RELEASE_MANIFEST.json](../../../RELEASE_MANIFEST.json), [README.md](../../../README.md), [PORTFOLIO_DASHBOARD_MANUAL.md](../../../docs/PORTFOLIO_DASHBOARD_MANUAL.md), [ANCHOR_FILTER_RUNBOOK.md](../stage2/ANCHOR_FILTER_RUNBOOK.md), and [RC4_TRACEABILITY_MANIFEST.json](../stage2/RC4_TRACEABILITY_MANIFEST.json); staging restored **default-off** at **Helm Rev `63`** (`rp-portfolio-86cdd77764-qkxsl`, `145/145` fresh + `148/148` KA `200`, `404 search_feature_disabled`, `0` log leaks, `qi-fte-dense-rc4` deleted `404`, `v0.5.7` rollback baseline preserved).
+- [x] **Consolidated docs, release metadata & default-off staging verified on promoted `0.6.0`:** Updated [CURRENT_RELEASE.md](../../../CURRENT_RELEASE.md), [RELEASE_MANIFEST.json](../../../RELEASE_MANIFEST.json), [README.md](../../../README.md), [PORTFOLIO_DASHBOARD_MANUAL.md](../../../docs/PORTFOLIO_DASHBOARD_MANUAL.md), [ANCHOR_FILTER_RUNBOOK.md](../stage2/ANCHOR_FILTER_RUNBOOK.md), and [RC4_TRACEABILITY_MANIFEST.json](../stage2/RC4_TRACEABILITY_MANIFEST.json); promoted `0.6.0-rc4 → 0.6.0` / Chart `0.3.0` (`rp-portfolio:0.6.0` `sha256:d1b33d11...`, byte-identical UI bundles) deployed **default-off** at **Helm Rev `64`** (`rp-portfolio-68476958d5-59xmc`, `searchEnabled: false`, `searchAllowedProjectsCount: 0`, manifest `"0.6.0"` exact match, `0` log leaks).
 
-#### 5.4B Final Release & Pilot Activation Decision *(BLANK — Awaiting Explicit Initiating User Confirmation)*
+#### 5.4B Recorded Decision — Official `v0.6.0` Release (`2026-12-13T22:05:09+08:00`) · Pilot Activation Still `PENDING`
 
-> **DO NOT POPULATE** any checkbox or field below until the initiating user explicitly authorizes official `v0.6.0` tag publication and/or pilot project activation in conversation.
-
-- [ ] **Authorize Official `v0.6.0` Release Tag & Metadata Promotion** *(Promote `0.6.0-rc4 → 0.6.0` / Chart `0.3.0`, create annotated tag `v0.6.0`, keep default-off)*
-- [ ] **Authorize Controlled Pilot Activation** *(Enable `search.enabled=true` on explicitly named pilot project slug(s) within frozen `>= 2/2` CPU envelope)*
-- [ ] **Hold at `0.6.0-rc4` Default-Off / Roll Back to `v0.5.7`** *(Keep default-off at Helm Rev `63` or roll back to frozen `v0.5.7`)*
+- [x] **Authorize Official `v0.6.0` Release Tag & Metadata Promotion** *(Promote `0.6.0-rc4 → 0.6.0` / Chart `0.3.0`, create local annotated tag `v0.6.0`, keep default-off)*
+- [ ] **Authorize Controlled Pilot Activation** *(NOT AUTHORIZED — awaiting explicit project allowlist slug(s) from initiating user)*
+- [ ] **Hold at `0.6.0-rc4` Default-Off / Roll Back to `v0.5.7`**
 
 | Governance Field | Recorded Value |
 |---|---|
-| **Final Release / Pilot Authorization Status** | **`PENDING — AWAITING INITIATING USER CONFIRMATION (TAG & PILOT NOT AUTHORIZED)`** |
-| **Frozen Candidate Commit / Image (`0.6.0-rc4`)** | `808b1e85d7fb2155b16bb751587dc47d54a1209b` / `rp-portfolio:0.6.0-rc4` (`sha256:44446c70…`) |
+| **Official `v0.6.0` Release Status** | **`AUTHORIZED & TAGGED (LOCAL ANNOTATED TAG v0.6.0, DEFAULT-OFF)`** |
+| **Controlled Pilot Activation Status** | **`PENDING — NOT AUTHORIZED (search.enabled=false, search.allowedProjects="")`** |
+| **Promoted Release Image (`0.6.0`)** | `rp-portfolio:0.6.0` (`sha256:d1b33d114bc153297a7c340d6759ce6f95f68facef3a130423bead8d41c394c0`, OCI `sha256:970f6cb1…`, Helm Rev `64` default-off; promoted from `0.6.0-rc4` @ `808b1e85`) |
 | **Approved Pilot Project Slug(s) (`SEARCH_ALLOWED_PROJECTS`)** | *(blank — not authorized)* |
-| **Authorize Official `v0.6.0` Tag & Push?** | *(blank — not authorized)* |
-| **Confirmed By (Initiating User)** | *(blank — awaiting initiating user)* |
-| **Confirmation Timestamp (ISO-8601 w/ TZ)** | *(blank — awaiting initiating user)* |
-| **Verbatim User Confirmation Excerpt** | *(blank — paste exact quote from initiating user reply)* |
-| **Ledger Updated By (Agent)** | *(blank — populate only when recording user's reply)* |
+| **Git Push to Remote `origin` Authorized?** | *(blank — local tag `v0.6.0` created only; push awaiting user instruction)* |
+| **Confirmed By (Initiating User)** | Initiating user *(explicit conversation confirmation)* |
+| **Confirmation Timestamp (ISO-8601 w/ TZ)** | **`2026-12-13T22:05:09+08:00`** |
+| **Verbatim User Confirmation Excerpt** | `"authorize  Official v0.6.0 Release"` |
+| **Ledger Updated By (Agent)** | Orchestrator / Release Coordinator *(recording user's explicit decision on `2026-12-13`)* |
 
 ---
 
@@ -244,4 +243,5 @@ Routine implementation and visual-craft decisions resolved within approved bound
 | `5.0.0-cp2-pending` | `2026-12-06` | Independent Human Acceptance Agent | `SP2 OPEN → SP2 PENDING (R1)` | Paired with [CHECKPOINT_2_RELEASE_PACKAGE.md](./CHECKPOINT_2_RELEASE_PACKAGE.md) (`1.0.0-stage2-rc2`) after `0.6.0-rc2` staging check & default-off restore (Rev `27`). `6/7` passed checked in `§5.1`; `TC-STG-004` unchecked (`RG-01` `14.47% > 10.0%`). |
 | `5.1.0-cp2-hold` | `2026-12-07` | Initiating User *(recorded by Human Acceptance Agent)* | `CP2 R1 → HOLD / STAGE 2.1 AUTHORIZED (CP2 R2 PENDING)` | Recorded CP2 Round 1 decision (`2026-12-07T21:24:59+08:00`): `Option A — HOLD`; authorized Stage 2.1 (`H-01..H-06`); Pilot/Prod NOT AUTHORIZED. |
 | `6.0.0-cp2-r2-pending` | `2026-12-07` | Independent Human Acceptance Agent | `CP2 R2 → PENDING (READY FOR CONTROLLED PILOT — CONDITIONAL)` | Paired with [STAGE21_ACCEPTANCE_ADDENDUM.md](./STAGE21_ACCEPTANCE_ADDENDUM.md) (`1.0.0-stage2.1-rc3`) after independent Stage 2.1 `rp-portfolio:0.6.0-rc3` verification and restore to default-off at Helm Rev `57`. |
-| **`7.0.0-rc4-pending`** | **`2026-12-08`** | Initiating User *(recorded by Release Coordinator)* | **`CP2 R2 → SCOPE FROZEN / FINAL RELEASE PREP COMPLETE (§5.4 PENDING)`** | Recorded CP2 Round 2 decision (`2026-12-08T19:26:17+08:00`): accepted Stage 2.1 within frozen `>= 2/2` CPU envelope, froze scope, deferred further expansion, and authorized Final Release Preparation (`0.6.0-rc4`, commit `808b1e85`, `DEF-QA-S21-001` & `DEF-QA-S2-006` `VERIFIED_FIXED`, `84/84` QA PASS, `0` open defects, Helm Rev `63` default-off). **§5.4B Final Release Tag & Pilot Activation checkboxes left 100% unchecked & blank awaiting initiating user authorization.** |
+| `7.0.0-rc4-pending` | `2026-12-08` | Initiating User *(recorded by Release Coordinator)* | `CP2 R2 → SCOPE FROZEN / FINAL RELEASE PREP COMPLETE (§5.4 PENDING)` | Recorded CP2 Round 2 decision (`2026-12-08T19:26:17+08:00`): accepted Stage 2.1 within frozen `>= 2/2` CPU envelope, froze scope, deferred further expansion, and authorized Final Release Preparation (`0.6.0-rc4`, commit `808b1e85`, `DEF-QA-S21-001` & `DEF-QA-S2-006` `VERIFIED_FIXED`, `84/84` QA PASS, `0` open defects, Helm Rev `63` default-off). |
+| **`8.0.0-v0.6.0-released`** | **`2026-12-13`** | Initiating User *(recorded by Release Coordinator)* | **`OFFICIAL v0.6.0 RELEASE AUTHORIZED & TAGGED (PILOT ACTIVATION PENDING)`** | Recorded initiating user's explicit authorization (`2026-12-13T22:05:09+08:00`, `"authorize  Official v0.6.0 Release"`): promoted `0.6.0-rc4 → 0.6.0` / Chart `0.3.0` (zero functional diff), built `rp-portfolio:0.6.0` (`sha256:d1b33d11…`, byte-identical UI bundles), deployed strictly default-off at Helm Rev `64` (`rp-portfolio-68476958d5-59xmc`), and created local annotated tag **`v0.6.0`**. **Controlled Pilot Activation checkbox left UNCHECKED (`search.enabled=false`, `search.allowedProjects=""`) awaiting separate explicit project allowlist authorization.** |

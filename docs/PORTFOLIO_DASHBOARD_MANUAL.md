@@ -1,6 +1,6 @@
 # ReportPortal Portfolio Dashboard 配置与使用说明书
 
-> 适用版本：**Quality Intelligence Suite V1.2 最终发布候选（应用 `0.6.0-rc4`，筹备 `v0.6.0` · Helm Chart `0.3.0-rc.4` · REMOTE 插件 `0.6.0-rc4` · 跨 Launch 执行检索默认关闭；正式生产回滚基线 `v0.5.7`）** · 适配 **ReportPortal `26.0.7`（`service-api` / `service-ui 5.15.6`）** · 架构模式：**Option B 同源只读独立服务 + ReportPortal `REMOTE` 侧边栏双入口（Portfolio + Project Quality）**
+> 适用版本：**Quality Intelligence Suite V1.2（应用 `v0.6.0` · Helm Chart `0.3.0` · REMOTE 插件 `0.6.0` · 跨 Launch 执行检索默认关闭；前序回滚基线 `v0.5.7`）** · 适配 **ReportPortal `26.0.7`（`service-api` / `service-ui 5.15.6`）** · 架构模式：**Option B 同源只读独立服务 + ReportPortal `REMOTE` 侧边栏双入口（Portfolio + Project Quality）**
 >
 > 最新权威发版、冻结运行包络、已知限制与离线部署清单请以根目录 [CURRENT_RELEASE.md](../CURRENT_RELEASE.md)、[RELEASE_MANIFEST.json](../RELEASE_MANIFEST.json) 与 [ANCHOR_FILTER_RUNBOOK.md](../output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) 为准。
 
@@ -216,7 +216,7 @@ Chart 路径：[deploy/helm/rp-portfolio/](../deploy/helm/rp-portfolio/Chart.yam
 
 | Helm Value | 容器环境变量 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `image.repository` / `tag` | — | `rp-portfolio` / `0.6.0-rc4` | 独立容器镜像（含 React 静态资源 + Node 22 BFF）；生产/离线环境请替换为私有镜像仓库 |
+| `image.repository` / `tag` | — | `rp-portfolio` / `0.6.0` | 独立容器镜像（含 React 静态资源 + Node 22 BFF）；生产/离线环境请替换为私有镜像仓库 |
 | `ingress.className` | — | `traefik` | 须与 ReportPortal 所在 Ingress Controller 一致 |
 | `ingress.host` | — | `rp-2607.localhost` | 须与 ReportPortal UI **完全同源（同域名、同端口、同协议）** |
 | `ingress.path` | `PORTFOLIO_BASE_PATH` | `/portfolio` | Prefix 路径前缀；服务自动处理 `/portfolio` → `302 /portfolio/` |
@@ -239,10 +239,10 @@ Chart 路径：[deploy/helm/rp-portfolio/](../deploy/helm/rp-portfolio/Chart.yam
 
 ```bash
 # 1. 构建镜像（仓库根目录执行；离线/私有镜像仓库可通过 --build-arg NODE_IMAGE=... 覆盖基础镜像）
-docker build -f deploy/Dockerfile -t rp-portfolio:0.6.0-rc4 .
+docker build -f deploy/Dockerfile -t rp-portfolio:0.6.0 .
 
 # 2. 本地 kind 集群导入镜像（若无私有仓库）
-docker save rp-portfolio:0.6.0-rc4 \
+docker save rp-portfolio:0.6.0 \
   | docker exec -i rp2607-control-plane ctr -n k8s.io images import -
 
 # 3. 校验并安装 / 升级独立 Helm Release（默认关闭跨 Launch 检索；修改 streams.yaml 后重复执行即可自动触发更新）
@@ -268,7 +268,7 @@ helm upgrade rp-portfolio /tmp/rp-v057/deploy/helm/rp-portfolio -n rp-portfolio 
 
 ### 4.4 注册与卸载 ReportPortal 左侧栏 `REMOTE` 插件
 
-- **获取清单**：优先从已部署环境动态下载 `GET http://<rp-host>/portfolio/rp-plugin-manifest.json`（自动匹配当前域名端口且版本为 `0.6.0-rc4`），或修改仓库模板 [deploy/rp-plugin/portfolio-remote-manifest.json](../deploy/rp-plugin/portfolio-remote-manifest.json) 中的 `baseUrl`。
+- **获取清单**：优先从已部署环境动态下载 `GET http://<rp-host>/portfolio/rp-plugin-manifest.json`（自动匹配当前域名端口且版本为 `0.6.0`），或修改仓库模板 [deploy/rp-plugin/portfolio-remote-manifest.json](../deploy/rp-plugin/portfolio-remote-manifest.json) 中的 `baseUrl`。
 - **注册方式 A（Admin UI）**：用 ReportPortal `ADMINISTRATOR` 账号登录 → 左下角 **Administrate → Plugins → Upload** → 选择清单 JSON 文件上传，立即生效（同时注册 **Portfolio** 与 **Project Quality** 两个侧边栏入口）。
 - **注册方式 B（API）**：
   ```bash

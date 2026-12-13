@@ -1,8 +1,8 @@
 # Operational Runbook — Anchor Saved Filter & Emergency Controls (`Find Test Executions MVP`)
 
-> **Status:** Final Release Candidate (`0.6.0-rc4`, preparing `v0.6.0`) · **Final Release Tag & Pilot Activation: AWAITING EXPLICIT AUTHORIZATION**  
+> **Status:** Official Frozen Release **`v0.6.0`** (authorized `2026-12-13T22:05:09+08:00`) · **Active-Project Pilot Activation: NOT AUTHORIZED (Default-Off)**  
 > **Default Shipped Posture:** `ENABLE_CROSS_LAUNCH_SEARCH="false"` · `SEARCH_ALLOWED_PROJECTS=""` *(strict fail-closed = 0 projects enabled)*  
-> **Target Upstream:** ReportPortal `26.0.7` (`service-api:5.15.6`, `postgres:18.6`) · **Chart:** `deploy/helm/rp-portfolio` (`0.3.0-rc.4`; frozen `v0.5.7` rollback baseline Rev `18`)  
+> **Target Upstream:** ReportPortal `26.0.7` (`service-api:5.15.6`, `postgres:18.6`) · **Chart:** `deploy/helm/rp-portfolio` (`0.3.0`; frozen `v0.5.7` rollback baseline preserved)  
 > **Authoritative Release Guide:** [CURRENT_RELEASE.md](../../../CURRENT_RELEASE.md) · **Contract References:** [BACKEND_CONTRACT_V3.md](../contract/BACKEND_CONTRACT_V3.md) (§5.2–§5.3, §6.2) · [CONCURRENCY_AND_ROLLOUT_V3.md](../contract/CONCURRENCY_AND_ROLLOUT_V3.md) (§2, §6) · [HUMAN_ACCEPTANCE_RECORD.md](../acceptance/HUMAN_ACCEPTANCE_RECORD.md) (Decisions `3c–3e`)
 
 ---

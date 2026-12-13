@@ -1,22 +1,23 @@
-# Quality Intelligence Suite — Release Candidate Guide (`0.6.0-rc4`, Preparing `v0.6.0`)
+# Quality Intelligence Suite V1.2 — Current Frozen Release (`0.6.0`)
 
-> **Governance Status:** **FINAL RELEASE CANDIDATE — AWAITING FINAL RELEASE & PILOT ACTIVATION AUTHORIZATION.**  
-> **Official `v0.6.0` Git Tag:** **NOT PUBLISHED** · **Active Pilot Projects:** **NONE (`search.enabled=false`, `search.allowedProjects=""`)**  
-> **Active Frozen Production / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, commit `bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`, `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171`).  
+> **Authoritative Release Guide for Deployment & Offline Packaging.**  
+> **Official Release Tag:** **`v0.6.0`** (authorized `2026-12-13T22:05:09+08:00`, promoted with zero functional diff from approved candidate `0.6.0-rc4` @ `808b1e85`)  
+> **Default Feature Posture:** Cross-Launch Execution Search (`Find Test Executions MVP`) ships **STRICTLY DISABLED BY DEFAULT** (`search.enabled=false`, `search.allowedProjects=""`). **Active-project Pilot Activation requires separate explicit project allowlist authorization.**  
+> **Preserved Prior Release / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, commit `bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`, `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171`).  
 > Machine-readable counterpart: [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json) · Ops Runbook: [ANCHOR_FILTER_RUNBOOK.md](output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) · Chinese Ops Manual: [docs/PORTFOLIO_DASHBOARD_MANUAL.md](docs/PORTFOLIO_DASHBOARD_MANUAL.md).
 
 ---
 
-## 1. Candidate Version & Release Notes (`0.6.0-rc4` → Target `v0.6.0`)
+## 1. Current Frozen Product Version & Release Notes (`0.6.0`)
 
 | Field | Value |
 |---|---|
-| **Product Release** | Quality Intelligence Suite **V1.2** — Bounded Cross-Launch Execution Search MVP (`Find Test Executions`) |
-| **Candidate Application Version** | **`0.6.0-rc4`** *(preparing official `0.6.0`; official `v0.6.0` tag NOT published)* |
-| **Helm Chart** | `rp-portfolio` version **`0.3.0-rc.4`** (`appVersion: "0.6.0-rc4"`) |
-| **Container Image** | `rp-portfolio:0.6.0-rc4` *(local Docker store only — not pushed to any remote registry)* |
-| **REMOTE Plugin Manifest** | `portfolio-overview` (`Quality Intelligence`), version **`0.6.0-rc4`** |
-| **Source Branch / Frozen Candidate Commit** | `v1.1-product-craft` / **`808b1e85d7fb2155b16bb751587dc47d54a1209b`** (`0` code diff across `bff/`, `prototype/`, `deploy/`) |
+| **Product Release** | Quality Intelligence Suite **V1.2** — Bounded Cross-Launch Execution Search MVP (`Find Test Executions`, Default-Off — Frozen) |
+| **Application Version** | **`0.6.0`** *(promoted with zero functional changes from verified candidate `0.6.0-rc4`)* |
+| **Helm Chart** | `rp-portfolio` version **`0.3.0`** (`appVersion: "0.6.0"`) |
+| **Container Image** | `rp-portfolio:0.6.0` *(local Docker + `kind-rp2607` store only — not pushed to any remote registry)* |
+| **REMOTE Plugin Manifest** | `portfolio-overview` (`Quality Intelligence`), version **`0.6.0`** |
+| **Source Branch / Tag** | `v1.1-product-craft` / annotated tag **`v0.6.0`** *(exact Git commit SHA recorded on annotated tag `v0.6.0`; promoted from verified `0.6.0-rc4` commit `808b1e85d7fb2155b16bb751587dc47d54a1209b`)* |
 | **Preserved Rollback Baseline** | **`0.5.7`** (tag `v0.5.7`, commit `bfdc56b`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7` `sha256:286fdccb92e1...`) |
 | **Tested ReportPortal Target** | ReportPortal **`26.0.7`** (`service-api` & `service-ui` **`5.15.6`**, `service-authorization` **`5.15.2`**, `postgres:18.6`) |
 | **Supported Locales** | `en` (`en-GB`), `zh-CN` (`zh-CN`), `zh-TW` (`zh-HK`, Hong Kong FinTech register) — `1,542` synced keys each |
@@ -134,28 +135,32 @@ When enabled on an allowlisted project within the frozen operating envelope (§2
 
 ## 6. Deployment, Pilot Enablement, Monitoring & Troubleshooting
 
-### 6.1 Exact Source & Candidate Artifact References
+### 6.1 Exact Source & Release Artifact References
 
 - **GitHub Repository / Branch:** `https://github.com/NickYin0125/rp-portfolio-dashboard.git` · `v1.1-product-craft`
-- **Frozen Candidate Source Commit (`0.6.0-rc4`):** **`808b1e85d7fb2155b16bb751587dc47d54a1209b`** (`0`-byte diff under `bff/`, `prototype/`, `deploy/`; `180` hashed build inputs recorded in [RC4_TRACEABILITY_MANIFEST.json](output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json))
-- **Verified Container Image (`linux/arm64`, local Docker + `kind-rp2607` only):** `rp-portfolio:0.6.0-rc4` · Docker Image ID `sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668` · containerd OCI `sha256:3b96f3eb942b8de7d616ab78e3604311062509df612040936d952c42ff71910a` · `165,661,826 B`
-- **Default-Off Helm Template SHA-256:** `e16def335cac5568206a0e1ce270061cee80f1e375da1c58521fcd80a03f94ed` (`values.executive.yaml`: `9c4e296967b22c64c8080f28ad135cf79294bc6d44e5c96638c85e711f8049b0`)
-- **Official `v0.6.0` Tag:** **NOT PUBLISHED** *(awaiting explicit release authorization)*
-- **Preserved Rollback Tags:** `v0.5.7` (`bfdc56b`, active frozen baseline, `rp-portfolio:0.5.7` `sha256:286fdccb92e1...`), `v0.5.6`, `v1.1.0` (`0.5.1`), `v1.0.0` (`0.4.3`)
-- **Dockerfile / Helm Chart / Manifest:** [deploy/Dockerfile](deploy/Dockerfile) · [deploy/helm/rp-portfolio/Chart.yaml](deploy/helm/rp-portfolio/Chart.yaml) (`0.3.0-rc.4`) · [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`0.6.0-rc4`)
+- **Immutable Release Tag:** **`v0.6.0`** *(exact Git commit SHA is recorded on annotated tag `v0.6.0`; promoted with metadata-only delta from approved candidate `0.6.0-rc4` @ `808b1e85d7fb2155b16bb751587dc47d54a1209b` — [RC4_TRACEABILITY_MANIFEST.json](output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json))*
+- **Verified Container Image (`linux/arm64`, local Docker + `kind-rp2607` only — not pushed to any remote registry):**
+  - Tag: **`rp-portfolio:0.6.0`**
+  - Docker Image Config ID: `sha256:d1b33d114bc153297a7c340d6759ce6f95f68facef3a130423bead8d41c394c0` (`165,661,822 B`, built `2026-12-13T14:07:46Z`)
+  - containerd OCI Import Digest (`kind-rp2607`): `sha256:970f6cb1726dd13ae75063b57fbabf97bb6fe9b292589998e37dbcf9b2504ce7`
+  - UI bundle parity with verified `0.6.0-rc3`/`rc4`: **exact byte-for-byte match** (`ExecutionSearchModal-BCowNXBS.js` `118.36 kB` / `30.14 kB` gzip, `ExecutionSearchModal-BmdjeSPG.css` `50.69 kB` / `9.13 kB` gzip, `index-BItRjEig.js` `767.19 kB`)
+- **Default-Off Helm Template SHA-256 (`Chart 0.3.0`):** `dba4ff7336890164b4b9329c985d07f7926d7fed4580c65487e3f7c26f3a6816` (`values.executive.yaml`: `bc84fb3c4cbb2f2a1002ab96c04eb053d75b81ddaf7f030baa5ddd98f696fa75`)
+- **Preserved Rollback Tags:** `v0.5.7` (`bfdc56b`, active prior baseline, `rp-portfolio:0.5.7` `sha256:286fdccb92e1...`), `v0.5.6`, `v1.1.0` (`0.5.1`), `v1.0.0` (`0.4.3`)
+- **Dockerfile / Helm Chart / Manifest:** [deploy/Dockerfile](deploy/Dockerfile) · [deploy/helm/rp-portfolio/Chart.yaml](deploy/helm/rp-portfolio/Chart.yaml) (`0.3.0`) · [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`0.6.0`)
 
 ### 6.2 Build & Offline Packaging
 
 ```bash
-# Build from the frozen 0.6.0-rc4 commit (or target platform linux/amd64 for x86_64 clusters)
-docker build -f deploy/Dockerfile -t rp-portfolio:0.6.0-rc4 .
+# Build from annotated tag v0.6.0 (or target platform linux/amd64 for x86_64 clusters)
+git checkout v0.6.0
+docker build -f deploy/Dockerfile -t rp-portfolio:0.6.0 .
 
 # Optional: x86_64 target or air-gapped Node mirror
 docker buildx build --platform linux/amd64 \
   --build-arg NODE_IMAGE=<private-registry>/node:22-alpine \
-  -f deploy/Dockerfile -t <private-registry>/rp-portfolio:0.6.0-rc4 --load .
+  -f deploy/Dockerfile -t <private-registry>/rp-portfolio:0.6.0 --load .
 
-docker inspect rp-portfolio:0.6.0-rc4 --format 'Id={{.Id}} Arch={{.Architecture}} OS={{.Os}} Size={{.Size}}'
+docker inspect rp-portfolio:0.6.0 --format 'Id={{.Id}} Arch={{.Architecture}} OS={{.Os}} Size={{.Size}}'
 ```
 
 *(Zero external network dependencies at runtime: Node 22 Alpine, compiled BFF, React UI, and self-hosted Geist fonts are bundled inside the image.)*
@@ -247,7 +252,7 @@ The following capabilities are intentionally deferred until driven by observed p
 
 ---
 
-## 8. Smoke Checks & Verification Record (`0.6.0-rc4`)
+## 8. Smoke Checks & Verification Record (`0.6.0`)
 
 ```bash
 RP_HOST="https://<rp-host>"
@@ -256,19 +261,18 @@ curl -sS -w " -> %{http_code}\n" "${RP_HOST}/portfolio/healthz"                 
 curl -sS -I "${RP_HOST}/portfolio/" | grep -iE "HTTP/|x-frame-options|content-security-policy"       # 200, SAMEORIGIN, frame-ancestors 'self'
 curl -sS -o /dev/null -w "/api/overview (unauth) -> %{http_code}\n" "${RP_HOST}/portfolio/api/overview"             # 401
 curl -sS -o /dev/null -w "/executions/search (unauth) -> %{http_code}\n" "${RP_HOST}/portfolio/api/projects/<p>/executions/search" # 401
-curl -fsS "${RP_HOST}/portfolio/rp-plugin-manifest.json" | grep '"version"'                          # "0.6.0-rc4"
+curl -fsS "${RP_HOST}/portfolio/rp-plugin-manifest.json" | grep '"version"'                          # "0.6.0"
 # Authenticated with default-off flags: GET .../executions/search -> 404 {"error":"search_feature_disabled"}
 ```
 
-### Final Release Candidate Provenance & Verification Summary
+### Final Release Verification Summary (`0.6.0` Promoted from Verified `0.6.0-rc4`)
 
-Executed independently against frozen commit **`808b1e85d7fb2155b16bb751587dc47d54a1209b`** and live `kind-rp2607` staging (**Helm Rev `63`**, pod `rp-portfolio-86cdd77764-qkxsl`, **default-off**; full evidence in [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json), [RC4_TRACEABILITY_MANIFEST.json](output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json), [STAGE21_QA_ADDENDUM.md](output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md), and [STAGE2_UX_VERIFICATION_REPORT.md](output/find-test-executions-v3/ux-verification/stage2/STAGE2_UX_VERIFICATION_REPORT.md)):
+Executed against the synchronized `0.6.0` release tree (zero functional delta from approved `0.6.0-rc4` @ `808b1e85`) and live `kind-rp2607` staging (**Helm Rev `64`**, pod **`rp-portfolio-68476958d5-59xmc`**, **default-off**; full evidence in [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json), [RC4_TRACEABILITY_MANIFEST.json](output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json), [STAGE21_QA_ADDENDUM.md](output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md), and [STAGE2_UX_VERIFICATION_REPORT.md](output/find-test-executions-v3/ux-verification/stage2/STAGE2_UX_VERIFICATION_REPORT.md)):
 
 | Verification Track | Scope | Result |
 |---|---|---|
-| **Local Unit, Typecheck, Build & Rules** | `bff` **`82/82`** (`636.6 kb`), `prototype` **`179/179`** (lazy modal `30.14 kB` gzip JS / `9.13 kB` gzip CSS, byte-identical to `rc3`), Python `latest_rules.py` **`15/15`** | **PASS** |
-| **Helm & Metadata Parity (`DEF-QA-S2-006`)** | `Chart 0.3.0-rc.4` / `0.6.0-rc4`; `helm lint` **`3/3`**, negative & fail-closed guards **`4/4`**, live `/portfolio/rp-plugin-manifest.json` exact JSON match with static template | **PASS** |
+| **Local Unit, Typecheck, Build & Rules (`0.6.0`)** | `bff` **`82/82`** (`636.6 kb`), `prototype` **`179/179`** (lazy modal `30.14 kB` gzip JS / `9.13 kB` gzip CSS, byte-identical to `rc3`/`rc4`), Python `latest_rules.py` **`15/15`** | **PASS** |
+| **Helm & Manifest Parity (`0.6.0` / `Chart 0.3.0`)** | `Chart 0.3.0` / `appVersion: "0.6.0"`; `helm lint` **`3/3`**, negative & fail-closed guards **`4/4`**, live `/portfolio/rp-plugin-manifest.json` exact JSON match (`"version": "0.6.0"`) | **PASS** |
 | **Stage 2.1 Operating Envelope (`rc3`, `2/2` CPU)** | `W1` saturated drop `6.38%`, `W2` fixed `45 l/s` drop `0.45%`, `Dense 5L=8k` drop `8.80%`, `W3a` `0.0%` `429`, `RG-03` `206.7–418.9 ms`, `RG-04` `1,219–3,052 ms`, `RG-05` `0%` operational `5xx`, `RG-06` peak `1`, `RG-07` `91,333/91,333` (`100%`) *(3-viewer `W3b` `11.11%` > `5%` honestly disclosed & deferred)* | **PASS *(low-concurrency envelope)*** |
-| **`DEF-QA-S21-001` Live Regression (`rc4`)** | Dense `5L = 8,000` `0`-survivor `iattr=pf.env:uat`: **`HTTP 200`** (`10,605 ms < 12 s`), `partial_coverage`, `deadline_exceeded`, `empty_slice_more_available`, `postChecked=true`, valid `nextCursor`, **`0` `DRAIN_HOLD`**; continuation **`HTTP 200`** (`10,548 ms`); `lattr+iattr` **`HTTP 200`** (`9,949 ms`) | **`VERIFIED_FIXED`** |
-| **Dense, Tier-L & Single-Launch Exception (`rc4`)** | Dense `FAILED` **`800/800`**, `lattr+iattr` **`400/400`** exact `(launchId, itemId)`; `maxEstimatedItems=1000` on `5×1,600` → **`200`** (`1/5` launch, `1,600` items, `4` trimmed, `160/160` rows from newest launch); `qi-fte-poc` `50L` P1→P2 + `search_preview` PASS | **PASS** |
-| **Default-Off Restore, V1.1 & Security (`rc4`)** | Helm **Rev `63`** (`rp-portfolio-86cdd77764-qkxsl`): **`145/145` fresh + `148/148` KA `200`** (`0` `503`/`504`), auth search **`404 search_feature_disabled`**, unauth **`401`**, V1.1 `overview` `200` (`10` streams), disposable `qi-fte-dense-rc4` deleted (`404`), **`0` log leaks** | **PASS (`84/84` QA, `19/19` UX, `0` open defects)** |
+| **`DEF-QA-S21-001` & Dense/Exception Regression (`rc4`)** | Dense `5L = 8,000` `0`-survivor `iattr`: **`HTTP 200`** (`10,605 ms`), `partial_coverage`, `deadline_exceeded`, `postChecked=true`, valid `nextCursor`, **`0` `DRAIN_HOLD`**; dense `800/800` & `400/400` exact tuples; live single-launch `> budget` exception (`1/5`, `1,600` items, `4` trimmed); `qi-fte-poc` `50L` PASS | **`VERIFIED_FIXED`** |
+| **Live Default-Off Release Smoke (`0.6.0`, Helm Rev `64`)** | Pod `rp-portfolio-68476958d5-59xmc` (`sha256:d1b33d11...`): `/portfolio` `302`, `/healthz` `200`, `/portfolio/` `200`+CSP/SAMEORIGIN, unauth `401`, served manifest exact match `"0.6.0"`, startup log confirms `searchEnabled: false` & `searchAllowedProjectsCount: 0`, **`0` log leaks** | **PASS (`84/84` QA, `19/19` UX, `0` open defects)** |

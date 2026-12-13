@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.1",
-  "releaseStatus": "release-candidate-pending-authorization",
-  "targetReleaseVersion": "0.6.0",
-  "officialReleaseTagPublished": false,
-  "preparedAtUtc": "2026-12-08T11:54:00Z",
+  "releaseStatus": "frozen",
+  "releasedAtUtc": "2026-12-13T14:08:00Z",
+  "officialReleaseTagPublished": true,
+  "pilotActivationAuthorized": false,
   "product": {
     "name": "Quality Intelligence Suite",
     "productVersion": "1.2",
-    "applicationVersion": "0.6.0-rc4",
+    "applicationVersion": "0.6.0",
     "architecture": "Option B — independent read-only same-origin BFF + React SPA + ReportPortal REMOTE plugin (zero ReportPortal core or database modifications)",
     "workspaces": [
       {
@@ -51,7 +51,7 @@
       },
       {
         "id": "DEF-QA-S2-006",
-        "summary": "Reconciled 0.6.0-rc4 / Chart 0.3.0-rc.4 version metadata across packages, REMOTE plugin manifest, Helm chart/values, and release documentation while keeping official v0.6.0 tag unpublished."
+        "summary": "Synchronized 0.6.0 / Chart 0.3.0 version metadata across packages, REMOTE plugin manifest, Helm chart/values, and release documentation."
       }
     ]
   },
@@ -59,17 +59,21 @@
     "repositoryUrl": "https://github.com/NickYin0125/rp-portfolio-dashboard.git",
     "branch": "v1.1-product-craft",
     "remoteDefaultBranch": "v1.1-product-craft",
-    "frozenSourceCommit": "808b1e85d7fb2155b16bb751587dc47d54a1209b",
-    "codeDiffFromFrozenCommitBytes": 0,
-    "releaseTag": null,
-    "plannedReleaseTag": "v0.6.0",
-    "traceabilityManifest": "output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json",
+    "releaseTag": "v0.6.0",
+    "commitShaNote": "Immutable commit SHA is recorded on annotated Git tag v0.6.0 rather than embedded inside the commit to avoid circular checksum mutation.",
+    "promotedFromApprovedCandidate": {
+      "version": "0.6.0-rc4",
+      "frozenSourceCommit": "808b1e85d7fb2155b16bb751587dc47d54a1209b",
+      "provenanceCommit": "3d0184addc92fa56bc91e011de625169a3769bad",
+      "traceabilityManifest": "output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json",
+      "deltaSummary": "Version metadata synchronization only (0.6.0-rc4 -> 0.6.0, Chart 0.3.0-rc.4 -> 0.3.0); zero functional changes; UI asset hashes identical (ExecutionSearchModal-BCowNXBS.js, ExecutionSearchModal-BmdjeSPG.css, index-BItRjEig.js)."
+    },
     "preservedReleaseTags": [
       {
         "tag": "v0.5.7",
         "commitSha": "bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69",
         "applicationVersion": "0.5.7",
-        "scope": "Active frozen production release & rollback baseline (Helm Chart 0.2.1)"
+        "scope": "Previous frozen V1.1 release & active rollback baseline (Helm Chart 0.2.1)"
       },
       {
         "tag": "v0.5.6",
@@ -91,36 +95,44 @@
       "ui": {
         "path": "prototype/package.json",
         "name": "rp-portfolio-overview",
-        "version": "0.6.0-rc4"
+        "version": "0.6.0"
       },
       "bff": {
         "path": "bff/package.json",
         "name": "rp-portfolio-bff",
-        "version": "0.6.0-rc4"
+        "version": "0.6.0"
       }
     }
   },
   "containerImage": {
     "repository": "rp-portfolio",
-    "tag": "0.6.0-rc4",
+    "tag": "0.6.0",
     "dockerfile": "deploy/Dockerfile",
     "buildContext": ".",
-    "imageId": "sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668",
+    "imageId": "sha256:d1b33d114bc153297a7c340d6759ce6f95f68facef3a130423bead8d41c394c0",
     "imageIdType": "docker-image-config-sha256",
-    "ociImportDigest": "sha256:3b96f3eb942b8de7d616ab78e3604311062509df612040936d952c42ff71910a",
+    "ociImportDigest": "sha256:970f6cb1726dd13ae75063b57fbabf97bb6fe9b292589998e37dbcf9b2504ce7",
     "registryDigest": null,
     "publishedToRegistry": false,
     "availability": "local-docker-store-and-kind-rp2607-only",
-    "sizeBytes": 165661826,
-    "builtAtUtc": "2026-12-08T11:36:18Z",
+    "sizeBytes": 165661822,
+    "builtAtUtc": "2026-12-13T14:07:46Z",
     "builtArchitectures": [
       "linux/arm64"
     ],
-    "architectureNote": "Verified local staging build is linux/arm64. Offline/production deployments targeting x86_64/amd64 Kubernetes nodes must rebuild with --platform linux/amd64 from commit 808b1e85d7fb2155b16bb751587dc47d54a1209b (or official v0.6.0 tag once published).",
+    "architectureNote": "Verified local build is linux/arm64. Offline/production deployments targeting x86_64/amd64 Kubernetes nodes must rebuild with --platform linux/amd64 from annotated tag v0.6.0.",
     "baseImage": {
       "buildArg": "NODE_IMAGE",
       "default": "public.ecr.aws/docker/library/node:22-alpine",
       "verifiedDigest": "sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a"
+    },
+    "promotedFromApprovedCandidate": {
+      "tag": "0.6.0-rc4",
+      "imageId": "sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668",
+      "ociImportDigest": "sha256:3b96f3eb942b8de7d616ab78e3604311062509df612040936d952c42ff71910a",
+      "sizeBytes": 165661826,
+      "helmRevision": 63,
+      "deltaSummary": "Version metadata synchronization only (0.6.0-rc4 -> 0.6.0); -4 bytes exact string length delta; UI bundle hashes identical."
     },
     "rollbackBaselineImagePreserved": {
       "tag": "0.5.7",
@@ -129,19 +141,19 @@
       "helmChartVersion": "0.2.1",
       "imageId": "sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171",
       "sizeBytes": 165235330,
-      "sandboxHelmHistoryNote": "Original sandbox Helm Rev 18 was auto-pruned by Helm default --history-max=10 during Stage 2.1 testing (live sandbox secrets span Rev 54..63); rp-portfolio:0.5.7 remains loaded in kind containerd and rollback from git tag v0.5.7 is preserved."
+      "sandboxHelmHistoryNote": "Original sandbox Helm Rev 18 was auto-pruned by Helm default --history-max=10 during Stage 2.1 testing; rp-portfolio:0.5.7 remains loaded in kind containerd and rollback from git tag v0.5.7 is preserved."
     }
   },
   "helmChart": {
     "path": "deploy/helm/rp-portfolio",
     "name": "rp-portfolio",
-    "version": "0.3.0-rc.4",
-    "appVersion": "0.6.0-rc4",
+    "version": "0.3.0",
+    "appVersion": "0.6.0",
     "defaultImageRepository": "rp-portfolio",
-    "defaultImageTag": "0.6.0-rc4",
-    "defaultOffTemplateSha256": "e16def335cac5568206a0e1ce270061cee80f1e375da1c58521fcd80a03f94ed",
-    "executiveDefaultOffTemplateSha256": "9c4e296967b22c64c8080f28ad135cf79294bc6d44e5c96638c85e711f8049b0",
-    "sampleSingleProjectEnabledTemplateSha256": "fc0b17e9837b784c0abc0e870e534bd553c4ab126ef4043658031406d29b3210",
+    "defaultImageTag": "0.6.0",
+    "defaultOffTemplateSha256": "dba4ff7336890164b4b9329c985d07f7926d7fed4580c65487e3f7c26f3a6816",
+    "executiveDefaultOffTemplateSha256": "bc84fb3c4cbb2f2a1002ab96c04eb053d75b81ddaf7f030baa5ddd98f696fa75",
+    "sampleSingleProjectEnabledTemplateSha256": "5944c87d5e5f6c623151582c42d982ed72423becc53eaf9b7bc7e5fe7dfda4be",
     "kubernetesResourcesCreated": [
       "ConfigMap",
       "Service",
@@ -205,7 +217,7 @@
     "manifestVersion": "1.0",
     "pluginId": "portfolio-overview",
     "pluginName": "Quality Intelligence",
-    "version": "0.6.0-rc4",
+    "version": "0.6.0",
     "pluginType": "REMOTE",
     "projectPages": [
       {
@@ -316,7 +328,7 @@
     "Tier XL / Stress large-scale performance exploration"
   ],
   "verification": {
-    "verifiedAtUtc": "2026-12-08T11:51:47Z",
+    "verifiedAtUtc": "2026-12-13T14:08:57Z",
     "automatedSuites": {
       "bffVitest": {
         "files": 7,
@@ -339,7 +351,7 @@
       },
       "typecheck": "PASS",
       "productionBuild": "PASS",
-      "helmLint": "PASS (3/3: default, executive, pilot; chart 0.3.0-rc.4, image rp-portfolio:0.6.0-rc4)",
+      "helmLint": "PASS (3/3: default, executive, pilot; chart 0.3.0, image rp-portfolio:0.6.0)",
       "helmGuardChecks": "PASS (4/4: replicaCount=2 fail, maxConcurrent=0 fail, maxEstimatedItems=100 fail, bff.search.enabled=false fail-closed)"
     },
     "independentStage21EnvelopeVerificationRc3": {
@@ -368,29 +380,31 @@
       "openDefects": 0,
       "defQaS21001LiveCheck": "VERIFIED_FIXED: dense 5L=8k 0-survivor iattr=pf.env:uat returned HTTP 200 (10,605 ms < 12 s), partial_coverage, deadline_exceeded, empty_slice_more_available, postChecked=true, valid nextCursor, 0 DRAIN_HOLD; continuation HTTP 200 (10,548 ms); lattr+iattr HTTP 200 (9,949 ms).",
       "denseTupleReconciliation": "FAILED 800/800, lattr+iattr 400/400 exact (launchId, itemId) tuples; mode=search_preview 200 OK.",
-      "singleLaunchBudgetExceptionLiveCheck": "VERIFIED: maxEstimatedItems=1000 on 5x1600 returned HTTP 200 (474 ms), coveredLaunchCount=1/5, estimatedCoveredItems=1600, itemBudgetTrimmedCount=4, estimated_item_budget_exceeded, 160/160 rows strictly from newest launch.",
-      "defaultOffRestore": {
-        "helmRevision": 63,
-        "podName": "rp-portfolio-86cdd77764-qkxsl",
-        "podImage": "rp-portfolio:0.6.0-rc4",
-        "podImageId": "sha256:44446c70edeca9ac15a89d68c18ab197a571599ad438dffb8d81be6d08f05668",
-        "killSwitchHealthzFresh200": "145/145 (0 errors)",
-        "killSwitchHealthzKeepAlive200": "148/148 (0 errors)",
-        "authSearchDisabledStatus": 404,
-        "unauthSearchStatus": 401,
-        "manifestVersionServed": "0.6.0-rc4",
-        "manifestExactStaticMatch": true,
-        "v11OverviewRegression": "PASS (200 OK, 10 streams)",
-        "disposableProjectDeleted": "qi-fte-dense-rc4 (404 confirmed)",
-        "logRedactionSecretHits": 0
-      }
+      "singleLaunchBudgetExceptionLiveCheck": "VERIFIED: maxEstimatedItems=1000 on 5x1600 returned HTTP 200 (474 ms), coveredLaunchCount=1/5, estimatedCoveredItems=1600, itemBudgetTrimmedCount=4, estimated_item_budget_exceeded, 160/160 rows strictly from newest launch."
+    },
+    "liveDefaultOffReleaseSmoke060": {
+      "helmRevision": 64,
+      "helmChart": "rp-portfolio-0.3.0",
+      "podName": "rp-portfolio-68476958d5-59xmc",
+      "podImage": "rp-portfolio:0.6.0",
+      "podImageId": "sha256:d1b33d114bc153297a7c340d6759ce6f95f68facef3a130423bead8d41c394c0",
+      "searchEnabled": false,
+      "searchAllowedProjectsCount": 0,
+      "portfolioRedirect": 302,
+      "healthz": 200,
+      "uiHeaders": "200 + X-Frame-Options: SAMEORIGIN + CSP frame-ancestors 'self'",
+      "unauthOverviewStatus": 401,
+      "unauthSearchStatus": 401,
+      "manifestVersionServed": "0.6.0",
+      "manifestExactStaticMatch": true,
+      "logRedactionSecretHits": 0
     },
     "independentLiveUxVerification": {
       "report": "output/find-test-executions-v3/ux-verification/stage2/STAGE2_UX_VERIFICATION_REPORT.md",
       "casesPassed": "19/19",
       "openUxDefects": 0,
       "screenshotsInspected": "36/36",
-      "rc4UiBundleParityWithRc3": "Exact chunk hash parity (ExecutionSearchModal-BCowNXBS.js, ExecutionSearchModal-BmdjeSPG.css, index-BItRjEig.js)"
+      "release060UiBundleParityWithRc3Rc4": "Exact chunk hash parity (ExecutionSearchModal-BCowNXBS.js, ExecutionSearchModal-BmdjeSPG.css, index-BItRjEig.js)"
     }
   }
 }

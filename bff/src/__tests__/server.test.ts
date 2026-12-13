@@ -129,7 +129,7 @@ describe('Portfolio BFF HTTP server contract', () => {
     };
     expect(manifest.$schema).toBe('https://schema.reportportal.io/manifest.schema.json');
     expect(manifest.manifestVersion).toBe('1.0');
-    expect(manifest.version).toBe('0.6.0-rc4');
+    expect(manifest.version).toBe('0.6.0');
     expect(manifest.id).toMatch(/^[a-z0-9-]+$/);
     expect(manifest.baseUrl).toBe('http://rp-2607.localhost:18080');
     expect(manifest.baseUrl).toMatch(/^[Hh][Tt][Tt][Pp][Ss]?:\/\/.*[^/]$/);
