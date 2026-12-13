@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/attribute/values?filter.cnt.attributeValue=",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 42.7,
+    "bytes": 317,
+    "body": [
+      "netting-engine",
+      "Position Management",
+      "Settlement",
+      "eod-cutoff",
+      "margin-call",
+      "Capital Adjustment",
+      "p2",
+      "regulatory-archive",
+      "ui",
+      "batch",
+      "Trade Novation",
+      "rtgs-batch",
+      "collateral-pool",
+      "contract",
+      "api",
+      "gl-posting",
+      "swift-settlement",
+      "p1",
+      "p0",
+      "Give-up / Take-up",
+      "Margin Calculation",
+      "CCD / NCD Batch Processing"
+    ]
+  }
+}

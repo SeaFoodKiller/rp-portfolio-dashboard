@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filterId=9&launchesLimit=100&isLatest=false&filter.cnt.testCaseId=TC&page.size=10",
+    "authenticated": true
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 30.8,
+    "bytes": 118,
+    "body": {
+      "errorCode": 40011,
+      "message": "Incorrect filtering parameters. Condition 'cnt' is not allowed for filter 'testCaseId'"
+    }
+  }
+}

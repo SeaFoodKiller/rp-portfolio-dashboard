@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filter.eq.hasStats=true&page.size=5",
+    "authenticated": true
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 50.0,
+    "bytes": 135,
+    "body": {
+      "errorCode": 40016,
+      "message": "Error in handled Request. Please, check specified parameters: 'Neither launch nor filter id specified.'"
+    }
+  }
+}

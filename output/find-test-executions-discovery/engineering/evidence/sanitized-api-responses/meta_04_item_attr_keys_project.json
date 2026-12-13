@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/attribute/keys?filter.cnt.attributeKey=",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 36.5,
+    "bytes": 32,
+    "body": [
+      "layer",
+      "priority",
+      "component"
+    ]
+  }
+}

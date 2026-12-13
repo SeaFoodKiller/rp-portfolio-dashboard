@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Test Executions — Interactive Prototype v1 (Mock Baseline)</title>
+  <style>
+    /* =====================================================================
+     * Exact Design Tokens from prototype/src/styles/tokens.css (v0.5.7)
+     * Precision Editorial Slate — Light & Obsidian-Slate Dark Mode
+     * Zero external CDN dependencies (local file:// runnable)
+     * ===================================================================== */
+    :root {
+      color-scheme: light;
+      --bg: #f6f6f3;
+      --paper: var(--bg);
+      --surface: #ffffff;
+      --surface-2: #fafaf8;
+      --surface-3: #f2f3ef;
+      --sunken: #efefe9;
+      --topbar-bg: rgb(250 250 248 / 0.94);
+      --line: rgb(21 35 52 / 0.095);
+      --line-2: rgb(21 35 52 / 0.145);
+      --rule: var(--line-2);
+      --top-edge: inset 0 1px 0 rgb(255 255 255 / 0.65);
+
+      --ink: #162333;
+      --ink-2: #4c5e72;
+      --ink-3: #607286;
+      --ink-4: #8798ac;
+      --on-ink: #ffffff;
+
+      --btn-primary-bg: #172638;
+      --btn-primary-hover: #25405f;
+      --btn-primary-fg: #ffffff;
+
+      --slate: #2f5478;
+      --accent: #2d4d70;
+      --wash: rgb(47 84 120 / 0.075);
+      --wash-border: rgb(47 84 120 / 0.18);
+      --wash-strong: rgb(47 84 120 / 0.13);
+      --counted-bar: #3d5d82;
+      --overdue-bar: #d5ba8a;
+      --table-head-bg: #f3f4f1;
+      --table-row-alt: #fcfcfa;
+      --table-child-bg: #f6f8fa;
+      --table-group-bg: #ebf0f5;
+
+      --critical: #963c35;
+      --critical-bg: rgb(150 60 53 / 0.095);
+      --critical-line: rgb(150 60 53 / 0.28);
+      --red-border: rgb(150 60 53 / 0.28);
+
+      --attention: #785214;
+      --attention-bg: rgb(168 113 24 / 0.11);
+      --amber-border: rgb(168 113 24 / 0.30);
+
+      --stale: #4a627d;
+      --stale-bg: rgb(74 98 125 / 0.10);
+      --stale-line: rgb(74 98 125 / 0.28);
+
+      --green: #24654b;
+      --green-bg: rgb(36 101 75 / 0.10);
+      --green-border: rgb(36 101 75 / 0.28);
+
+      --plum: #5b4578;
+      --plum-bg: rgb(91 69 120 / 0.10);
+      --plum-border: rgb(91 69 120 / 0.28);
+
+      --log-bg: #14202d;
+      --log-ink: #dce6f0;
+      --hatch-a: #d8dee6;
+      --hatch-b: #f3f5f8;
+      --hatch-border: #aab7c5;
+      --hatch: repeating-linear-gradient(135deg, var(--hatch-a) 0 2px, var(--hatch-b) 2px 5px);
+      --hatch-ambiguous: repeating-linear-gradient(135deg, rgb(91 69 120 / 0.28) 0 2px, rgb(91 69 120 / 0.07) 2px 5px);
+      --hatch-incomplete: repeating-linear-gradient(135deg, rgb(150 60 53 / 0.26) 0 2px, rgb(150 60 53 / 0.07) 2px 5px);
+
+      --select-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23607286' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+      --shadow-1: 0 1px 0 rgb(21 35 52 / 0.03), 0 1px 3px rgb(21 35 52 / 0.045);
+      --shadow-card: 0 1px 2px rgb(21 35 52 / 0.05), 0 4px 12px rgb(21 35 52 / 0.04);
+      --shadow-pop: 0 12px 30px rgb(21 35 52 / 0.14), 0 2px 6px rgb(21 35 52 / 0.07);
+      --backdrop-bg: rgb(15 23 34 / 0.42);
+      --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--slate);
+
+      --radius: 10px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+      --dur-fast: 140ms;
+      --dur-panel: 180ms;
+
+      --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    }
+
+    :root:lang(zh-CN) {
+      --font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+    }
+    :root:lang(zh-HK) {
+      --font: 'PingFang HK', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans HK', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --bg: #0b1017;
+      --surface: #111822;
+      --surface-2: #161f2c;
+      --surface-3: #1c2737;
+      --sunken: #0d131c;
+      --topbar-bg: rgb(14 21 31 / 0.92);
+      --line: rgb(218 232 248 / 0.095);
+      --line-2: rgb(218 232 248 / 0.145);
+      --top-edge: inset 0 1px 0 rgb(255 255 255 / 0.045);
+
+      --ink: #e8eef5;
+      --ink-2: #b2c1d2;
+      --ink-3: #899bb1;
+      --ink-4: #5f7289;
+      --on-ink: #0b1017;
+
+      --btn-primary-bg: #2e5684;
+      --btn-primary-hover: #38689e;
+      --btn-primary-fg: #f3f7fc;
+
+      --slate: #7ca8d8;
+      --accent: #8cb7e4;
+      --wash: rgb(124 168 216 / 0.12);
+      --wash-border: rgb(124 168 216 / 0.24);
+      --wash-strong: rgb(124 168 216 / 0.20);
+      --counted-bar: #6b96c6;
+      --overdue-bar: #b89455;
+      --table-head-bg: #141d29;
+      --table-row-alt: #131b26;
+      --table-child-bg: #0e151f;
+      --table-group-bg: #182534;
+
+      --critical: #f3958c;
+      --critical-bg: rgb(239 124 114 / 0.13);
+      --critical-line: rgb(239 124 114 / 0.34);
+      --red-border: rgb(239 124 114 / 0.34);
+
+      --attention: #e7b865;
+      --attention-bg: rgb(231 184 101 / 0.13);
+      --amber-border: rgb(231 184 101 / 0.34);
+
+      --stale: #9db6d3;
+      --stale-bg: rgb(157 182 211 / 0.13);
+      --stale-line: rgb(157 182 211 / 0.32);
+
+      --green: #6bc496;
+      --green-bg: rgb(107 196 150 / 0.12);
+      --green-border: rgb(107 196 150 / 0.34);
+
+      --plum: #c7a9ec;
+      --plum-bg: rgb(199 169 236 / 0.13);
+      --plum-border: rgb(199 169 236 / 0.34);
+
+      --log-bg: #090e15;
+      --log-ink: #dce6f0;
+      --hatch-a: #263445;
+      --hatch-b: #141d28;
+      --hatch-border: #485e78;
+      --hatch-ambiguous: repeating-linear-gradient(135deg, rgb(199 169 236 / 0.40) 0 2px, rgb(199 169 236 / 0.10) 2px 5px);
+      --hatch-incomplete: repeating-linear-gradient(135deg, rgb(239 124 114 / 0.42) 0 2px, rgb(239 124 114 / 0.12) 2px 5px);
+
+      --select-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23899bb1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+      --shadow-1: var(--top-edge), 0 1px 2px rgb(0 0 0 / 0.34);
+      --shadow-card: var(--top-edge), 0 4px 16px rgb(0 0 0 / 0.38);
+      --shadow-pop: var(--top-edge), 0 16px 38px rgb(0 0 0 / 0.62), 0 3px 10px rgb(0 0 0 / 0.38);
+      --backdrop-bg: rgb(5 9 14 / 0.64);
+      --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--slate);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.54; }
+    :focus { outline: none; }
+    :focus-visible { box-shadow: var(--focus); border-radius: 5px; }
+    .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+    .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    .mono { font-family: var(--mono); font-size: 0.92em; letter-spacing: -0.01em; }
+    .visually-hidden {
+      position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    kbd {
+      font-family: var(--mono); font-size: 10px; line-height: 1; padding: 2px 5px;
+      border-radius: 3px; border: 1px solid var(--line); color: var(--ink-3); background: var(--sunken);
+      white-space: nowrap;
+    }
+
+    /* ---- Prototype Mock Disclosure Banner (Explicitly distinguished from live data) ---- */
+    .proto-bar {
+      background: var(--table-group-bg);
+      border-bottom: 1px solid var(--wash-border);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+    .proto-bar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px 12px; padding: 6px 0;
+    }
+    .proto-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 1.5px 8px; border-radius: 999px;
+      background: var(--hatch); border: 1px dashed var(--slate);
+      font-size: 10.5px; font-weight: 660; letter-spacing: 0.03em; color: var(--accent);
+      white-space: nowrap;
+    }
+    .proto-controls {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .proto-ctx-status {
+      font-size: 11px; color: var(--green); font-weight: 560;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .proto-drawer-strip {
+      background: var(--surface-2); border-top: 1px solid var(--line);
+      padding: 7px 0; display: none;
+    }
+    .proto-drawer-strip.open { display: block; }
+    .proto-presets {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    }
+    .proto-presets + .proto-presets { margin-top: 5px; }
+    .proto-lbl {
+      font-size: 10px; font-weight: 680; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--ink-3); margin-right: 4px;
+    }
+    .proto-pill-btn {
+      font-size: 11px; padding: 2px 7px; border-radius: 4px;
+      border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
+      transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+    }
+    .proto-pill-btn:hover { background: var(--wash); border-color: var(--slate); color: var(--ink); }
+    .proto-pill-btn.active { background: var(--btn-primary-bg); border-color: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+
+    /* ---- Base Controls ---- */
+    .pj-root {
+      --row-py: 5px; --cell-px: 9px; --font-table: 12px;
+      min-height: 100vh; background: var(--bg); color: var(--ink);
+    }
+    .pj-root[data-density='comfortable'] {
+      --row-py: 10px; --cell-px: 12px; --font-table: 13px;
+    }
+    .pj-shell { width: min(1760px, calc(100% - 40px)); margin-inline: auto; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 32px; padding: 0 11px; border-radius: var(--radius-xs);
+      border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+      font-size: 12px; font-weight: 560; white-space: nowrap;
+      text-decoration: none;
+      transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+    }
+    .btn--sm { height: 27px; padding: 0 9px; font-size: 11.5px; }
+    .btn:hover:not(:disabled) { background: var(--wash); border-color: var(--slate); }
+    .btn--primary {
+      background: var(--btn-primary-bg); border-color: var(--btn-primary-bg); color: var(--btn-primary-fg);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); color: var(--btn-primary-fg);
+    }
+    .text-button {
+      border: 0; background: none; padding: 0; font-size: 11.5px; font-weight: 590;
+      color: var(--accent); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .text-button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+    .icon-btn {
+      width: 30px; height: 30px; display: inline-grid; place-items: center;
+      border: 1px solid transparent; border-radius: var(--radius-xs);
+      background: transparent; color: var(--ink-2); padding: 0;
+    }
+    .icon-btn:hover { background: var(--sunken); border-color: var(--line); color: var(--ink); }
+
+    /* ---- Project TopBar (.pj-topbar) ---- */
+    .pj-topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--topbar-bg); backdrop-filter: saturate(140%) blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .pj-topbar-inner { display: flex; align-items: center; min-height: 46px; gap: 12px; }
+    .pj-brand-crumb { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .pj-brand-mark {
+      width: 23px; height: 23px; border-radius: 5px;
+      background: var(--ink); color: var(--on-ink); display: grid; place-items: center;
+    }
+    .pj-crumb-link { font-size: 13px; font-weight: 560; color: var(--ink-2); text-decoration: none; }
+    .pj-crumb-sep { color: var(--ink-4); font-size: 13px; }
+    .pj-project-select, .pj-ctx-select {
+      appearance: none; -webkit-appearance: none; height: 27px;
+      padding: 0 24px 0 8px; border: 1px solid var(--line-2); border-radius: var(--radius-xs);
+      background-color: var(--surface); background-image: var(--select-chev);
+      background-repeat: no-repeat; background-position: right 7px center; background-size: 12px 12px;
+      color: var(--ink); font-size: 12px; font-weight: 550;
+    }
+    .pj-project-select { font-size: 13px; font-weight: 640; padding-left: 9px; max-width: 196px; }
+    .pj-ctx-select.preset { color: var(--accent); font-weight: 610; border-color: var(--wash-border); max-width: 245px; }
+    .pj-ctx-select:hover, .pj-project-select:hover { border-color: var(--slate); background-color: var(--surface-2); }
+    .pj-project-tag {
+      font-size: 11.5px; color: var(--ink-3); border-left: 1px solid var(--line-2);
+      padding: 1px 0 1px 9px; margin-left: 2px; white-space: nowrap;
+    }
+    .pj-mode-nav { display: flex; align-items: stretch; gap: 2px; margin-left: 4px; height: 46px; }
+    .pj-mode-tab {
+      position: relative; display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 11px; font-size: 13px; font-weight: 520; color: var(--ink-2);
+      background: none; border: 0; white-space: nowrap;
+    }
+    .pj-mode-tab:hover { color: var(--ink); }
+    .pj-mode-tab[aria-current='page'] { color: var(--ink); font-weight: 630; }
+    .pj-mode-tab[aria-current='page']::after {
+      content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
+      background: var(--slate); border-radius: 2px 2px 0 0;
+    }
+    .pj-tab-count {
+      font-size: 10.5px; font-weight: 640; padding: 0 5px; line-height: 17px;
+      border-radius: 999px; background: var(--sunken); color: var(--ink-2); border: 1px solid var(--line);
+    }
+    .pj-tab-count.alert { background: var(--critical-bg); color: var(--critical); border-color: var(--red-border); }
+    .pj-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pj-host-link {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 560;
+      color: var(--ink-2); padding: 4px 7px; border-radius: 5px; text-decoration: none; white-space: nowrap;
+    }
+    .pj-host-link:hover { background: var(--sunken); color: var(--ink); }
+    .lang { position: relative; display: inline-flex; align-items: center; height: 30px; color: var(--ink-2); }
+    .lang svg.lang-ico { position: absolute; left: 7px; pointer-events: none; }
+    .lang select {
+      appearance: none; height: 30px; padding: 0 22px 0 25px;
+      border: 1px solid transparent; border-radius: var(--radius-xs);
+      background: transparent; background-image: var(--select-chev);
+      background-repeat: no-repeat; background-position: right 5px center; background-size: 11px 11px;
+      font-size: 12px; font-weight: 550; color: var(--ink-2);
+    }
+    .lang select:hover { background-color: var(--sunken); border-color: var(--line); color: var(--ink); }
+
+    /* ---- Persistent Context Ribbon (.pj-context-bar) ---- */
+    .pj-context-bar {
+      position: sticky; top: 47px; z-index: 25;
+      background: var(--sunken); border-bottom: 1px solid var(--line); padding: 7px 0;
+    }
+    .pj-context-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; min-height: 34px; }
+    .pj-ctx-group { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .pj-ctx-label { font-size: 11px; font-weight: 580; color: var(--ink-2); white-space: nowrap; }
+    .pj-ctx-divider { width: 1px; height: 18px; background: var(--line-2); flex: none; }
+    .pj-ctx-tools {
+      margin-left: auto; display: flex; align-items: center; gap: 6px;
+      min-width: 0; flex: 1 1 auto; justify-content: flex-end;
+    }
+
+    /* ---- OPTION 2 UNIFIED SEARCH COMPONENT (.pj-ctx-search + progressive escalation) ---- */
+    .fte-search-anchor { position: relative; flex: 0 1 auto; }
+    .pj-ctx-search {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 27px; padding: 0 2px 0 7px;
+      border: 1px solid var(--line-2); border-radius: 5px;
+      background: var(--surface); color: var(--ink);
+      width: clamp(176px, 17.8vw, 258px);
+      transition: border-color var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
+    }
+    .pj-ctx-search:focus-within { border-color: var(--slate); box-shadow: var(--focus); }
+    .pj-ctx-search input {
+      border: 0; background: transparent; width: 100%; min-width: 0;
+      font-size: 12px; color: var(--ink);
+    }
+    .pj-ctx-search input:focus { outline: none; box-shadow: none; }
+    .pj-ctx-search input::placeholder { color: var(--ink-3); }
+    .fte-expand-btn {
+      width: 23px; height: 21px; flex: none;
+      display: inline-grid; place-items: center;
+      border: 0; border-left: 1px solid var(--line);
+      border-radius: 0 4px 4px 0; background: transparent; color: var(--ink-2);
+      padding: 0; margin-left: 1px;
+      transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+    }
+    .fte-expand-btn:hover { background: var(--wash); color: var(--accent); }
+
+    /* Non-blocking FR-06 Focus Popover */
+    .fte-handoff-pop {
+      position: absolute; right: 0; top: calc(100% + 6px);
+      width: 318px; max-width: calc(100vw - 24px); z-index: 50;
+      background: var(--surface); border: 1px solid var(--line-2);
+      border-radius: 8px; box-shadow: var(--shadow-pop);
+      overflow: hidden; display: none;
+      animation: pop 110ms var(--ease-ui);
+    }
+    .fte-handoff-pop.open { display: block; }
+    @keyframes pop { from { opacity: 0; transform: translateY(-3px); } }
+    .fte-handoff-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+      font-size: 10.5px; color: var(--ink-3);
+    }
+    .fte-handoff-action {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border: 0; background: transparent; color: var(--ink);
+      text-align: left; font-size: 12px; font-weight: 560;
+      transition: background var(--dur-fast) var(--ease-ui);
+    }
+    .fte-handoff-action:hover, .fte-handoff-action:focus-visible { background: var(--wash); color: var(--accent); }
+    .fte-handoff-action-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .fte-handoff-action-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fte-handoff-sub {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 10px 7px; border-top: 1px solid var(--line);
+      font-size: 11px; color: var(--ink-3); background: var(--surface-2);
+    }
+
+    /* ---- View Settings Popover ---- */
+    .pj-popover-wrap { position: relative; flex: none; }
+    .pj-btn-tool {
+      display: inline-flex; align-items: center; gap: 5px; height: 27px; padding: 0 8px;
+      border: 1px solid var(--line-2); border-radius: 5px; background: var(--surface);
+      font-size: 12px; font-weight: 550; color: var(--ink); white-space: nowrap;
+    }
+    .pj-btn-tool:hover, .pj-btn-tool[aria-expanded='true'] { background: var(--wash); border-color: var(--slate); color: var(--accent); }
+    .pj-popover-panel {
+      position: absolute; right: 0; top: calc(100% + 6px); width: 296px; z-index: 50;
+      background: var(--surface); border: 1px solid var(--line-2); border-radius: 9px;
+      box-shadow: var(--shadow-pop); padding: 12px 13px; display: none;
+    }
+    .pj-popover-panel.open { display: block; }
+    .pj-popover-panel h4 {
+      font-size: 10.5px; font-weight: 660; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--ink-2); margin-bottom: 5px;
+    }
+    .pj-density-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
+    .pj-density-card {
+      display: flex; flex-direction: column; gap: 5px; padding: 7px 8px;
+      border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); text-align: left;
+    }
+    .pj-density-card[aria-pressed='true'] {
+      border-color: var(--slate); background: var(--wash); box-shadow: inset 0 0 0 1px var(--slate);
+    }
+    .pj-density-bars { display: flex; flex-direction: column; }
+    .pj-density-bars.compact { gap: 3px; }
+    .pj-density-bars.comfortable { gap: 6px; }
+    .pj-density-bars span { display: block; border-radius: 2px; background: var(--line-2); height: 4px; }
+    .pj-density-bars.comfortable span { height: 6px; }
+    .pj-density-card[aria-pressed='true'] .pj-density-bars span { background: var(--slate); opacity: 0.72; }
+
+    /* ---- Active Chips Row ---- */
+    .pj-active-chips {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      margin-top: 6px; padding-inline: 2px;
+    }
+    .pj-active-chips:empty { display: none; margin-top: 0; }
+    .pj-chips-label { font-size: 11px; font-weight: 600; color: var(--ink-2); margin-right: 2px; }
+    .pj-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px;
+      border-radius: 4px; background: var(--wash); border: 1px solid var(--wash-border);
+      color: var(--accent); font-size: 11px; font-weight: 560;
+    }
+    .pj-chip:hover { background: var(--wash-strong); }
+    .pj-chip.amber { background: var(--attention-bg); border-color: var(--amber-border); color: var(--attention); }
+    .pj-chip.alert { background: var(--critical-bg); border-color: var(--red-border); color: var(--critical); }
+    .pj-chip.neutral { background: var(--surface-2); border-color: var(--line-2); color: var(--ink-2); }
+    .pj-chip.clear-btn { background: transparent; border-color: transparent; color: var(--ink-2); font-weight: 520; padding-inline: 4px; }
+    .pj-chip.clear-btn:hover { background: var(--surface); color: var(--ink); }
+    .fte-return-chip-wrap { display: inline-flex; align-items: center; margin-left: auto; gap: 2px; }
+
+    /* ---- Underlying Dashboard Workspace Shell ---- */
+    .pj-main { padding: 14px 0 32px; }
+    .pj-anchor-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px 14px; padding: 8px 13px; margin-bottom: 12px; border-radius: 8px;
+      background: var(--attention-bg); border: 1px solid var(--amber-border);
+      font-size: 12px; color: var(--attention);
+    }
+    .pj-pin {
+      display: inline-grid; place-items: center; width: 16px; height: 16px;
+      border-radius: 3px; font-size: 9.5px; font-weight: 700; font-family: var(--mono);
+      background: var(--attention); color: var(--on-ink);
+    }
+    .pj-failures-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .pj-panel, .pj-facet-rail {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow-1); overflow: hidden; min-width: 0;
+    }
+    .pj-facet-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+    }
+    .pj-facet-head h2 { font-size: 12.5px; font-weight: 650; }
+    .pj-facet-section { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    .pj-facet-section:last-child { border-bottom: 0; }
+    .pj-facet-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10px; font-weight: 660; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--ink-2); margin-bottom: 5px;
+    }
+    .pj-facet-owner { font-size: 9.5px; font-weight: 540; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+    .pj-facet-opt {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 3.5px 5px; border-radius: 4px; border: 0; background: transparent;
+      font-size: 11.5px; color: var(--ink); text-align: left;
+    }
+    .pj-facet-opt:hover { background: var(--wash); }
+    .pj-facet-opt.checked { background: var(--wash); color: var(--accent); font-weight: 600; }
+    .pj-facet-cnt { font-size: 11px; color: var(--ink-3); }
+
+    .pj-table-toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 8px 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+    }
+    .pj-seg {
+      display: inline-flex; padding: 2px; background: var(--sunken);
+      border: 1px solid var(--line); border-radius: 6px; gap: 2px;
+    }
+    .pj-seg button {
+      padding: 3px 9px; font-size: 11.5px; font-weight: 550; color: var(--ink-2);
+      border-radius: 4px; border: 0; background: transparent;
+    }
+    .pj-seg button[aria-pressed='true'] {
+      background: var(--surface); color: var(--ink); font-weight: 620; box-shadow: var(--shadow-1);
+    }
+
+    /* ---- Shared Tables, Pills, Defect Tags ---- */
+    .pj-table-scroll { overflow-x: auto; width: 100%; }
+    .pj-data-table { width: 100%; border-collapse: collapse; font-size: var(--font-table); }
+    .pj-data-table thead th {
+      text-align: left; padding: 7.5px var(--cell-px);
+      font-size: 11px; font-weight: 590; color: var(--ink-3);
+      background: var(--table-head-bg); border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    .pj-data-table thead th.num-col, .pj-data-table tbody td.num-col { text-align: right; white-space: nowrap; }
+    .pj-data-table tbody td {
+      padding: var(--row-py) var(--cell-px); border-bottom: 1px solid var(--line); vertical-align: middle;
+    }
+    .pj-data-table tbody tr:last-child td { border-bottom: 0; }
+    .pj-data-table tbody tr.clickable { cursor: pointer; }
+    .pj-data-table tbody tr.clickable:hover { background: var(--wash); }
+    .pj-data-table tbody tr.clickable:focus-visible { outline: 2px solid var(--slate); outline-offset: -2px; background: var(--wash); box-shadow: none; }
+    .pj-data-table tbody tr.selected { background: var(--wash); box-shadow: inset 3px 0 0 var(--slate); }
+    .pj-data-table tbody tr.is-unavailable { opacity: 0.58; }
+
+    .pj-case-display {
+      font-size: var(--font-table); font-weight: 610; color: var(--ink); line-height: 1.32;
+      min-width: 0; overflow-wrap: anywhere; word-break: normal;
+    }
+    .pj-case-title {
+      font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-top: 2px;
+      overflow-wrap: anywhere; word-break: normal;
+    }
+    .pj-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 1.5px 7px;
+      border-radius: 999px; font-size: 11px; font-weight: 590; line-height: 1.4;
+      white-space: nowrap; border: 1px solid transparent;
+    }
+    .pj-pill::before {
+      content: ''; width: 5.5px; height: 5.5px; border-radius: 50%;
+      background: currentColor; flex: none; opacity: 0.85;
+    }
+    .pj-pill.failed { background: var(--critical-bg); color: var(--critical); }
+    .pj-pill.passed { background: var(--green-bg); color: var(--green); }
+    .pj-pill.skipped { background: var(--attention-bg); color: var(--attention); }
+    .pj-pill.interrupted { background: var(--critical-bg); color: var(--critical); border: 1px dashed var(--critical-line); }
+    .pj-pill.ambiguous { background: var(--plum-bg); color: var(--plum); border: 1px dashed var(--plum-border); }
+    .pj-pill.missing { background: var(--sunken); color: var(--ink-2); border: 1px dashed var(--line-2); }
+    .pj-pill.missing::before { display: none; }
+
+    .pj-def-tag {
+      display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px;
+      border-radius: 3px; font-family: var(--mono); font-size: 10px; font-weight: 650;
+      white-space: nowrap; border: 1px solid var(--line-2);
+    }
+    .pj-def-tag.TO_INVESTIGATE { background: var(--attention-bg); color: var(--attention); border-color: var(--amber-border); }
+    .pj-def-tag.PRODUCT_BUG { background: var(--critical-bg); color: var(--critical); border-color: var(--red-border); }
+    .pj-def-tag.AUTOMATION_BUG { background: var(--wash); color: var(--accent); border-color: var(--wash-border); }
+    .pj-def-tag.SYSTEM_ISSUE { background: var(--stale-bg); color: var(--stale); border-color: var(--stale-line); }
+    .pj-def-tag.NO_DEFECT { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+
+    .pj-scope-tag {
+      display: inline-flex; align-items: center; gap: 4px; padding: 1.5px 7px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 560;
+      color: var(--ink-3); background: var(--sunken); border: 1px solid var(--line); white-space: nowrap;
+    }
+    .pj-scope-tag.excluded {
+      background: var(--hatch); border-color: var(--hatch-border); color: var(--ink-2); border-radius: 4px;
+      font-size: 10px; padding: 1px 5px;
+    }
+    .pj-eyebrow {
+      font-size: 10px; font-weight: 670; letter-spacing: 0.068em; text-transform: uppercase; color: var(--accent);
+    }
+    .pj-eyebrow.muted { color: var(--ink-2); }
+    .pj-rp-mini {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-family: var(--mono); font-size: 10.5px; font-weight: 590; color: var(--accent);
+      padding: 2px 5px; border-radius: 4px; border: 1px solid transparent; text-decoration: none;
+    }
+    .pj-rp-mini:hover { background: var(--wash); border-color: var(--wash-border); color: var(--ink); }
+    .pj-attr-chip {
+      display: inline-flex; align-items: center; gap: 3px; padding: 1px 5.5px;
+      border-radius: 4px; border: 1px solid var(--line); background: var(--surface-2);
+      font-size: 10.5px; color: var(--ink-2); max-width: 100%;
+    }
+    .pj-attr-chip em { font-style: normal; color: var(--ink-3); }
+    .pj-attr-chip.launch-tone { background: var(--wash); border-color: var(--wash-border); color: var(--accent); }
+    .pj-attr-chip.launch-tone em { color: var(--ink-2); }
+
+    .pj-hist-strip { display: inline-flex; align-items: center; gap: 3px; }
+    .pj-hcell { width: 9px; height: 14px; border-radius: 2px; display: inline-block; }
+    .pj-hcell.P { background: var(--counted-bar); opacity: 0.78; }
+    .pj-hcell.F { background: var(--critical); }
+    .pj-hcell.S { background: var(--overdue-bar); }
+    .pj-hcell.cur { box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 2.8px var(--ink); }
+
+    /* ---- Notices, Progress Bar & Skeletons ---- */
+    .pj-notice {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 8px 13px; background: var(--attention-bg); border: 1px solid var(--amber-border);
+      border-radius: 6px; font-size: 12px; color: var(--attention);
+    }
+    .pj-notice.info { background: var(--wash); border-color: var(--wash-border); color: var(--accent); }
+    .pj-notice.danger { background: var(--critical-bg); border-color: var(--red-border); color: var(--critical); }
+    .pj-progress-bar-box {
+      display: flex; flex-direction: column; gap: 7px; padding: 10px 16px;
+      background: var(--surface-2); border-bottom: 1px solid var(--line);
+      transition: background var(--dur-panel) var(--ease-ui), border-color var(--dur-panel) var(--ease-ui);
+    }
+    .pj-progress-bar-box.slow { background: var(--attention-bg); border-bottom-color: var(--amber-border); color: var(--attention); }
+    .pj-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; flex-wrap: wrap; }
+    .pj-progress-track { height: 3px; width: 100%; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .pj-progress-fill { height: 100%; background: var(--slate); border-radius: 999px; width: 34%; animation: pj-indet 1.2s ease-in-out infinite; }
+    .pj-progress-bar-box.slow .pj-progress-fill { background: var(--attention); }
+    @keyframes pj-indet { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+    .pj-skel {
+      background: linear-gradient(90deg, var(--sunken) 25%, var(--surface-2) 50%, var(--sunken) 75%);
+      background-size: 200% 100%; animation: pj-shimmer 1.4s ease infinite; border-radius: 5px;
+    }
+    @keyframes pj-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* =====================================================================
+     * OPTION A — WIDE MODAL (<dialog class="fte-modal">)
+     * ===================================================================== */
+    dialog.fte-modal {
+      margin: min(5.5vh, 46px) auto auto;
+      padding: 0;
+      width: min(1160px, calc(100vw - 48px));
+      max-width: calc(100vw - 16px);
+      max-height: min(88vh, 840px);
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-pop);
+      overflow: hidden;
+    }
+    dialog.fte-modal[open] { display: flex; flex-direction: column; }
+    dialog.fte-modal::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(1.5px); }
+
+    .fte-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); flex: none;
+    }
+    .fte-head-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .fte-head h2 { font-size: 15px; font-weight: 650; letter-spacing: -0.018em; color: var(--ink); line-height: 1.25; }
+    .fte-head-right { display: flex; align-items: center; gap: 8px; flex: none; }
+
+    .fte-primary-bar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 11px 16px; background: var(--surface); border-bottom: 1px solid var(--line); flex: none;
+    }
+    .fte-compound {
+      flex: 1 1 320px; min-width: 220px; height: 32px;
+      display: flex; align-items: center;
+      border: 1px solid var(--line-2); border-radius: var(--radius-xs);
+      background: var(--surface); overflow: hidden;
+      transition: border-color var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
+    }
+    .fte-compound:focus-within { border-color: var(--slate); box-shadow: var(--focus); }
+    .fte-field-sel {
+      appearance: none; height: 100%; border: 0; border-right: 1px solid var(--line);
+      background-color: var(--surface-2); background-image: var(--select-chev);
+      background-repeat: no-repeat; background-position: right 6px center; background-size: 11px 11px;
+      padding: 0 22px 0 9px; font-size: 11.5px; font-weight: 590; color: var(--ink-2); flex: none;
+    }
+    .fte-field-sel:focus { outline: none; box-shadow: none; }
+    .fte-query-input {
+      flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: transparent;
+      padding: 0 9px; font-size: 12.5px; color: var(--ink);
+    }
+    .fte-query-input:focus { outline: none; box-shadow: none; }
+    .fte-query-input::placeholder { color: var(--ink-3); }
+    .fte-query-input::-webkit-search-cancel-button,
+    .fte-query-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+    .fte-input-clear {
+      width: 24px; height: 24px; border: 0; background: transparent; color: var(--ink-3);
+      display: inline-grid; place-items: center; margin-right: 3px; border-radius: 4px;
+    }
+    .fte-input-clear:hover { background: var(--sunken); color: var(--ink); }
+    .fte-sel-32 { height: 32px; font-size: 12px; }
+    .fte-copied-note {
+      width: 100%; font-size: 11px; color: var(--accent);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 2px;
+    }
+
+    /* Progressive Advanced Filters — Explicit Launch vs Item separation */
+    .fte-adv-panel {
+      background: var(--surface-2); border-bottom: 1px solid var(--line);
+      padding: 10px 16px; display: none; flex: 0 1 auto; max-height: 42vh; overflow-y: auto;
+    }
+    .fte-adv-panel.open { display: block; }
+    .fte-adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fte-filter-zone {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    }
+    .fte-zone-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fte-zone-title { font-size: 12px; font-weight: 640; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+    .fte-level-badge {
+      font-size: 9.5px; font-weight: 680; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 1px 5px; border-radius: 3px;
+    }
+    .fte-level-badge.launch { background: var(--wash); color: var(--accent); border: 1px solid var(--wash-border); }
+    .fte-level-badge.item { background: var(--plum-bg); color: var(--plum); border: 1px solid var(--plum-border); }
+    .fte-zone-sub { font-size: 11px; color: var(--ink-3); line-height: 1.35; }
+    .fte-fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 9px; }
+    .fte-fctrl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .fte-fctrl.full { grid-column: 1 / -1; }
+    .fte-fctrl label { font-size: 10.5px; font-weight: 590; color: var(--ink-2); }
+    .fte-fctrl input[type='text'], .fte-fctrl select {
+      height: 27px; width: 100%; border: 1px solid var(--line-2); border-radius: var(--radius-xs);
+      background-color: var(--surface-2); padding: 0 8px; font-size: 11.5px; color: var(--ink);
+    }
+    .fte-fctrl select {
+      appearance: none; background-image: var(--select-chev); background-repeat: no-repeat;
+      background-position: right 6px center; background-size: 11px 11px; padding-right: 22px;
+    }
+    .fte-kv-add { display: flex; gap: 5px; align-items: center; }
+    .fte-kv-add input { flex: 1 1 0; min-width: 0; height: 26px; font-size: 11px; padding: 0 7px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--surface-2); }
+    .fte-defect-picks { display: flex; flex-wrap: wrap; gap: 4px; }
+    .fte-def-btn {
+      padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line-2);
+      background: var(--surface-2); font-size: 10.5px; font-weight: 600; color: var(--ink-2);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .fte-def-btn[aria-pressed='true'] { background: var(--wash-strong); border-color: var(--slate); color: var(--ink); }
+    .fte-check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-2); cursor: pointer; }
+    .fte-check-inline input { accent-color: var(--slate); margin: 0; }
+    .fte-adv-foot {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 9px; font-size: 11px; color: var(--ink-3);
+    }
+
+    .fte-chips-strip {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+      padding: 7px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); flex: none;
+    }
+    .fte-chips-strip:empty { display: none; }
+    .fte-dirty-note {
+      margin-left: auto; font-size: 11px; font-weight: 590; color: var(--attention);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .fte-dirty-note::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--attention); }
+
+    .fte-coverage-strip { flex: none; }
+    .fte-summary-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px;
+      padding: 7px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+      font-size: 11.5px; color: var(--ink-2);
+    }
+    .fte-summary-left { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .fte-summary-left b { color: var(--ink); font-weight: 640; }
+    .fte-banner-pinned { padding: 8px 16px; border-bottom: 1px solid var(--line); border-radius: 0; border-left: 0; border-right: 0; border-top: 0; }
+
+    /* Scrollable Results Body */
+    .fte-results-scroll {
+      flex: 1 1 140px; overflow-y: auto; overflow-x: auto; min-height: 110px;
+      background: var(--surface);
+    }
+    .fte-table thead th { position: sticky; top: 0; z-index: 2; }
+    .fte-table { table-layout: fixed; min-width: 100%; }
+    .fte-table col.c-scen { width: auto; }
+    .fte-table col.c-stat { width: 122px; }
+    .fte-table col.c-lnch { width: 248px; }
+    .fte-table col.c-time { width: 108px; }
+    .fte-table col.c-dur  { width: 82px; }
+    .fte-table col.c-act  { width: 158px; }
+
+    /* Compact 2-line clamp vs Comfortable full wrap (SCALE-02 overflow-wrap: anywhere) */
+    .pj-root[data-density='compact'] .fte-scen-name.is-clamped {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .fte-case-sub {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+      margin-top: 2px; font-size: 10.5px; color: var(--ink-3);
+    }
+    .fte-detail-toggle {
+      border: 0; background: none; padding: 0 3px; font-size: 10.5px; font-weight: 560;
+      color: var(--accent); border-radius: 3px;
+    }
+    .fte-detail-toggle:hover { background: var(--wash); }
+    .fte-launch-name {
+      font-size: 11.5px; font-weight: 570; color: var(--ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .fte-launch-attrs { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+    .fte-act-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; }
+    .fte-detail-row td {
+      background: var(--table-child-bg); padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--line-2);
+    }
+    .fte-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; font-size: 11.5px; margin-top: 8px; }
+    .fte-detail-full-name { font-size: 12.5px; font-weight: 620; color: var(--ink); overflow-wrap: anywhere; line-height: 1.38; }
+    .fte-detail-err {
+      margin-top: 8px; padding: 6px 9px; border-radius: 5px;
+      background: var(--critical-bg); border: 1px solid var(--red-border);
+      font-family: var(--mono); font-size: 10.5px; color: var(--critical); overflow-wrap: anywhere;
+    }
+
+    /* Empty / Error State Boxes inside Modal */
+    .fte-state-box {
+      margin: 26px auto; max-width: 560px; padding: 22px 24px;
+      border-radius: var(--radius-sm); border: 1px dashed var(--line-2);
+      background: var(--surface-2); text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 9px;
+    }
+    .fte-state-box.danger { border-style: solid; border-color: var(--red-border); background: var(--critical-bg); color: var(--critical); text-align: left; align-items: flex-start; }
+    .fte-state-box.warn { border-style: solid; border-color: var(--amber-border); background: var(--attention-bg); color: var(--attention); text-align: left; align-items: flex-start; }
+    .fte-state-box h3 { font-size: 14px; font-weight: 640; color: var(--ink); }
+    .fte-state-box.danger h3 { color: var(--critical); }
+    .fte-state-box.warn h3 { color: var(--attention); }
+    .fte-state-box p { font-size: 12px; color: var(--ink-2); line-height: 1.46; }
+    .fte-state-box.danger p { color: var(--ink); }
+    .fte-state-box.warn p { color: var(--ink); }
+    .fte-hint-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
+    .fte-state-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+
+    /* Modal Footer & Pagination */
+    .fte-footer {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 8px 14px; padding: 8px 16px;
+      border-top: 1px solid var(--line); background: var(--surface-2);
+      font-size: 11.5px; color: var(--ink-2); flex: none;
+    }
+    .fte-pg-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .fte-pg-nav { display: inline-flex; align-items: center; gap: 6px; }
+    .fte-kbd-hints { display: inline-flex; align-items: center; gap: 10px; font-size: 10.5px; color: var(--ink-3); }
+
+    /* ---- Slide-Over Evidence Inspector (<dialog class="pj-drawer">) ---- */
+    dialog.pj-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; left: auto;
+      margin: 0; padding: 0; width: min(530px, 100vw); height: 100vh; max-height: 100vh;
+      border: 0; border-left: 1px solid var(--line-2);
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop); overflow: hidden;
+    }
+    dialog.pj-drawer[open] { display: flex; flex-direction: column; }
+    dialog.pj-drawer::backdrop { background: var(--backdrop-bg); }
+    .pj-drawer-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 13px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); flex: none;
+    }
+    .pj-drawer-head h2 { font-size: 15px; font-weight: 650; line-height: 1.3; margin-top: 2px; overflow-wrap: anywhere; }
+    .pj-drawer-head-btns { display: flex; align-items: center; gap: 6px; flex: none; }
+    .pj-drawer-body { padding: 14px 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; }
+    .pj-drawer-box { padding: 10px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); }
+    .pj-drawer-box.wash { background: var(--wash); border-color: var(--wash-border); }
+    .pj-drawer-box.warn { background: var(--attention-bg); border-color: var(--amber-border); }
+    .pj-kv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+    .pj-kv span { display: block; font-size: 10.5px; color: var(--ink-3); }
+    .pj-kv strong { font-size: 13px; font-weight: 640; }
+    .pj-log-box {
+      background: var(--log-bg); color: var(--log-ink); font-family: var(--mono);
+      font-size: 11px; line-height: 1.54; padding: 10px 12px; border-radius: var(--radius-xs);
+      border: 1px solid var(--line); max-height: 210px; overflow: auto; white-space: pre-wrap;
+    }
+    .pj-log-lvl.err { color: #f3958c; font-weight: 600; }
+    .pj-log-lvl.info { color: #8cb7e4; }
+
+    /* ---- Toast ---- */
+    .toast-region { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 80; pointer-events: none; }
+    .toast {
+      padding: 9px 15px; border-radius: var(--radius-sm);
+      background: var(--btn-primary-bg); color: var(--btn-primary-fg);
+      border: 1px solid var(--line-2); font-size: 12.5px; font-weight: 520;
+      box-shadow: var(--shadow-pop); animation: pop 140ms var(--ease-ui);
+    }
+
+    .footer {
+      width: min(1760px, calc(100% - 40px)); margin-inline: auto; padding: 14px 0 26px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
+      font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--line);
+    }
+
+    /* ---- Responsive (1260 / 1024 / 968 iframe / 860) ---- */
+    @media (max-width: 1260px) {
+      .pj-shell, .footer { width: calc(100% - 24px); }
+      .pj-project-tag { display: none; }
+      .pj-failures-layout { grid-template-columns: 184px minmax(0, 1fr); }
+    }
+    @media (max-width: 1120px) {
+      .pj-context-bar { position: static; }
+      .pj-ctx-divider { display: none; }
+      .pj-mode-tab { padding: 0 7px; font-size: 12px; }
+      .fte-table col.c-stat { width: 106px; }
+      .fte-table col.c-lnch { width: 206px; }
+      .fte-table col.c-time { width: 92px; }
+      .fte-table col.c-dur  { width: 70px; }
+      .fte-table col.c-act  { width: 142px; }
+    }
+    @media (max-width: 860px) {
+      .fte-adv-grid, .fte-detail-grid { grid-template-columns: 1fr; }
+      .pj-failures-layout { grid-template-columns: 1fr; }
+      .pj-context-row { flex-wrap: wrap; }
+      .fte-kbd-hints { display: none; }
+      dialog.fte-modal { width: calc(100vw - 16px); margin-top: 8px; max-height: 94vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pj-root" id="pj-root" data-density="compact">
+    <!-- Explicit Mock-Data Disclosure & Discovery Simulator Bar -->
+    <aside class="proto-bar" aria-label="Prototype controls and mock data disclosure">
+      <div class="pj-shell proto-bar-inner">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="proto-badge" id="proto-badge-txt">MOCK DATA · v1 INITIAL (PRE-API-CONSTRAINT)</span>
+          <span id="proto-note-txt" style="color:var(--ink-2);">Simulated dataset only — API capabilities pending Agent B verification (Handoff 2).</span>
+        </div>
+        <div class="proto-controls">
+          <span class="proto-ctx-status" id="proto-ctx-status">✓ Context intact</span>
+          <button type="button" class="proto-pill-btn" id="btn-toggle-sim" aria-expanded="false">Journeys &amp; 16-State Simulator ▾</button>
+          <button type="button" class="proto-pill-btn active" id="btn-quick-open">Open Find Executions</button>
+        </div>
+      </div>
+      <div class="proto-drawer-strip" id="proto-sim-strip">
+        <div class="pj-shell">
+          <div class="proto-presets">
+            <span class="proto-lbl">Journeys:</span>
+            <button type="button" class="proto-pill-btn" data-journey="ux01">UX-01 Known scenario</button>
+            <button type="button" class="proto-pill-btn" data-journey="ux02">UX-02 Unknown UAT fail</button>
+            <button type="button" class="proto-pill-btn" data-journey="ux03">UX-03 18 Instrument Types</button>
+            <button type="button" class="proto-pill-btn" data-journey="ux04">UX-04 Cycle ID fails</button>
+            <button type="button" class="proto-pill-btn" data-journey="ux08">UX-08 Unconfigured project</button>
+            <button type="button" class="proto-pill-btn" data-journey="ux09">UX-09 Non-governed / DEBUG</button>
+            <button type="button" class="proto-pill-btn" data-journey="ux10">UX-10 Long names &amp; large set</button>
+          </div>
+          <div class="proto-presets">
+            <span class="proto-lbl">UI States:</span>
+            <button type="button" class="proto-pill-btn" data-sim="S01">S01 Initial</button>
+            <button type="button" class="proto-pill-btn" data-sim="S02">S02 Loading</button>
+            <button type="button" class="proto-pill-btn" data-sim="S03">S03 Results</button>
+            <button type="button" class="proto-pill-btn" data-sim="S04">S04 No match</button>
+            <button type="button" class="proto-pill-btn" data-sim="S05">S05 Multi-page</button>
+            <button type="button" class="proto-pill-btn" data-sim="S06">S06 Slow (&gt;2s)</button>
+            <button type="button" class="proto-pill-btn" data-sim="S07">S07 Cancelled</button>
+            <button type="button" class="proto-pill-btn" data-sim="S08">S08 Timeout</button>
+            <button type="button" class="proto-pill-btn" data-sim="S09">S09 API Error</button>
+            <button type="button" class="proto-pill-btn" data-sim="S10a">S10 401 Session</button>
+            <button type="button" class="proto-pill-btn" data-sim="S10b">S10 403 Role</button>
+            <button type="button" class="proto-pill-btn" data-sim="S11">S11 Truncated scope</button>
+            <button type="button" class="proto-pill-btn" data-sim="S12">S12 Unknown total</button>
+            <button type="button" class="proto-pill-btn" data-sim="S13">S13 Unsupported combo</button>
+            <button type="button" class="proto-pill-btn" data-sim="S14">S14 Deleted 404</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Exact Project Dashboard TopBar (.pj-topbar) -->
+    <header class="pj-topbar">
+      <div class="pj-shell pj-topbar-inner">
+        <div class="pj-brand-crumb">
+          <span class="pj-brand-mark" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+              <rect x="1" y="7" width="3" height="6" rx="0.7" fill="currentColor" />
+              <rect x="5.5" y="4" width="3" height="9" rx="0.7" fill="currentColor" />
+              <rect x="10" y="1" width="3" height="12" rx="0.7" fill="currentColor" />
+            </svg>
+          </span>
+          <a class="pj-crumb-link" href="#/" id="lbl-portfolio" onclick="return false;">Portfolio</a>
+          <span class="pj-crumb-sep" aria-hidden="true">/</span>
+          <select class="pj-project-select" id="project-select" aria-label="Switch project">
+            <option value="clearing">clearing</option>
+            <option value="nick_personal">nick_personal</option>
+          </select>
+          <span class="pj-project-tag" id="lbl-brand-tag">Quality Intelligence</span>
+        </div>
+
+        <!-- Strictly 4 Workspaces — NO fifth permanent tab! -->
+        <nav class="pj-mode-nav" aria-label="Project Quality Intelligence workspaces">
+          <button type="button" class="pj-mode-tab" data-mode="overview" id="tab-overview">Overview</button>
+          <button type="button" class="pj-mode-tab" data-mode="failures" aria-current="page" id="tab-failures">
+            <span id="lbl-tab-failures">Failures</span>
+            <span class="pj-tab-count alert num" id="tab-fail-count">4</span>
+          </button>
+          <button type="button" class="pj-mode-tab" data-mode="compare" id="tab-compare">Compare <span class="pj-tab-count num">2</span></button>
+          <button type="button" class="pj-mode-tab" data-mode="stability" id="tab-stability">Stability &amp; Timing <span class="pj-tab-count num">3</span></button>
+        </nav>
+
+        <div class="pj-topbar-right">
+          <a class="pj-host-link" href="#rp-mock" onclick="showToast(I18N[state.locale].rpMockToast);return false;">
+            ReportPortal
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 11.5 4.5M6 4.5h5.5V10"/></svg>
+          </a>
+          <label class="lang" title="Language">
+            <svg class="lang-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.7 1.7 2.5 3.7 2.5 6S9.7 12.3 8 14M8 2C6.3 3.7 5.5 5.7 5.5 8s.8 4.3 2.5 6"/></svg>
+            <select id="locale-select" aria-label="Language">
+              <option value="en">English</option>
+              <option value="zh-CN">简体中文</option>
+              <option value="zh-TW">繁體中文</option>
+            </select>
+          </label>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg id="theme-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Persistent Context Ribbon (.pj-context-bar) -->
+    <section class="pj-context-bar" aria-label="Analytical context controls">
+      <div class="pj-shell">
+        <div class="pj-context-row">
+          <div class="pj-ctx-group">
+            <span class="pj-ctx-label" id="lbl-scope">Scope</span>
+            <select class="pj-ctx-select preset" id="scope-select" aria-label="Select stream or scope"></select>
+          </div>
+          <span class="pj-ctx-divider" aria-hidden="true"></span>
+          <div class="pj-ctx-group">
+            <span class="pj-ctx-label" id="lbl-window">Window</span>
+            <select class="pj-ctx-select" id="window-select" aria-label="Select window">
+              <option value="7d">Last 7 days</option>
+              <option value="14d" selected>Last 14 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="all">All retrieved</option>
+            </select>
+          </div>
+          <div class="pj-ctx-group">
+            <span class="pj-ctx-label" id="lbl-groupby">Group by</span>
+            <select class="pj-ctx-select" id="groupby-select" aria-label="Select grouping dimension">
+              <option value="component">Component (100%)</option>
+              <option value="layer">Layer (100%)</option>
+              <option value="__SUITE__">Suite path</option>
+            </select>
+          </div>
+
+          <div class="pj-ctx-tools">
+            <!-- OPTION 2: Single visible search box preserving instant local filtering + `/` -->
+            <div class="fte-search-anchor" id="search-anchor">
+              <div class="pj-ctx-search">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+                <input id="pj-global-search" type="search" autocomplete="off" placeholder="Filter this view…" aria-label="Filter current view scenarios, attributes, or testCaseId (press Shift+Enter to search across launches)" />
+                <kbd id="local-search-kbd" aria-hidden="true">/</kbd>
+                <button type="button" class="fte-expand-btn" id="fte-split-trigger" aria-label="Find test executions across launches" title="Find test executions across launches (Alt+Shift+F)">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="3" width="8.5" height="6.5" rx="1.2"/>
+                    <path d="M5.5 12.5H13a1 1 0 0 0 1-1V6"/>
+                  </svg>
+                </button>
+              </div>
+              <!-- Non-blocking FR-06 progressive handoff popover (zero backdrop, never swallows outside clicks!) -->
+              <div class="fte-handoff-pop" id="fte-handoff-pop" role="region" aria-label="Search scope options">
+                <div class="fte-handoff-head">
+                  <span id="handoff-local-hint">Current view · Instant filter</span>
+                  <span class="num" id="handoff-local-count"></span>
+                </div>
+                <button type="button" class="fte-handoff-action" id="handoff-primary-btn">
+                  <span class="fte-handoff-action-left">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="8.5" height="6.5" rx="1.2"/><path d="M5.5 12.5H13a1 1 0 0 0 1-1V6"/></svg>
+                    <span class="fte-handoff-action-txt" id="handoff-primary-txt">Find executions across launches…</span>
+                  </span>
+                  <kbd>Shift+↵</kbd>
+                </button>
+                <div class="fte-handoff-sub" id="handoff-sub-row">
+                  <span id="handoff-sub-note">Current workspace stays unchanged</span>
+                  <button type="button" class="text-button" id="handoff-blank-btn" style="display:none;font-size:10.5px;">Start blank</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- View Settings / Density Popover (FR-05/06) -->
+            <div class="pj-popover-wrap" id="view-popover-wrap">
+              <button type="button" class="pj-btn-tool" id="view-settings-btn" aria-expanded="false" aria-haspopup="dialog">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="5.5" cy="4" r="1.7" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+                  <circle cx="10.5" cy="8" r="1.7" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+                  <circle cx="6.5" cy="12" r="1.7" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                <span id="lbl-view-btn">View</span>
+              </button>
+              <div class="pj-popover-panel" id="view-popover-panel" role="dialog" aria-label="View settings">
+                <h4 id="lbl-table-density">Table Density</h4>
+                <p style="font-size:11px;color:var(--ink-3);line-height:1.35;" id="lbl-density-desc">Applies to workspace and search results tables (compact 2-line clamp vs comfortable full wrap).</p>
+                <div class="pj-density-grid" role="group" aria-label="Table Density">
+                  <button type="button" class="pj-density-card" data-density="compact" aria-pressed="true">
+                    <span style="font-size:11.5px;font-weight:620;" id="lbl-compact">Compact</span>
+                    <span class="pj-density-bars compact"><span style="width:92%"></span><span style="width:76%"></span><span style="width:86%"></span></span>
+                  </button>
+                  <button type="button" class="pj-density-card" data-density="comfortable" aria-pressed="false">
+                    <span style="font-size:11.5px;font-weight:620;" id="lbl-comfortable">Comfortable</span>
+                    <span class="pj-density-bars comfortable"><span style="width:92%"></span><span style="width:76%"></span><span style="width:86%"></span></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explicit Filter Ownership Chips Row + UX-06 Return to Search Pill -->
+        <div class="pj-active-chips" id="active-chips-row" role="region" aria-label="Active filter ownership"></div>
+      </div>
+    </section>
+
+    <!-- Realistic Underlying Project Dashboard Workspace (Live Local Filter Target!) -->
+    <main class="pj-shell pj-main" id="pj-main" tabIndex="-1">
+      <div id="anchor-banner-slot"></div>
+      <div class="pj-failures-layout" id="workspace-body">
+        <aside class="pj-facet-rail" aria-label="Local workspace facets">
+          <div class="pj-facet-head">
+            <h2 id="lbl-facets">Facets</h2>
+          </div>
+          <div class="pj-facet-section">
+            <div class="pj-facet-title"><span id="lbl-facet-lc">Failure Lifecycle</span><span class="pj-facet-owner" id="lbl-owner-local">Local</span></div>
+            <button type="button" class="pj-facet-opt" disabled><span>Passed → Failed</span><span class="pj-facet-cnt num">2</span></button>
+            <button type="button" class="pj-facet-opt" disabled><span>Persistent</span><span class="pj-facet-cnt num">2</span></button>
+          </div>
+          <div class="pj-facet-section" id="local-comp-facet">
+            <div class="pj-facet-title"><span id="lbl-facet-comp">Component</span><span class="pj-facet-owner" id="lbl-owner-shared">Shared</span></div>
+            <div id="local-comp-opts"></div>
+          </div>
+        </aside>
+
+        <section class="pj-panel" aria-label="Active anchor launch scenarios">
+          <div class="pj-table-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="pj-seg" role="group" aria-label="Scenario pool">
+                <button type="button" data-fpool="failed" aria-pressed="true" id="pool-failed-btn">Failed (4)</button>
+                <button type="button" data-fpool="all" aria-pressed="false" id="pool-all-btn">All (8)</button>
+              </div>
+              <span class="num" style="font-size:12px;color:var(--ink-2);" id="local-showing-lbl"></span>
+            </div>
+            <span class="pj-scope-tag mono" id="local-anchor-tag">Anchor #4241</span>
+          </div>
+          <div class="pj-table-scroll">
+            <table class="pj-data-table" id="local-table">
+              <thead>
+                <tr>
+                  <th id="th-loc-scen">Scenario</th>
+                  <th style="width:120px;" id="th-loc-stat">Status</th>
+                  <th style="width:130px;" id="th-loc-comp">Component</th>
+                  <th style="width:76px;" id="th-loc-def">Defect</th>
+                  <th style="width:94px;" id="th-loc-hist">History</th>
+                  <th class="num-col" style="width:78px;" id="th-loc-dur">Duration</th>
+                </tr>
+              </thead>
+              <tbody id="local-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Project Quality Intelligence · Mock Prototype v1 (baseline v0.5.7 · ReportPortal 5.15.6)</span>
+      <span id="footer-note">Find Test Executions locates · Project Dashboard diagnoses · Zero production files modified</span>
+    </footer>
+
+    <!-- =================================================================
+         OPTION A — WIDE MODAL: FIND TEST EXECUTIONS (<dialog>)
+         ================================================================= -->
+    <dialog class="fte-modal" id="fte-modal" aria-modal="true" aria-labelledby="fte-title">
+      <header class="fte-head">
+        <div class="fte-head-left">
+          <div>
+            <span class="pj-eyebrow" id="fte-eyebrow">PROJECT DISCOVERY · CLEARING</span>
+            <h2 id="fte-title">Find test executions</h2>
+          </div>
+          <span class="pj-scope-tag" id="fte-gov-tag">Governed project</span>
+        </div>
+        <div class="fte-head-right">
+          <button type="button" class="text-button" id="fte-reset-btn">Reset</button>
+          <button type="button" class="btn btn--sm" id="fte-close-btn">
+            <span id="lbl-close">Close</span>
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Primary Search Controls (Progressive Disclosure Level 1) -->
+      <form class="fte-primary-bar" id="fte-form" novalidate>
+        <div class="fte-compound">
+          <select class="fte-field-sel" id="fte-field-sel" aria-label="Search field">
+            <option value="name">Scenario name</option>
+            <option value="testCaseId">Test Case ID</option>
+          </select>
+          <input class="fte-query-input" id="fte-query-input" type="search" autocomplete="off" placeholder="Enter scenario name across launches…" />
+          <button type="button" class="fte-input-clear" id="fte-input-clear" aria-label="Clear query" style="display:none;">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg>
+          </button>
+        </div>
+
+        <select class="pj-ctx-select fte-sel-32" id="fte-status-sel" aria-label="Execution status" style="width:130px;">
+          <option value="">All statuses</option>
+          <option value="FAILED">Failed</option>
+          <option value="PASSED">Passed</option>
+          <option value="SKIPPED">Skipped</option>
+          <option value="INTERRUPTED">Interrupted</option>
+        </select>
+
+        <select class="pj-ctx-select fte-sel-32" id="fte-time-sel" aria-label="Time range scope" style="width:148px;">
+          <option value="24h">Last 24 hours</option>
+          <option value="7d">Last 7 days</option>
+          <option value="14d" selected>Last 14 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="90d">Last 90 days</option>
+        </select>
+
+        <button type="button" class="btn" id="fte-adv-toggle" aria-expanded="false" aria-controls="fte-adv-panel">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>
+          <span id="lbl-filters-btn">Filters</span>
+          <span class="pj-tab-count num" id="fte-adv-count" style="display:none;">0</span>
+        </button>
+
+        <button type="submit" class="btn btn--primary" id="fte-search-btn" style="min-width:82px;">Search</button>
+
+        <div class="fte-copied-note" id="fte-copied-note" style="display:none;">
+          <span id="fte-copied-note-txt"></span>
+          <button type="button" class="text-button" id="fte-copied-dismiss" style="font-size:10.5px;">Dismiss</button>
+        </div>
+      </form>
+
+      <!-- Collapsible Advanced Filters (Launch-Level vs Test Item-Level Semantically Separated!) -->
+      <section class="fte-adv-panel" id="fte-adv-panel" aria-label="Advanced metadata filters">
+        <div class="fte-adv-grid">
+          <!-- Zone A: Launch-level Metadata -->
+          <div class="fte-filter-zone">
+            <div class="fte-zone-head">
+              <span class="fte-zone-title">
+                <span class="fte-level-badge launch">Launch</span>
+                <span id="lbl-zone-launch">Launch-level metadata</span>
+              </span>
+            </div>
+            <p class="fte-zone-sub" id="lbl-zone-launch-sub">Filters which physical Launches are searched. Auto-discovered per project (never hardcoded).</p>
+            <div class="fte-fgrid" id="fte-launch-fields"></div>
+            <div class="fte-kv-add">
+              <input type="text" id="fte-la-key" placeholder="attr key (e.g. build)" aria-label="Launch attribute key" />
+              <input type="text" id="fte-la-val" placeholder="value" aria-label="Launch attribute value" />
+              <button type="button" class="btn btn--sm" id="fte-la-add">+ Add</button>
+            </div>
+            <label class="fte-check-inline">
+              <input type="checkbox" id="fte-include-excl" checked />
+              <span id="lbl-incl-excl">Include excluded / DEBUG / ad-hoc launches (labeled separately)</span>
+            </label>
+          </div>
+
+          <!-- Zone B: Test Item-level Metadata -->
+          <div class="fte-filter-zone">
+            <div class="fte-zone-head">
+              <span class="fte-zone-title">
+                <span class="fte-level-badge item">Item</span>
+                <span id="lbl-zone-item">Test item-level metadata</span>
+              </span>
+            </div>
+            <p class="fte-zone-sub" id="lbl-zone-item-sub">Filters individual statistical leaf executions (own item attributes &amp; defect triage).</p>
+            <div>
+              <div style="font-size:10.5px;font-weight:590;color:var(--ink-2);margin-bottom:4px;" id="lbl-def-pick">Defect classification (Failed leaves)</div>
+              <div class="fte-defect-picks" id="fte-defect-picks"></div>
+              <div id="fte-defect-passed-warn" style="display:none;font-size:10.5px;color:var(--attention);margin-top:3px;"></div>
+            </div>
+            <div class="fte-fgrid" id="fte-item-fields"></div>
+            <div class="fte-kv-add">
+              <input type="text" id="fte-ia-key" placeholder="attr key (e.g. tag)" aria-label="Item attribute key" />
+              <input type="text" id="fte-ia-val" placeholder="value" aria-label="Item attribute value" />
+              <button type="button" class="btn btn--sm" id="fte-ia-add">+ Add</button>
+            </div>
+            <label class="fte-check-inline">
+              <input type="checkbox" id="fte-retries-only" />
+              <span id="lbl-retries-only">Had native retries only</span>
+            </label>
+          </div>
+        </div>
+        <div class="fte-adv-foot">
+          <span id="lbl-adv-foot-hint">Pending API verification: exact Launch + Item filter combinations confirmed in Handoff 2.</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="text-button" id="fte-clear-adv">Clear advanced filters</button>
+            <button type="button" class="btn btn--sm" id="fte-collapse-adv">Collapse</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Draft Filter Chips (visible even when Advanced Filters collapsed) -->
+      <div class="fte-chips-strip" id="fte-chips-strip"></div>
+
+      <!-- Coverage / Progress / Truncation / Summary Strip (pinned above scroll!) -->
+      <div class="fte-coverage-strip" id="fte-coverage-strip"></div>
+
+      <!-- Visually-hidden polite live region for screen readers (single announcement per transition) -->
+      <div class="visually-hidden" role="status" aria-live="polite" id="fte-sr-status"></div>
+
+      <!-- Scrollable Results Table or State Panel -->
+      <div class="fte-results-scroll" id="fte-results-scroll"></div>
+
+      <!-- Pinned Modal Footer & Server-Backed Pagination -->
+      <footer class="fte-footer" id="fte-footer"></footer>
+    </dialog>
+
+    <!-- =================================================================
+         SIMULATED EXISTING EVIDENCE INSPECTOR (<dialog class="pj-drawer">)
+         ================================================================= -->
+    <dialog class="pj-drawer" id="insp-drawer" aria-modal="true" aria-labelledby="insp-title">
+      <header class="pj-drawer-head">
+        <div style="min-width:0;">
+          <span class="pj-eyebrow" id="insp-eyebrow">TEST ITEM EVIDENCE · LAUNCH #4241</span>
+          <h2 id="insp-title" tabindex="-1">Loading…</h2>
+          <div id="insp-meta-chips" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"></div>
+        </div>
+        <div class="pj-drawer-head-btns">
+          <button type="button" class="btn btn--sm" id="insp-back-search" style="display:none;">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5"/></svg>
+            <span id="lbl-back-search">Back to search</span>
+          </button>
+          <button type="button" class="btn btn--sm" id="insp-close-btn">
+            <span id="lbl-insp-close">Close</span>
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="pj-drawer-body" id="insp-body"></div>
+    </dialog>
+
+    <div class="toast-region" aria-live="polite" role="status" id="toast-region"></div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =====================================================================
+     * 1. TRILINGUAL COPY (en / zh-CN / zh-TW HK FinTech register)
+     * ===================================================================== */
+    const I18N = {
+      en: {
+        htmlLang: 'en', dateFmt: 'en-GB',
+        protoBadge: 'MOCK DATA · v1 INITIAL (PRE-API-CONSTRAINT)',
+        protoNote: 'Simulated dataset only — API capabilities pending Agent B verification (Handoff 2).',
+        ctxIntact: '✓ Context intact',
+        ctxNavigated: '→ Navigated to inspected launch',
+        portfolio: 'Portfolio', brandTag: 'Quality Intelligence',
+        overview: 'Overview', failures: 'Failures', compare: 'Compare', stability: 'Stability & Timing',
+        scope: 'Scope', window: 'Window', groupBy: 'Group by', view: 'View',
+        tableDensity: 'Table Density',
+        densityDesc: 'Applies to workspace and search results tables (compact 2-line clamp vs comfortable full wrap).',
+        compact: 'Compact', comfortable: 'Comfortable',
+        localPlaceholder: 'Filter this view…',
+        localScopeHint: 'Current view · Instant filter',
+        localMatches: (n, tot) => `${n} / ${tot} in view`,
+        entryShort: 'Find executions across launches…',
+        entryWithQuery: (q) => `Search "${q}" across launches`,
+        handoffSubNote: 'Current workspace stays unchanged',
+        startBlank: 'Start blank',
+        appliedHere: 'Applied here:', chipSearch: 'Filter', clearShared: 'Clear shared filters',
+        returnChip: (p) => `Return to search results (p. ${p})`,
+        anchorBanner: (id, cur) => `Viewing historical Anchor #${id} (Current Snapshot remains pinned to #${cur}).`,
+        returnCurrent: (cur) => `Return to #${cur}`,
+        facets: 'Facets', facetLc: 'Failure Lifecycle', facetComp: 'Component', local: 'Local', shared: 'Shared',
+        poolFailed: (n) => `Failed (${n})`, poolAll: (n) => `All (${n})`,
+        showingLocal: (s, t) => `Showing ${s} of ${t}`,
+        localEmpty: (id, q) => `No matching scenarios in Launch #${id} for "${q}".`,
+        clearViewFilter: 'Clear view filter',
+        colScen: 'Scenario', colStat: 'Status / Defect', colLaunch: 'Launch & Context', colTime: 'Executed', colDur: 'Duration', colAct: 'Action', colComp: 'Component', colDef: 'Defect', colHist: 'History',
+        fteEyebrow: (p) => `PROJECT DISCOVERY · ${p.toUpperCase()}`,
+        fteTitle: 'Find test executions',
+        govTag: 'Governed project', obsTag: 'Observed · no configured streams',
+        reset: 'Reset', close: 'Close', search: 'Search', filters: 'Filters', cancel: 'Cancel', retry: 'Retry', dismiss: 'Dismiss',
+        fieldName: 'Scenario name', fieldTcId: 'Test Case ID',
+        qPhName: 'Enter scenario name across launches…', qPhTc: 'Enter exact or partial Test Case ID…',
+        allStatuses: 'All statuses', stFAILED: 'Failed', stPASSED: 'Passed', stSKIPPED: 'Skipped', stINTERRUPTED: 'Interrupted',
+        t24h: 'Last 24 hours', t7d: 'Last 7 days', t14d: 'Last 14 days', t30d: 'Last 30 days', t90d: 'Last 90 days',
+        copiedNote: 'Copied from current view filter — local filter unchanged.',
+        zoneLaunch: 'Launch-level metadata',
+        zoneLaunchSub: 'Filters which physical Launches are searched. Auto-discovered per project (never hardcoded).',
+        zoneItem: 'Test item-level metadata',
+        zoneItemSub: 'Filters individual statistical leaf executions (own item attributes & defect triage).',
+        launchNameLbl: 'Launch name contains', anyOpt: 'Any',
+        noDiscLaunch: 'No recurring Launch business attributes discovered on this project. Use key:value below.',
+        noDiscItem: 'No recurring Test Item attributes discovered on this project. Use key:value below.',
+        inclExcl: 'Include excluded / DEBUG / ad-hoc launches (labeled separately)',
+        defPick: 'Defect classification (Failed leaves)',
+        defPassedWarn: 'Defect tags apply to Failed leaves; combining with Passed typically yields 0 results.',
+        retriesOnly: 'Had native retries only',
+        advFootHint: 'Pending API verification: exact Launch + Item filter combinations confirmed in Handoff 2.',
+        clearAdv: 'Clear advanced filters', collapse: 'Collapse', add: '+ Add',
+        dirtyNote: 'Filters changed — click Search to apply',
+        emptyTitle: 'Locate executions across launches',
+        emptyBody: 'Enter a scenario name, Test Case ID, or choose filters, then press Search. Your current workspace stays unchanged until you inspect an execution.',
+        emptyScopeHint: (w) => `Active search boundary: ${w} · Explicit submit (no keystroke flooding)`,
+        searching: 'Searching across launches…',
+        slowMsg: (s) => `Still searching (${s}s)… Narrowing the time range or adding a Launch attribute can speed this up.`,
+        summaryExact: (tot, lnch, w) => `<b>${tot.toLocaleString()}</b> matching executions · ${lnch} launches searched (${w})`,
+        summaryUnknown: (lnch, w) => `Matching executions · ${lnch} launches searched (${w}) · <i>total count unavailable</i>`,
+        cachedAt: (t) => `Cached from ${t}`, refresh: 'Refresh',
+        sortRecent: 'Sort: Most recent', sortOldest: 'Sort: Oldest', sortDur: 'Sort: Slowest', sortName: 'Sort: Name A–Z',
+        noResTitle: 'No matching executions found',
+        noResBody: (lnch, w) => `Checked ${lnch} launches in ${w}. Older launches outside this range were not searched.`,
+        expand30: 'Expand to Last 30 days', resetAll: 'Reset all',
+        cancelBannerPrev: 'Search cancelled. Previously displayed results remain unchanged.',
+        cancelTitleEmpty: 'Search cancelled before results returned',
+        cancelBodyEmpty: 'No partial results were rendered. Adjust your criteria or search again.',
+        searchAgain: 'Search again',
+        timeoutTitle: 'Search timed out (HTTP 504)',
+        timeoutBody: 'The cross-launch query exceeded the 12.0s server time limit. No partial results are shown — never mistaken for 0 matches. Narrow the time range, search by exact Test Case ID, or add a Launch attribute.',
+        narrow7: 'Narrow to Last 7 days & retry',
+        errTitle: 'Unable to complete cross-launch search (HTTP 502)',
+        errBody: 'Upstream ReportPortal returned a temporary gateway error. Your current Project Dashboard workspace was not affected.',
+        auth401Title: 'Session expired (HTTP 401)',
+        auth401Body: 'Your ReportPortal session has expired. Cached cross-launch results were cleared for security. Sign in again to continue.',
+        signIn: 'Sign in via ReportPortal',
+        auth403Title: 'Cross-launch query not permitted (HTTP 403)',
+        auth403Body: (p) => `Your role in "${p}" does not permit creating the filter required for this query. Your workspace remains accessible; use native ReportPortal search instead.`,
+        truncBanner: (chk, avail) => `Partial scope: searched the <b>${chk}</b> most recent matching launches (of <b>${avail}</b> available). Older executions were not checked.`,
+        unknownBanner: 'Total match count unavailable from ReportPortal for this query. Navigate page-by-page using Previous / Next.',
+        unsupTitle: 'Unsupported filter combination (HTTP 422)',
+        unsupBody: 'Illustrative constraint check: wildcard Scenario Name substring cannot be combined with custom nested item attribute on native /item/search.',
+        removeConflict: 'Remove conflicting filter & retry',
+        deletedBanner: (iid, lid) => `Execution #${iid} in Launch #${lid} is no longer available — it may have been deleted or purged in ReportPortal. Sibling executions sharing the same testCaseId were not substituted.`,
+        rerun: 'Re-run search',
+        inspectBtn: 'Inspect execution', openRpBtn: 'Open in RP',
+        showDetails: 'Details ▾', hideDetails: 'Hide ▴',
+        noTcId: 'no testCaseId', repeatLaunch: 'repeat in launch', lastViewed: 'Last viewed', unavailableTag: 'Unavailable',
+        attShort: (n) => `${n} att.`,
+        pgRange: (a, b, t) => `Showing ${a}–${b} of ${t.toLocaleString()}`,
+        pgRangeUnk: (a, b, more) => `Showing ${a}–${b} · ${more ? 'More available' : 'End of results'}`,
+        rowsPerPage: 'Rows per page', prev: 'Previous', next: 'Next',
+        pgOf: (p, t) => `Page ${p} of ${t}`, pgNum: (p) => `Page ${p}`,
+        backSearch: 'Back to search',
+        inspNeutralNote: (st) => `This execution ended <b>${st}</b>. Shown with neutral status — no failure lifecycle or defect triage classification is assigned.`,
+        inspFromSearch: (lid) => `Navigated from cross-launch search · Physical Launch #${lid}`,
+        inspLogs: 'Execution Logs (read-only preview)',
+        inspNoLogs: 'No error or warning logs were returned for this execution.',
+        navToast: (iid, lid, sc) => `Opened execution #${iid} · Launch #${lid} (${sc})`,
+        rpMockToast: 'Simulated external link: opens exact ReportPortal native item/launch URL in a new tab.',
+        footerKbd: '↑↓ traverse rows · Enter inspect · Esc close safely'
+      },
+      'zh-CN': {
+        htmlLang: 'zh-CN', dateFmt: 'zh-CN',
+        protoBadge: '模拟数据 · v1 初版（API 约束验证前）',
+        protoNote: '仅用于交互评审的模拟数据 — 实际 API 能力待 Agent B 交接 2 验证。',
+        ctxIntact: '✓ 当前上下文未改动',
+        ctxNavigated: '→ 已跳转至目标运行',
+        portfolio: '项目组合', brandTag: '质量洞察',
+        overview: '项目总览', failures: '失败排查', compare: '对比分析', stability: '稳定性与耗时',
+        scope: '范围', window: '时间窗', groupBy: '分组维度', view: '视图设置',
+        tableDensity: '表格密度',
+        densityDesc: '同时应用于分析表格与搜索结果（紧凑两行折叠 vs 舒适完整换行）。',
+        compact: '紧凑', comfortable: '舒适',
+        localPlaceholder: '筛选当前视图…',
+        localScopeHint: '当前视图 · 即时筛选',
+        localMatches: (n, tot) => `当前匹配 ${n} / ${tot}`,
+        entryShort: '跨运行查找测试执行…',
+        entryWithQuery: (q) => `跨运行搜索“${q}”`,
+        handoffSubNote: '不会修改当前工作区上下文',
+        startBlank: '空白搜索',
+        appliedHere: '当前生效：', chipSearch: '筛选', clearShared: '清除共享筛选',
+        returnChip: (p) => `返回搜索结果（第 ${p} 页）`,
+        anchorBanner: (id, cur) => `正在查看历史锚点运行 #${id}（当前质量快照仍固定于 #${cur}）。`,
+        returnCurrent: (cur) => `返回 #${cur}`,
+        facets: '多维筛选', facetLc: '失败生命周期', facetComp: '组件', local: '局部', shared: '共享',
+        poolFailed: (n) => `失败 (${n})`, poolAll: (n) => `全部 (${n})`,
+        showingLocal: (s, t) => `显示 ${s} / ${t} 项`,
+        localEmpty: (id, q) => `运行 #${id} 中未找到匹配“${q}”的场景。`,
+        clearViewFilter: '清除视图筛选',
+        colScen: '测试场景', colStat: '状态 / 缺陷', colLaunch: '所属运行与属性', colTime: '执行时间', colDur: '耗时', colAct: '操作', colComp: '组件', colDef: '缺陷', colHist: '近期历史',
+        fteEyebrow: (p) => `项目级跨运行定位 · ${p.toUpperCase()}`,
+        fteTitle: '跨运行查找测试执行',
+        govTag: '受控治理项目', obsTag: '观测模式 · 未配置报告流',
+        reset: '重置', close: '关闭', search: '搜索', filters: '高级筛选', cancel: '取消', retry: '重试', dismiss: '忽略',
+        fieldName: '测试场景名称', fieldTcId: 'Test Case ID',
+        qPhName: '输入跨运行测试场景名称…', qPhTc: '输入精确或部分 Test Case ID…',
+        allStatuses: '全部状态', stFAILED: '失败', stPASSED: '通过', stSKIPPED: '跳过', stINTERRUPTED: '中断',
+        t24h: '最近 24 小时', t7d: '最近 7 天', t14d: '最近 14 天', t30d: '最近 30 天', t90d: '最近 90 天',
+        copiedNote: '已复制当前视图筛选词，未修改本地筛选条件。',
+        zoneLaunch: '运行级元数据（Launch）',
+        zoneLaunchSub: '筛选参与检索的物理运行。按项目自动发现属性（绝不硬编码）。',
+        zoneItem: '用例级元数据（Test Item）',
+        zoneItemSub: '筛选单个统计叶节点执行记录（用例自身属性与缺陷分类）。',
+        launchNameLbl: '运行名称包含', anyOpt: '不限',
+        noDiscLaunch: '该项目未发现高频运行级业务属性，可使用下方 key:value 添加。',
+        noDiscItem: '该项目未发现高频用例级属性，可使用下方 key:value 添加。',
+        inclExcl: '包含已排除 / DEBUG / 临时运行（独立标注）',
+        defPick: '缺陷分类（仅失败用例）',
+        defPassedWarn: '缺陷标签仅适用于失败用例，与“通过”组合通常返回 0 条结果。',
+        retriesOnly: '仅含原生重试的执行',
+        advFootHint: '待 API 验证：精确的运行级 + 用例级组合筛选能力将在交接 2 确认。',
+        clearAdv: '清除高级筛选', collapse: '收起', add: '+ 添加',
+        dirtyNote: '筛选条件已变更 — 点击搜索应用',
+        emptyTitle: '在多次运行中定位测试执行',
+        emptyBody: '输入测试场景名称、Test Case ID 或选择筛选条件后点击搜索。在进入具体执行详情前，当前工作区保持不变。',
+        emptyScopeHint: (w) => `当前检索边界：${w} · 显式提交（避免逐字请求洪峰）`,
+        searching: '正在跨运行搜索…',
+        slowMsg: (s) => `仍在搜索中（${s}s）… 缩小时间范围或补充运行级属性可加快查询。`,
+        summaryExact: (tot, lnch, w) => `共 <b>${tot.toLocaleString()}</b> 条匹配执行 · 已检索 ${lnch} 次运行（${w}）`,
+        summaryUnknown: (lnch, w) => `匹配执行 · 已检索 ${lnch} 次运行（${w}）· <i>精确总数不可用</i>`,
+        cachedAt: (t) => `缓存结果（${t}）`, refresh: '刷新',
+        sortRecent: '排序：最新优先', sortOldest: '排序：最早优先', sortDur: '排序：耗时最长', sortName: '排序：名称 A–Z',
+        noResTitle: '未找到匹配的测试执行',
+        noResBody: (lnch, w) => `已在 ${w} 内检索 ${lnch} 次运行。超出该范围的更早运行未纳入检查。`,
+        expand30: '扩大至最近 30 天', resetAll: '重置全部',
+        cancelBannerPrev: '搜索已取消。先前展示的结果保持不变。',
+        cancelTitleEmpty: '结果返回前已取消搜索',
+        cancelBodyEmpty: '未渲染不完整结果。请调整条件或重新搜索。',
+        searchAgain: '重新搜索',
+        timeoutTitle: '搜索超时（HTTP 504）',
+        timeoutBody: '跨运行查询超过 12.0s 服务端时限。未展示不完整结果（不会误报为 0 条匹配）。请缩小时间范围、按精确 Test Case ID 查询或补充运行级属性。',
+        narrow7: '缩小至最近 7 天并重试',
+        errTitle: '无法完成跨运行搜索（HTTP 502）',
+        errBody: '上游 ReportPortal 返回临时网关错误。当前项目工作区未受影响。',
+        auth401Title: '会话已过期（HTTP 401）',
+        auth401Body: '您的 ReportPortal 会话已过期，已安全清除缓存结果。请重新登录。',
+        signIn: '前往 ReportPortal 登录',
+        auth403Title: '无权执行跨运行查询（HTTP 403）',
+        auth403Body: (p) => `您在“${p}”中的角色无权创建此查询所需的过滤器。工作区仍可正常使用，请改用 ReportPortal 原生搜索。`,
+        truncBanner: (chk, avail) => `部分检索范围：仅检索了最近 <b>${chk}</b> 次匹配运行（共 <b>${avail}</b> 次），更早的执行未纳入检查。`,
+        unknownBanner: '当前查询无法从 ReportPortal 获取精确匹配总数，请使用上一页 / 下一页逐页浏览。',
+        unsupTitle: '不支持的筛选组合（HTTP 422）',
+        unsupBody: '示例约束提示：原生 /item/search 端点不支持将场景名模糊匹配与嵌套用例属性同时组合。',
+        removeConflict: '移除冲突筛选并重试',
+        deletedBanner: (iid, lid) => `运行 #${lid} 中的执行记录 #${iid} 已不可用，可能已在 ReportPortal 中被删除。不会自动替换为同 testCaseId 的其他记录。`,
+        rerun: '重新搜索',
+        inspectBtn: '查看执行', openRpBtn: '在 RP 打开',
+        showDetails: '详情 ▾', hideDetails: '收起 ▴',
+        noTcId: '无 testCaseId', repeatLaunch: '同运行重复', lastViewed: '上次查看', unavailableTag: '已不可用',
+        attShort: (n) => `${n} 次尝试`,
+        pgRange: (a, b, t) => `显示第 ${a}–${b} 项，共 ${t.toLocaleString()} 项`,
+        pgRangeUnk: (a, b, more) => `显示第 ${a}–${b} 项 · ${more ? '还有更多' : '已到末尾'}`,
+        rowsPerPage: '每页行数', prev: '上一页', next: '下一页',
+        pgOf: (p, t) => `第 ${p} / ${t} 页`, pgNum: (p) => `第 ${p} 页`,
+        backSearch: '返回搜索结果',
+        inspNeutralNote: (st) => `该执行结果为 <b>${st}</b>，以中性状态展示，不套用失败生命周期或缺陷分类标签。`,
+        inspFromSearch: (lid) => `来自跨运行搜索 · 物理运行 #${lid}`,
+        inspLogs: '执行日志（只读预览）',
+        inspNoLogs: '此执行未返回错误或告警日志。',
+        navToast: (iid, lid, sc) => `已打开执行 #${iid} · 运行 #${lid}（${sc}）`,
+        rpMockToast: '模拟外部链接：将在新标签页打开 ReportPortal 原生用例 / 运行页面。',
+        footerKbd: '↑↓ 切换行 · Enter 查看详情 · Esc 安全关闭'
+      },
+      'zh-TW': {
+        htmlLang: 'zh-HK', dateFmt: 'zh-HK',
+        protoBadge: '模擬數據 · v1 初版（API 約束驗證前）',
+        protoNote: '僅供互動評審之模擬數據 — 實際 API 能力待 Agent B 交接 2 驗證。',
+        ctxIntact: '✓ 現時上下文未改動',
+        ctxNavigated: '→ 已跳轉至目標運行',
+        portfolio: '項目組合', brandTag: '質素洞察',
+        overview: '項目總覽', failures: '失敗排查', compare: '對比分析', stability: '穩定性與耗時',
+        scope: '範圍', window: '時間窗', groupBy: '分組維度', view: '檢視設定',
+        tableDensity: '表格密度',
+        densityDesc: '同時套用於分析表格及搜尋結果（緊湊兩行摺疊 vs 舒適完整換行）。',
+        compact: '緊湊', comfortable: '舒適',
+        localPlaceholder: '篩選現時檢視…',
+        localScopeHint: '現時檢視 · 即時篩選',
+        localMatches: (n, tot) => `現時匹配 ${n} / ${tot}`,
+        entryShort: '跨運行查找測試執行…',
+        entryWithQuery: (q) => `跨運行搜尋「${q}」`,
+        handoffSubNote: '不會改動現時工作區上下文',
+        startBlank: '空白搜尋',
+        appliedHere: '現時生效：', chipSearch: '篩選', clearShared: '清除共享篩選',
+        returnChip: (p) => `返回搜尋結果（第 ${p} 頁）`,
+        anchorBanner: (id, cur) => `正在檢視歷史錨點運行 #${id}（現時質素快照仍固定於 #${cur}）。`,
+        returnCurrent: (cur) => `返回 #${cur}`,
+        facets: '多維篩選', facetLc: '失敗生命週期', facetComp: '組件', local: '局部', shared: '共享',
+        poolFailed: (n) => `失敗 (${n})`, poolAll: (n) => `全部 (${n})`,
+        showingLocal: (s, t) => `顯示 ${s} / ${t} 項`,
+        localEmpty: (id, q) => `運行 #${id} 中未找到匹配「${q}」的測試場景。`,
+        clearViewFilter: '清除檢視篩選',
+        colScen: '測試場景', colStat: '狀態 / 缺陷', colLaunch: '所屬運行與屬性', colTime: '執行時間', colDur: '耗時', colAct: '操作', colComp: '組件', colDef: '缺陷', colHist: '近期歷史',
+        fteEyebrow: (p) => `項目級跨運行定位 · ${p.toUpperCase()}`,
+        fteTitle: '跨運行查找測試執行',
+        govTag: '受控治理項目', obsTag: '觀測模式 · 未配置報告流',
+        reset: '重設', close: '關閉', search: '搜尋', filters: '進階篩選', cancel: '取消', retry: '重試', dismiss: '略過',
+        fieldName: '測試場景名稱', fieldTcId: 'Test Case ID',
+        qPhName: '輸入跨運行測試場景名稱…', qPhTc: '輸入精確或部分 Test Case ID…',
+        allStatuses: '全部狀態', stFAILED: '失敗', stPASSED: '通過', stSKIPPED: '略過', stINTERRUPTED: '中斷',
+        t24h: '最近 24 小時', t7d: '最近 7 日', t14d: '最近 14 日', t30d: '最近 30 日', t90d: '最近 90 日',
+        copiedNote: '已複製現時檢視篩選詞，未改動本地篩選條件。',
+        zoneLaunch: '運行級元數據（Launch）',
+        zoneLaunchSub: '篩選參與檢索的物理運行。按項目自動發現屬性（絕不硬編碼）。',
+        zoneItem: '用例級元數據（Test Item）',
+        zoneItemSub: '篩選單個統計葉節點執行紀錄（用例自身屬性及缺陷分類）。',
+        launchNameLbl: '運行名稱包含', anyOpt: '不限',
+        noDiscLaunch: '此項目未發現高頻運行級業務屬性，可使用下方 key:value 加入。',
+        noDiscItem: '此項目未發現高頻用例級屬性，可使用下方 key:value 加入。',
+        inclExcl: '包含已排除 / DEBUG / 臨時運行（獨立標註）',
+        defPick: '缺陷分類（僅失敗用例）',
+        defPassedWarn: '缺陷標籤僅適用於失敗用例，與「通過」組合通常返回 0 條紀錄。',
+        retriesOnly: '僅含原生重試的執行',
+        advFootHint: '待 API 驗證：精確的運行級 + 用例級組合篩選能力將於交接 2 確認。',
+        clearAdv: '清除進階篩選', collapse: '收起', add: '+ 加入',
+        dirtyNote: '篩選條件已更改 — 點擊搜尋套用',
+        emptyTitle: '在多次運行中定位測試執行',
+        emptyBody: '輸入測試場景名稱、Test Case ID 或選擇篩選條件後點擊搜尋。在檢視具體執行詳情前，現時工作區保持不變。',
+        emptyScopeHint: (w) => `現時檢索邊界：${w} · 顯式提交（避免逐字請求洪峰）`,
+        searching: '正在跨運行搜尋…',
+        slowMsg: (s) => `仍在搜尋中（${s}s）… 縮小時間範圍或補充運行級屬性可加快查詢。`,
+        summaryExact: (tot, lnch, w) => `共 <b>${tot.toLocaleString()}</b> 條匹配執行紀錄 · 已檢索 ${lnch} 次運行（${w}）`,
+        summaryUnknown: (lnch, w) => `匹配執行紀錄 · 已檢索 ${lnch} 次運行（${w}）· <i>精確總數不可用</i>`,
+        cachedAt: (t) => `快取結果（${t}）`, refresh: '重新整理',
+        sortRecent: '排序：最新優先', sortOldest: '排序：最早優先', sortDur: '排序：耗時最長', sortName: '排序：名稱 A–Z',
+        noResTitle: '未找到匹配的測試執行紀錄',
+        noResBody: (lnch, w) => `已在 ${w} 內檢索 ${lnch} 次運行。超出此範圍的較早運行未納入檢查。`,
+        expand30: '擴大至最近 30 日', resetAll: '重設全部',
+        cancelBannerPrev: '搜尋已取消。先前顯示的結果保持不變。',
+        cancelTitleEmpty: '結果返回前已取消搜尋',
+        cancelBodyEmpty: '未顯示不完整結果。請調整條件或重新搜尋。',
+        searchAgain: '重新搜尋',
+        timeoutTitle: '搜尋逾時（HTTP 504）',
+        timeoutBody: '跨運行查詢超出 12.0s 伺服器時限。未顯示不完整結果（不會誤報為 0 條匹配）。請縮小時間範圍、按精確 Test Case ID 查詢或加入運行級屬性。',
+        narrow7: '縮小至最近 7 日並重試',
+        errTitle: '無法完成跨運行搜尋（HTTP 502）',
+        errBody: '上游 ReportPortal 返回臨時閘道錯誤。現時項目工作區未受影響。',
+        auth401Title: '登入工作階段已過期（HTTP 401）',
+        auth401Body: '您的 ReportPortal 登入工作階段已過期，已安全清除快取結果。請重新登入。',
+        signIn: '前往 ReportPortal 登入',
+        auth403Title: '無權執行跨運行查詢（HTTP 403）',
+        auth403Body: (p) => `您在「${p}」中的角色無權建立此查詢所需的篩選器。工作區仍可正常使用，請改用 ReportPortal 原生搜尋。`,
+        truncBanner: (chk, avail) => `部分檢索範圍：僅檢索了最近 <b>${chk}</b> 次匹配運行（共 <b>${avail}</b> 次），較早的執行紀錄未納入檢查。`,
+        unknownBanner: '現時查詢無法從 ReportPortal 取得精確匹配總數，請使用上一頁 / 下一頁逐頁瀏覽。',
+        unsupTitle: '不支援的篩選組合（HTTP 422）',
+        unsupBody: '示例約束提示：原生 /item/search 端點不支援將場景名稱模糊匹配與巢狀用例屬性同時組合。',
+        removeConflict: '移除衝突篩選並重試',
+        deletedBanner: (iid, lid) => `運行 #${lid} 中的執行紀錄 #${iid} 已不可用，可能已在 ReportPortal 中被刪除。不會自動替換為相同 testCaseId 的其他紀錄。`,
+        rerun: '重新搜尋',
+        inspectBtn: '檢視執行', openRpBtn: '在 RP 開啟',
+        showDetails: '詳情 ▾', hideDetails: '收起 ▴',
+        noTcId: '無 testCaseId', repeatLaunch: '同運行重複', lastViewed: '上次檢視', unavailableTag: '已不可用',
+        attShort: (n) => `${n} 次嘗試`,
+        pgRange: (a, b, t) => `顯示第 ${a}–${b} 項，共 ${t.toLocaleString()} 項`,
+        pgRangeUnk: (a, b, more) => `顯示第 ${a}–${b} 項 · ${more ? '尚有更多' : '已到末尾'}`,
+        rowsPerPage: '每页行數', prev: '上一頁', next: '下一頁',
+        pgOf: (p, t) => `第 ${p} / ${t} 頁`, pgNum: (p) => `第 ${p} 頁`,
+        backSearch: '返回搜尋結果',
+        inspNeutralNote: (st) => `此執行結果為 <b>${st}</b>，以中性狀態顯示，不套用失敗生命週期或缺陷分類標籤。`,
+        inspFromSearch: (lid) => `來自跨運行搜尋 · 物理運行 #${lid}`,
+        inspLogs: '執行日誌（唯讀預覽）',
+        inspNoLogs: '此執行未返回錯誤或告警日誌。',
+        navToast: (iid, lid, sc) => `已開啟執行 #${iid} · 運行 #${lid}（${sc}）`,
+        rpMockToast: '模擬外部連結：將於新分頁開啟 ReportPortal 原生用例 / 運行頁面。',
+        footerKbd: '↑↓ 切換行 · Enter 檢視詳情 · Esc 安全關閉'
+      }
+    };
+    I18N['zh-TW'].rowsPerPage = '每頁行數';
+
+    /* =====================================================================
+     * 2. REPRESENTATIVE MOCK DATASET (Clearly non-production!)
+     * ===================================================================== */
+    const PROJECTS = {
+      clearing: {
+        governed: true,
+        scopes: [
+          { id: 'stream:ccd-regression-sit', label: 'CCD regression · SIT (20)' },
+          { id: 'stream:ncd-settlement-uat', label: 'NCD settlement · UAT (19)' },
+          { id: 'stream:clearing-eod-batch-preprod', label: 'EOD clearing batch · Pre-Prod (16)' },
+        ],
+        currentLaunchId: 4241,
+        discoveredLaunchAttrs: [
+          { key: 'env', values: ['sit', 'uat', 'preprod'] },
+          { key: 'run_type', values: ['system_test', 'regression', 'eod_batch'] },
+          { key: 'cycle_id', values: ['20261204-001', '20261203-001', '20261202-001'] },
+          { key: 'instrument_type', values: ['BOND','EQUITY','FX_SPOT','FX_FWD','IRS','CDS','REPO','ETF','FUTURES','OPTIONS','SWAPTION','FRA','NDF','CDX','TBILL','CORP_BOND','WARRANT','ADR'] },
+        ],
+        discoveredItemAttrs: [
+          { key: 'component', values: ['Settlement', 'Margin Calculation', 'Position Management', 'Trade Novation', 'Collateral'] },
+          { key: 'layer', values: ['api', 'batch', 'contract', 'ui'] },
+          { key: 'priority', values: ['p0', 'p1', 'p2'] },
+        ],
+      },
+      nick_personal: {
+        governed: false,
+        scopes: [
+          { id: 'obs:all', label: 'All observed runs (14)' },
+          { id: 'name:smoke-api-pipeline', label: 'smoke-api-pipeline (9)' },
+        ],
+        currentLaunchId: 1088,
+        discoveredLaunchAttrs: [],
+        discoveredItemAttrs: [],
+      }
+    };
+
+    const DEFECTS = [
+      { typeRef: 'TO_INVESTIGATE', shortName: 'TI', longName: 'To Investigate' },
+      { typeRef: 'PRODUCT_BUG', shortName: 'PB', longName: 'Product Bug' },
+      { typeRef: 'AUTOMATION_BUG', shortName: 'AB', longName: 'Automation Bug' },
+      { typeRef: 'SYSTEM_ISSUE', shortName: 'SI', longName: 'System Issue' },
+      { typeRef: 'NO_DEFECT', shortName: 'ND', longName: 'No Defect' },
+    ];
+
+    const LOCAL_ITEMS = {
+      clearing: [
+        { itemId: 81001, launchId: 4241, testCaseId: 'TC-SET-0412', name: 'Verify position adjustment on intraday netting cutoff', status: 'FAILED', component: 'Position Management', defect: DEFECTS[0], hist: ['P','P','P','F'], durMs: 6420 },
+        { itemId: 81002, launchId: 4241, testCaseId: 'TC-MRG-0118', name: 'Calculate cross-currency FX haircut schedule for sovereign bonds', status: 'FAILED', component: 'Margin Calculation', defect: DEFECTS[1], hist: ['F','F','F','F'], durMs: 14800 },
+        { itemId: 81003, launchId: 4241, testCaseId: 'TC-SET-0209', name: 'Ingest SWIFT MT548 settlement status with idempotent replay', status: 'FAILED', component: 'Settlement', defect: DEFECTS[2], hist: ['P','P','F','F'], durMs: 9100 },
+        { itemId: 81004, launchId: 4241, testCaseId: 'TC-NOV-0084', name: 'Reject duplicate trade novation payload after clearing window freeze', status: 'FAILED', component: 'Trade Novation', defect: DEFECTS[3], hist: ['P','P','P','F'], durMs: 3900 },
+        { itemId: 81005, launchId: 4241, testCaseId: 'TC-MRG-0101', name: 'Enforce minimum transfer amount rounding on variation margin calls', status: 'PASSED', component: 'Margin Calculation', defect: null, hist: ['P','P','P','P'], durMs: 4200 },
+        { itemId: 81006, launchId: 4241, testCaseId: 'TC-SET-0311', name: 'Validate ISO 20022 sese.023 settlement instruction schema constraints', status: 'PASSED', component: 'Settlement', defect: null, hist: ['P','P','P','P'], durMs: 6800 },
+        { itemId: 81007, launchId: 4241, testCaseId: 'TC-COL-0055', name: 'Verify pledged collateral pool eligibility after rating downgrade', status: 'PASSED', component: 'Collateral', defect: null, hist: ['P','S','P','P'], durMs: 5100 },
+        { itemId: 81008, launchId: 4241, testCaseId: 'TC-POS-0042', name: 'Reconcile net position snapshot against central securities depository', status: 'PASSED', component: 'Position Management', defect: null, hist: ['F','P','P','P'], durMs: 6200 },
+      ],
+      nick_personal: [
+        { itemId: 9901, launchId: 1088, testCaseId: 'API-AUTH-01', name: 'Verify OAuth refresh token rotation rejects reused grant', status: 'FAILED', component: 'Unattributed', defect: DEFECTS[0], hist: ['P','P','F'], durMs: 1450 },
+        { itemId: 9902, launchId: 1088, testCaseId: 'API-HEALTH-02', name: 'Check service readiness probe within 500ms budget', status: 'PASSED', component: 'Unattributed', defect: null, hist: ['P','P','P'], durMs: 320 },
+        { itemId: 9903, launchId: 1088, testCaseId: null, name: 'Ad-hoc sandbox webhook signature verification check', status: 'PASSED', component: 'Unattributed', defect: null, hist: ['P','P','P'], durMs: 880 },
+      ]
+    };
+
+    function buildCrossLaunchData() {
+      const rows = [];
+      const baseTs = Date.parse('2026-12-04T19:30:00Z');
+      const instruments = PROJECTS.clearing.discoveredLaunchAttrs[3].values;
+      const failInst = { IRS: DEFECTS[1], CDS: DEFECTS[0], FX_FWD: DEFECTS[0], SWAPTION: DEFECTS[3], NDF: DEFECTS[2] };
+      const skipInst = new Set(['WARRANT', 'ADR']);
+
+      // 18 Instrument Types sharing IDENTICAL testCaseId TC-SET-0412 (UX-03 & UX-04!)
+      instruments.forEach((inst, i) => {
+        const lid = 4241 + i;
+        const st = failInst[inst] ? 'FAILED' : skipInst.has(inst) ? 'SKIPPED' : 'PASSED';
+        rows.push({
+          project: 'clearing', launchId: lid, itemId: 81001 + i * 17,
+          name: 'Verify position adjustment on intraday netting cutoff',
+          rawName: `Scenario Outline: Verify position adjustment on intraday netting cutoff [${inst}]`,
+          paramsLabel: inst,
+          testCaseId: 'TC-SET-0412',
+          status: st,
+          defect: failInst[inst] || null,
+          launchName: `sys-test-${inst.toLowerCase()}`,
+          scopeId: i % 3 === 1 ? 'stream:ncd-settlement-uat' : i % 3 === 2 ? 'stream:clearing-eod-batch-preprod' : 'stream:ccd-regression-sit',
+          qualified: true, exclusionTag: null,
+          startTime: new Date(baseTs - i * 4 * 60000).toISOString(),
+          ageDays: 0.4,
+          durationMs: 3200 + ((i * 1973) % 16500),
+          attemptCount: inst === 'IRS' || inst === 'FX_FWD' ? 3 : inst === 'BOND' ? 2 : 1,
+          launchAttrs: { env: i % 4 === 1 ? 'uat' : 'sit', instrument_type: inst, cycle_id: '20261204-001', run_type: 'system_test', build: '2026.12.04-rc2' },
+          itemAttrs: { component: 'Position Management', layer: i % 2 === 0 ? 'batch' : 'api', priority: failInst[inst] ? 'p0' : 'p1' },
+          suitePath: `Feature: Intraday Position Netting / ${inst}`,
+          errorExcerpt: failInst[inst] ? `AssertionError: Expected net adjustment 0.00 for ${inst} cutoff batch, got -14250.50 (ref cycle 20261204-001)` : null,
+          logs: failInst[inst]
+            ? `[ERROR] 19:${String(10+i).padStart(2,'0')}:12 AssertionError: net adjustment mismatch for ${inst}\n[INFO]  19:${String(10+i).padStart(2,'0')}:11 Snapshot cursor committed seq=904182\n[ERROR] 19:${String(10+i).padStart(2,'0')}:12 Closing batch ledger checksum delta=-14250.50`
+            : null,
+        });
+      });
+
+      // Intra-launch repeated testCaseId (must NEVER merge!)
+      rows.push({
+        project: 'clearing', launchId: 4245, itemId: 81099,
+        name: 'Verify position adjustment on intraday netting cutoff',
+        rawName: 'Scenario Outline: Verify position adjustment on intraday netting cutoff [IRS-rerun-slice]',
+        paramsLabel: 'slice=2',
+        testCaseId: 'TC-SET-0412',
+        repeatInLaunch: true,
+        status: 'FAILED', defect: DEFECTS[0],
+        launchName: 'sys-test-irs',
+        scopeId: 'stream:ncd-settlement-uat', qualified: true, exclusionTag: null,
+        startTime: new Date(baseTs - 15 * 60000).toISOString(), ageDays: 0.4,
+        durationMs: 7850, attemptCount: 1,
+        launchAttrs: { env: 'uat', run_type: 'system_test', cycle_id: '20261204-001', instrument_type: 'IRS' },
+        itemAttrs: { component: 'Position Management', layer: 'api', priority: 'p0' },
+        suitePath: 'Feature: Intraday Position Netting / IRS / Slice 2',
+        errorExcerpt: 'AssertionError: Duplicate testCaseId execution #81099 failed on second partition',
+        logs: '[ERROR] 19:15:02 Partition slice=2 failed balance check (itemId #81099)',
+      });
+
+      // Long mixed CJK + English scenario name (real stress validation style — SCALE-02!)
+      rows.push({
+        project: 'clearing', launchId: 4238, itemId: 80412,
+        name: '计算跨币种初始保证金 / Calculate cross-currency ISDA SIMM initial margin sensitivity buckets and 抵押品折扣率 collateral haircuts for 沪深港通 Northbound segregated institutional accounts during afternoon volatility spike',
+        rawName: null, paramsLabel: null,
+        testCaseId: 'stress-txt-mixed-cjk-03',
+        status: 'FAILED', defect: DEFECTS[1],
+        launchName: 'clearing-eod-batch-preprod-4238',
+        scopeId: 'stream:clearing-eod-batch-preprod', qualified: true, exclusionTag: null,
+        startTime: new Date(baseTs - 1.5 * 86400000).toISOString(), ageDays: 1.5,
+        durationMs: 24300, attemptCount: 2,
+        launchAttrs: { env: 'preprod', run_type: 'eod_batch', cycle_id: '20261203-001', instrument_type: 'EQUITY' },
+        itemAttrs: { component: 'Margin Calculation', layer: 'batch', priority: 'p0', region: 'hk-northbound' },
+        suitePath: 'Feature: Cross-Currency SIMM Stress Suite',
+        errorExcerpt: 'TimeoutException: SIMM sensitivity bucket computation exceeded 20,000ms SLA threshold on bucket FX-CNH',
+        logs: '[ERROR] 18:04:41 TimeoutException: FX-CNH sensitivity worker stalled after 20000ms\n[INFO]  18:04:21 Retried once (attempt 2/2)',
+      });
+
+      // Unbreakable zero-whitespace 128-char token name (SCALE-02!)
+      rows.push({
+        project: 'clearing', launchId: 4236, itemId: 80311,
+        name: 'VerifySettlementNettingBatch_20261204_UnbreakableTokenIdentifierWithoutAnyWhitespaceCharacters_HKEX_RTGS_DvPModel1_CutoffCheck_v42',
+        rawName: null, paramsLabel: null,
+        testCaseId: 'TC-TOKEN-9001',
+        status: 'FAILED', defect: DEFECTS[2],
+        launchName: 'ncd-settlement-uat-4236',
+        scopeId: 'stream:ncd-settlement-uat', qualified: true, exclusionTag: null,
+        startTime: new Date(baseTs - 2.1 * 86400000).toISOString(), ageDays: 2.1,
+        durationMs: 5120, attemptCount: 1,
+        launchAttrs: { env: 'uat', run_type: 'regression', cycle_id: '20261203-001', instrument_type: 'BOND' },
+        itemAttrs: { component: 'Settlement', layer: 'contract', priority: 'p1' },
+        suitePath: 'Feature: Long Token Stress Regression',
+        errorExcerpt: 'SchemaValidationError: field settlementInstructionRef exceeded 64 bytes',
+        logs: '[ERROR] 11:22:09 SchemaValidationError: settlementInstructionRef length=128 max=64',
+      });
+
+      // Non-governed / Excluded launches (UX-09!)
+      rows.push({
+        project: 'clearing', launchId: 4198, itemId: 79204,
+        name: 'Verify position adjustment replay with experimental patch',
+        rawName: null, paramsLabel: null,
+        testCaseId: 'TC-SET-0412',
+        status: 'FAILED', defect: DEFECTS[0],
+        launchName: 'dev-debug-patch-irs',
+        scopeId: null, qualified: false, exclusionTag: 'Debug · Excluded',
+        startTime: new Date(baseTs - 0.8 * 86400000).toISOString(), ageDays: 0.8,
+        durationMs: 11200, attemptCount: 1,
+        launchAttrs: { env: 'sit', run_type: 'debug', cycle_id: '20261204-001', instrument_type: 'IRS' },
+        itemAttrs: { component: 'Position Management', layer: 'api', priority: 'p1' },
+        suitePath: 'Feature: Intraday Position Netting',
+        errorExcerpt: 'NullPointerException at NettingEngine.applyPatch(NettingEngine.java:214)',
+        logs: null,
+      });
+      rows.push({
+        project: 'clearing', launchId: 4195, itemId: 79110,
+        name: 'Verify ad-hoc manual collateral release override before bank holiday',
+        rawName: null, paramsLabel: null,
+        testCaseId: null, // missing testCaseId!
+        status: 'INTERRUPTED', defect: null,
+        launchName: 'adhoc-collateral-check',
+        scopeId: null, qualified: false, exclusionTag: 'Ad-hoc · Interrupted',
+        startTime: new Date(baseTs - 3.2 * 86400000).toISOString(), ageDays: 3.2,
+        durationMs: 44100, attemptCount: 1,
+        launchAttrs: { env: 'uat', run_type: 'adhoc' },
+        itemAttrs: { component: 'Collateral', layer: 'ui', priority: 'p2' },
+        suitePath: 'Feature: Ad-hoc Ops Checks',
+        errorExcerpt: 'Execution interrupted: agent disconnected mid-scenario',
+        logs: null,
+      });
+
+      // Simulated deleted target for S14
+      rows.push({
+        project: 'clearing', launchId: 4180, itemId: 78500,
+        name: 'Verify deleted historical settlement batch reconciliation (404 test row)',
+        rawName: null, paramsLabel: null,
+        testCaseId: 'TC-SET-0999',
+        status: 'FAILED', defect: DEFECTS[0],
+        launchName: 'ncd-settlement-uat-4180',
+        scopeId: 'stream:ncd-settlement-uat', qualified: true, exclusionTag: null,
+        deletedSim: true,
+        startTime: new Date(baseTs - 5.0 * 86400000).toISOString(), ageDays: 5.0,
+        durationMs: 8400, attemptCount: 1,
+        launchAttrs: { env: 'uat', run_type: 'regression', cycle_id: '20261202-001' },
+        itemAttrs: { component: 'Settlement', layer: 'batch', priority: 'p1' },
+        suitePath: 'Feature: Historical Settlement',
+        errorExcerpt: 'Click Inspect execution to demonstrate State S14 (deleted/unavailable target)',
+        logs: null,
+      });
+
+      // Additional 112 realistic paginated executions across older launches & dates (for S05 multi-page + UX-10!)
+      const templates = [
+        ['Validate ISO 20022 sese.023 settlement instruction schema constraints', 'TC-SET-0311', 'Settlement', 'contract'],
+        ['Recalculate clearing member default fund waterfall contribution', 'TC-MRG-0204', 'Margin Calculation', 'api'],
+        ['Trigger real-time intraday margin breach alert above 15% jump', 'TC-MRG-0190', 'Margin Calculation', 'batch'],
+        ['Reject duplicate trade novation payload after clearing window freeze', 'TC-NOV-0084', 'Trade Novation', 'api'],
+        ['Ingest SWIFT MT548 settlement status updates with idempotent replay', 'TC-SET-0209', 'Settlement', 'api'],
+        ['Generate buy-in notice after T+2 settlement fail grace window expires', 'TC-SET-0512', 'Settlement', 'batch'],
+        ['During the continuous clearing cycle T+0 obligation freeze window confirm deterministic ledger sequence checkpoint recovery under rebalance surge', 'TC-POS-0771', 'Position Management', 'batch'],
+        ['Archive immutable regulatory EMIR batch export snapshot to compliance store', 'TC-COL-0318', 'Collateral', 'ui'],
+      ];
+      const envs = ['sit', 'uat', 'preprod'];
+      const cycles = ['20261204-001', '20261203-001', '20261202-001'];
+      for (let i = 0; i < 112; i++) {
+        const tpl = templates[i % templates.length];
+        const env = envs[i % envs.length];
+        const cyc = cycles[i % cycles.length];
+        const inst = instruments[(i * 5) % instruments.length];
+        const isFail = i % 3 === 0;
+        const isSkip = i % 11 === 0 && !isFail;
+        const st = isFail ? 'FAILED' : isSkip ? 'SKIPPED' : 'PASSED';
+        const ageDays = 1 + (i * 0.65);
+        const lid = 4170 - Math.floor(i / 2);
+        const outOfWindow = ageDays > 35;
+        rows.push({
+          project: 'clearing', launchId: lid, itemId: 76000 - i * 11,
+          name: tpl[0], rawName: null, paramsLabel: null,
+          testCaseId: tpl[1], status: st,
+          defect: isFail ? DEFECTS[i % 4] : null,
+          launchName: `${env}-clearing-${inst.toLowerCase()}`,
+          scopeId: outOfWindow ? null : env === 'uat' ? 'stream:ncd-settlement-uat' : env === 'preprod' ? 'stream:clearing-eod-batch-preprod' : 'stream:ccd-regression-sit',
+          qualified: !outOfWindow,
+          exclusionTag: outOfWindow ? 'Outside loaded history' : null,
+          startTime: new Date(baseTs - ageDays * 86400000).toISOString(), ageDays,
+          durationMs: 1800 + ((i * 1391) % 18400),
+          attemptCount: i % 9 === 0 ? 2 : 1,
+          launchAttrs: { env, run_type: i % 2 === 0 ? 'regression' : 'eod_batch', cycle_id: cyc, instrument_type: inst },
+          itemAttrs: { component: tpl[2], layer: tpl[3], priority: i % 4 === 0 ? 'p0' : i % 2 === 0 ? 'p1' : 'p2' },
+          suitePath: `Feature: ${tpl[2]}`,
+          errorExcerpt: isFail ? `Mock assertion failure in ${env} (${inst}) run #${lid}` : null,
+          logs: isFail ? `[ERROR] Assertion mismatch in Launch #${lid} (${inst})\n[INFO]  Cycle=${cyc} Env=${env}` : null,
+        });
+      }
+
+      // Unconfigured project rows (nick_personal — UX-08, zero clearing metadata!)
+      const personalTpls = [
+        ['Verify OAuth refresh token rotation rejects reused grant', 'API-AUTH-01', 'FAILED', DEFECTS[0], 1088, 'smoke-api-pipeline', 0.3],
+        ['Verify OAuth refresh token rotation rejects reused grant', 'API-AUTH-01', 'PASSED', null, 1086, 'smoke-api-pipeline', 1.2],
+        ['Verify OAuth refresh token rotation rejects reused grant', 'API-AUTH-01', 'FAILED', DEFECTS[2], 1081, 'nightly-webhook-suite', 4.1],
+        ['Check service readiness probe within 500ms budget', 'API-HEALTH-02', 'PASSED', null, 1088, 'smoke-api-pipeline', 0.3],
+        ['Validate webhook HMAC-SHA256 replay protection window', 'API-HOOK-07', 'SKIPPED', null, 1084, 'nightly-webhook-suite', 2.4],
+        ['Ad-hoc sandbox retry backoff experiment', null, 'FAILED', DEFECTS[0], 1079, 'sandbox-debug-run', 5.8],
+      ];
+      personalTpls.forEach((p, idx) => {
+        const isDbg = p[5].includes('debug');
+        rows.push({
+          project: 'nick_personal', launchId: p[4], itemId: 9901 + idx * 13,
+          name: p[0], rawName: null, paramsLabel: null,
+          testCaseId: p[1], status: p[2], defect: p[3],
+          launchName: p[5], scopeId: isDbg ? null : 'obs:all',
+          qualified: !isDbg, exclusionTag: isDbg ? 'Debug · Excluded' : null,
+          startTime: new Date(baseTs - p[6] * 86400000).toISOString(), ageDays: p[6],
+          durationMs: 420 + idx * 590, attemptCount: idx === 0 ? 2 : 1,
+          launchAttrs: idx < 3 ? { branch: 'main' } : {},
+          itemAttrs: {},
+          suitePath: `Suite: ${p[5]}`,
+          errorExcerpt: p[2] === 'FAILED' ? 'Expected HTTP 401 on reused refresh token, received 200' : null,
+          logs: p[2] === 'FAILED' ? '[ERROR] Expected status 401, got 200 on POST /oauth/token' : null,
+        });
+      });
+
+      return rows;
+    }
+
+    const ALL_EXECUTIONS = buildCrossLaunchData();
+
+    /* =====================================================================
+     * 3. ISOLATED STATE (Existing Dashboard vs Cross-Launch Utility)
+     * ===================================================================== */
+    const state = {
+      locale: 'en',
+      theme: 'light',
+      density: 'compact',
+      // Existing Project Dashboard analytical context (NEVER mutated by opening/cancelling search!)
+      project: 'clearing',
+      mode: 'failures',
+      scopeId: 'stream:ccd-regression-sit',
+      windowOpt: '14d',
+      groupBy: 'component',
+      anchorLaunchId: null, // null === currentLaunchId
+      sharedQ: '',
+      sharedComp: [],
+      localPool: 'failed',
+      // Baseline snapshot string to prove zero mutation
+      baselineCtxKey: '',
+      // Inspector
+      inspItem: null,
+      inspFromSearch: false,
+      // Independent Cross-Launch Search State (wiped on project switch / 401 / 403)
+      fte: createEmptyFte(),
+      // Ephemeral UX-06 Return-to-Search snapshot (in-memory only!)
+      returnSnap: null,
+      // In-flight timer handle (simulates AbortController cleanly)
+      searchTimer: null,
+      slowTimer: null,
+      elapsedTimer: null,
+      searchEpoch: 0,
+      prevFocusEl: null,
+    };
+
+    function createEmptyFte() {
+      return {
+        draft: {
+          field: 'name', q: '', status: '', timeRange: '14d',
+          launchName: '', launchAttrs: {}, itemAttrs: {}, defects: [],
+          includeExcluded: true, retriesOnly: false,
+        },
+        submittedSig: '',
+        copiedFromLocal: false,
+        advOpen: false,
+        sort: 'recent',
+        page: 1,
+        pageSize: 25,
+        uiState: 'S01', // S01..S14
+        items: [],
+        allMatchedCount: 0,
+        launchesChecked: 0,
+        totalAvailLaunches: 0,
+        fetchedAt: '',
+        elapsedSec: 0,
+        expandedKeys: new Set(),
+        unavailableKeys: new Set(),
+        lastInspectedKey: null,
+        deletedNoticeItem: null,
+        cancelHadPrev: false,
+      };
+    }
+
+    const $ = (id) => document.getElementById(id);
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function ctxSignature() {
+      return JSON.stringify([state.project, state.mode, state.scopeId, state.windowOpt, state.groupBy, state.anchorLaunchId, state.sharedQ, state.sharedComp]);
+    }
+    function draftSig(d) { return JSON.stringify(d); }
+    function fmtDur(ms) {
+      if (ms == null) return '—';
+      const s = ms / 1000;
+      return s < 60 ? `${s.toFixed(1)}s` : `${Math.floor(s/60)}m ${String(Math.round(s%60)).padStart(2,'0')}s`;
+    }
+    function fmtDate(iso) {
+      try {
+        return new Intl.DateTimeFormat(I18N[state.locale].dateFmt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+      } catch { return iso.slice(5, 16).replace('T', ' '); }
+    }
+    function fmtTimeNow() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+    function rangeLabel(r) {
+      const t = I18N[state.locale];
+      return { '24h': t.t24h, '7d': t.t7d, '14d': t.t14d, '30d': t.t30d, '90d': t.t90d }[r] || t.t14d;
+    }
+    function rangeDays(r) { return { '24h': 1, '7d': 7, '14d': 14, '30d': 30, '90d': 90 }[r] || 14; }
+    function statusLabel(st) {
+      const t = I18N[state.locale];
+      return t['st' + st] || st;
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const r = $('toast-region');
+      r.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { r.innerHTML = ''; }, 3400);
+    }
+
+    /* =====================================================================
+     * 4. RENDER UNDERLYING PROJECT DASHBOARD SHELL
+     * ===================================================================== */
+    function renderDashboard() {
+      const t = I18N[state.locale];
+      const p = PROJECTS[state.project];
+      document.documentElement.lang = t.htmlLang;
+      $('pj-root').dataset.density = state.density;
+
+      // Prototype disclosure banner
+      $('proto-badge-txt').textContent = t.protoBadge;
+      $('proto-note-txt').textContent = t.protoNote;
+      const statusEl = $('proto-ctx-status');
+      const intact = state.baselineCtxKey === '' || state.baselineCtxKey === ctxSignature();
+      statusEl.textContent = intact ? t.ctxIntact : t.ctxNavigated;
+      statusEl.style.color = intact ? 'var(--green)' : 'var(--accent)';
+
+      // Chrome labels
+      $('lbl-portfolio').textContent = t.portfolio;
+      $('lbl-brand-tag').textContent = t.brandTag;
+      $('tab-overview').textContent = t.overview;
+      $('lbl-tab-failures').textContent = t.failures;
+      $('tab-compare').innerHTML = `${esc(t.compare)} <span class="pj-tab-count num">2</span>`;
+      $('tab-stability').innerHTML = `${esc(t.stability)} <span class="pj-tab-count num">3</span>`;
+      document.querySelectorAll('.pj-mode-tab').forEach((b) => {
+        if (b.dataset.mode === state.mode) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+
+      $('lbl-scope').textContent = t.scope;
+      $('lbl-window').textContent = t.window;
+      $('lbl-groupby').textContent = t.groupBy;
+      $('lbl-view-btn').textContent = t.view;
+      $('lbl-table-density').textContent = t.tableDensity;
+      $('lbl-density-desc').textContent = t.densityDesc;
+      $('lbl-compact').textContent = t.compact;
+      $('lbl-comfortable').textContent = t.comfortable;
+      document.querySelectorAll('.pj-density-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.density === state.density)));
+
+      // Scopes dropdown
+      const scSel = $('scope-select');
+      scSel.innerHTML = p.scopes.map((s) => `<option value="${esc(s.id)}"${s.id === state.scopeId ? ' selected' : ''}>${esc(s.label)}</option>`).join('');
+      $('project-select').value = state.project;
+
+      // Unified local search input (NEVER overwrites user typing mid-focus)
+      const locInput = $('pj-global-search');
+      if (locInput.value !== state.sharedQ) locInput.value = state.sharedQ;
+      locInput.placeholder = t.localPlaceholder;
+      $('local-search-kbd').style.display = state.sharedQ ? 'none' : '';
+
+      // Filter local items synchronously!
+      const rawItems = LOCAL_ITEMS[state.project];
+      const failedCount = rawItems.filter((i) => i.status === 'FAILED').length;
+      $('tab-fail-count').textContent = failedCount;
+      $('pool-failed-btn').textContent = t.poolFailed(failedCount);
+      $('pool-all-btn').textContent = t.poolAll(rawItems.length);
+      $('pool-failed-btn').setAttribute('aria-pressed', String(state.localPool === 'failed'));
+      $('pool-all-btn').setAttribute('aria-pressed', String(state.localPool === 'all'));
+
+      const pool = state.localPool === 'failed' ? rawItems.filter((i) => i.status === 'FAILED') : rawItems;
+      const q = state.sharedQ.trim().toLowerCase();
+      const visible = pool.filter((it) => {
+        if (state.sharedComp.length && !state.sharedComp.includes(it.component)) return false;
+        if (q) {
+          const hay = `${it.name} ${it.testCaseId ?? ''} ${it.component}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      $('local-showing-lbl').textContent = t.showingLocal(visible.length, pool.length);
+      const activeAnchor = state.anchorLaunchId || p.currentLaunchId;
+      $('local-anchor-tag').textContent = `Anchor #${activeAnchor}`;
+
+      // Update focus popover copy
+      $('handoff-local-hint').textContent = t.localScopeHint;
+      $('handoff-local-count').textContent = t.localMatches(visible.length, pool.length);
+      if (state.sharedQ.trim()) {
+        $('handoff-primary-txt').textContent = t.entryWithQuery(state.sharedQ.trim());
+        $('handoff-blank-btn').style.display = '';
+        $('handoff-blank-btn').textContent = t.startBlank;
+      } else {
+        $('handoff-primary-txt').textContent = t.entryShort;
+        $('handoff-blank-btn').style.display = 'none';
+      }
+      $('handoff-sub-note').textContent = t.handoffSubNote;
+
+      // Historical anchor banner
+      const bannerSlot = $('anchor-banner-slot');
+      if (state.anchorLaunchId && state.anchorLaunchId !== p.currentLaunchId) {
+        bannerSlot.innerHTML = `<div class="pj-anchor-banner" role="status"><div style="display:flex;align-items:center;gap:8px;"><span class="pj-pin">A</span><span>${esc(t.anchorBanner(state.anchorLaunchId, p.currentLaunchId))}</span></div><button type="button" class="btn btn--sm btn--primary" id="btn-clear-anchor">${esc(t.returnCurrent(p.currentLaunchId))}</button></div>`;
+        $('btn-clear-anchor').onclick = () => { state.anchorLaunchId = null; renderDashboard(); };
+      } else {
+        bannerSlot.innerHTML = '';
+      }
+
+      // Active chips row + UX-06 Return to search chip!
+      const chips = [];
+      for (const comp of state.sharedComp) {
+        chips.push(`<button type="button" class="pj-chip" data-rm-comp="${esc(comp)}"><span>component: ${esc(comp)}</span> ×</button>`);
+      }
+      if (state.sharedQ.trim()) {
+        chips.push(`<button type="button" class="pj-chip" id="chip-rm-q"><span>${esc(t.chipSearch)}: "${esc(state.sharedQ.trim())}"</span> ×</button>`);
+      }
+      if (state.anchorLaunchId && state.anchorLaunchId !== p.currentLaunchId) {
+        chips.push(`<button type="button" class="pj-chip amber" id="chip-rm-anchor"><span>Anchor: #${state.anchorLaunchId}</span> ×</button>`);
+      }
+      let chipsHtml = '';
+      if (chips.length) {
+        chipsHtml += `<span class="pj-chips-label">${esc(t.appliedHere)}</span>${chips.join('')}`;
+        if (state.sharedQ.trim() || state.sharedComp.length) {
+          chipsHtml += `<button type="button" class="pj-chip clear-btn" id="chip-clear-all">${esc(t.clearShared)}</button>`;
+        }
+      }
+      if (state.returnSnap && state.returnSnap.project === state.project) {
+        chipsHtml += `<span class="fte-return-chip-wrap"><button type="button" class="pj-chip" id="chip-return-search">← ${esc(t.returnChip(state.returnSnap.page))}</button><button type="button" class="pj-chip clear-btn" id="chip-dismiss-return" aria-label="Dismiss return chip">×</button></span>`;
+      }
+      const chipsRow = $('active-chips-row');
+      chipsRow.innerHTML = chipsHtml;
+      chipsRow.querySelectorAll('[data-rm-comp]').forEach((b) => {
+        b.onclick = () => { state.sharedComp = state.sharedComp.filter((x) => x !== b.dataset.rmComp); renderDashboard(); };
+      });
+      if ($('chip-rm-q')) $('chip-rm-q').onclick = () => { state.sharedQ = ''; renderDashboard(); };
+      if ($('chip-rm-anchor')) $('chip-rm-anchor').onclick = () => { state.anchorLaunchId = null; renderDashboard(); };
+      if ($('chip-clear-all')) $('chip-clear-all').onclick = () => { state.sharedQ = ''; state.sharedComp = []; renderDashboard(); };
+      if ($('chip-return-search')) $('chip-return-search').onclick = () => restoreFromSnapshot();
+      if ($('chip-dismiss-return')) $('chip-dismiss-return').onclick = () => { state.returnSnap = null; renderDashboard(); };
+
+      // Facets
+      $('lbl-facets').textContent = t.facets;
+      $('lbl-facet-lc').textContent = t.facetLc;
+      $('lbl-facet-comp').textContent = t.facetComp;
+      $('lbl-owner-local').textContent = t.local;
+      $('lbl-owner-shared').textContent = t.shared;
+      const comps = [...new Set(rawItems.map((i) => i.component))];
+      $('local-comp-opts').innerHTML = comps.map((c) => {
+        const cnt = rawItems.filter((i) => i.component === c).length;
+        const on = state.sharedComp.includes(c);
+        return `<button type="button" class="pj-facet-opt${on ? ' checked' : ''}" data-comp="${esc(c)}"><span>${on ? '✓ ' : ''}${esc(c)}</span><span class="pj-facet-cnt num">${cnt}</span></button>`;
+      }).join('');
+      $('local-comp-opts').querySelectorAll('[data-comp]').forEach((b) => {
+        b.onclick = () => {
+          const c = b.dataset.comp;
+          state.sharedComp = state.sharedComp.includes(c) ? state.sharedComp.filter((x) => x !== c) : [...state.sharedComp, c];
+          renderDashboard();
+        };
+      });
+
+      // Local table headers & rows
+      $('th-loc-scen').textContent = t.colScen;
+      $('th-loc-stat').textContent = t.colStat.split(' / ')[0];
+      $('th-loc-comp').textContent = t.colComp;
+      $('th-loc-def').textContent = t.colDef;
+      $('th-loc-hist').textContent = t.colHist;
+      $('th-loc-dur').textContent = t.colDur;
+
+      const tbody = $('local-tbody');
+      if (visible.length === 0) {
+        const hasQ = state.sharedQ.trim().length > 0;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px 16px;color:var(--ink-2);">
+          <div>${esc(hasQ ? t.localEmpty(activeAnchor, state.sharedQ.trim()) : t.noResTitle)}</div>
+          ${hasQ ? `<div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn--sm btn--primary" id="local-zero-escalate">${esc(t.entryWithQuery(state.sharedQ.trim()))} →</button>
+            <button type="button" class="btn btn--sm" id="local-zero-clear">${esc(t.clearViewFilter)}</button>
+          </div>` : ''}
+        </td></tr>`;
+        if ($('local-zero-escalate')) $('local-zero-escalate').onclick = () => openFteModal({ seedQuery: state.sharedQ.trim(), autoRun: true });
+        if ($('local-zero-clear')) $('local-zero-clear').onclick = () => { state.sharedQ = ''; renderDashboard(); };
+      } else {
+        tbody.innerHTML = visible.map((it) => `
+          <tr class="clickable" tabindex="0" data-loc-id="${it.itemId}">
+            <td>
+              <div class="pj-case-display">${esc(it.name)}</div>
+              <div class="pj-case-title">${it.testCaseId ? esc(it.testCaseId) : esc(t.noTcId)} · #${it.itemId}</div>
+            </td>
+            <td><span class="pj-pill ${it.status.toLowerCase()}">${esc(statusLabel(it.status))}</span></td>
+            <td style="color:var(--ink-2);">${esc(it.component)}</td>
+            <td>${it.defect ? `<span class="pj-def-tag ${it.defect.typeRef}">${esc(it.defect.shortName)}</span>` : '<span style="color:var(--ink-3);">—</span>'}</td>
+            <td><div class="pj-hist-strip">${it.hist.map((h, i) => `<span class="pj-hcell ${h}${i === it.hist.length - 1 ? ' cur' : ''}"></span>`).join('')}</div></td>
+            <td class="num-col num mono">${fmtDur(it.durMs)}</td>
+          </tr>
+        `).join('');
+        tbody.querySelectorAll('[data-loc-id]').forEach((tr) => {
+          const open = () => {
+            const it = rawItems.find((x) => x.itemId === Number(tr.dataset.locId));
+            if (it) openInspector({
+              project: state.project, launchId: activeAnchor, itemId: it.itemId, name: it.name,
+              testCaseId: it.testCaseId, status: it.status, defect: it.defect,
+              launchName: state.scopeId, durationMs: it.durMs, attemptCount: 1,
+              launchAttrs: {}, itemAttrs: { component: it.component },
+              suitePath: `Feature: ${it.component}`,
+              logs: it.status === 'FAILED' ? `[ERROR] Sample local failure log for #${it.itemId}` : null,
+            }, false);
+          };
+          tr.onclick = open;
+          tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+        });
+      }
+    }
+
+    /* =====================================================================
+     * 5. CROSS-LAUNCH WIDE MODAL (Option A) — LOGIC & RENDER
+     * ===================================================================== */
+    function abortInFlight() {
+      clearTimeout(state.searchTimer);
+      clearTimeout(state.slowTimer);
+      clearInterval(state.elapsedTimer);
+      state.searchTimer = null;
+      state.slowTimer = null;
+      state.elapsedTimer = null;
+      state.searchEpoch += 1;
+    }
+
+    function openFteModal(opts = {}) {
+      closeHandoffPopover();
+      state.baselineCtxKey = ctxSignature();
+      state.prevFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const f = state.fte;
+
+      if (opts.blank) {
+        abortInFlight();
+        state.fte = createEmptyFte();
+      } else if (typeof opts.seedQuery === 'string' && opts.seedQuery.length > 0) {
+        abortInFlight();
+        f.draft.field = opts.seedQuery.startsWith('TC-') ? 'testCaseId' : 'name';
+        f.draft.q = opts.seedQuery;
+        f.copiedFromLocal = true;
+      }
+
+      const dlg = $('fte-modal');
+      renderFteModal();
+      if (!dlg.open) dlg.showModal();
+      setTimeout(() => {
+        const inp = $('fte-query-input');
+        inp.focus();
+        if (opts.seedQuery) inp.select();
+      }, 15);
+      if (opts.autoRun) runCrossLaunchSearch({ delayMs: 260 });
+      renderDashboard();
+    }
+
+    function closeFteModal() {
+      const f = state.fte;
+      if (f.uiState === 'S02' || f.uiState === 'S06') {
+        abortInFlight();
+        f.uiState = f.items.length ? 'S03' : 'S01';
+      }
+      const dlg = $('fte-modal');
+      if (dlg.open) dlg.close();
+      const prev = state.prevFocusEl;
+      state.prevFocusEl = null;
+      if (prev && document.contains(prev)) prev.focus({ preventScroll: true });
+      renderDashboard();
+    }
+
+    function filterMockExecutions(d, project) {
+      const maxDays = rangeDays(d.timeRange);
+      const q = d.q.trim().toLowerCase();
+      const ln = d.launchName.trim().toLowerCase();
+      return ALL_EXECUTIONS.filter((r) => {
+        if (r.project !== project) return false;
+        if (r.ageDays > maxDays) return false;
+        if (!d.includeExcluded && !r.qualified) return false;
+        if (d.status && r.status !== d.status) return false;
+        if (q) {
+          const hay = d.field === 'testCaseId' ? (r.testCaseId || '').toLowerCase() : r.name.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (ln && !r.launchName.toLowerCase().includes(ln)) return false;
+        for (const [k, v] of Object.entries(d.launchAttrs)) {
+          if (!v) continue;
+          if (String(r.launchAttrs[k] || '').toLowerCase() !== v.toLowerCase()) return false;
+        }
+        for (const [k, v] of Object.entries(d.itemAttrs)) {
+          if (!v) continue;
+          if (String(r.itemAttrs[k] || '').toLowerCase() !== v.toLowerCase()) return false;
+        }
+        if (d.defects.length > 0) {
+          if (r.status !== 'FAILED' || !r.defect || !d.defects.includes(r.defect.typeRef)) return false;
+        }
+        if (d.retriesOnly && r.attemptCount <= 1) return false;
+        return true;
+      });
+    }
+
+    function sortExecutions(list, sortKey) {
+      const out = [...list];
+      if (sortKey === 'oldest') out.sort((a,b) => Date.parse(a.startTime) - Date.parse(b.startTime) || a.itemId - b.itemId);
+      else if (sortKey === 'dur') out.sort((a,b) => b.durationMs - a.durationMs || b.itemId - a.itemId);
+      else if (sortKey === 'name') out.sort((a,b) => a.name.localeCompare(b.name) || b.itemId - a.itemId);
+      else out.sort((a,b) => Date.parse(b.startTime) - Date.parse(a.startTime) || b.itemId - a.itemId);
+      return out;
+    }
+
+    function runCrossLaunchSearch(opts = {}) {
+      abortInFlight();
+      const epoch = state.searchEpoch;
+      const f = state.fte;
+      const hadPrev = f.items.length > 0 && ['S03','S05','S11','S12'].includes(f.uiState);
+      f.cancelHadPrev = hadPrev;
+      f.deletedNoticeItem = null;
+      if (!opts.keepPage) f.page = 1;
+      f.uiState = 'S02';
+      f.elapsedSec = 0;
+      const delayMs = opts.delayMs ?? 380;
+      announceSr(I18N[state.locale].searching);
+      renderFteModal();
+
+      const t0 = Date.now();
+      state.elapsedTimer = setInterval(() => {
+        if (epoch !== state.searchEpoch) return;
+        f.elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
+        const el = $('fte-elapsed-txt');
+        if (el) el.textContent = I18N[state.locale].slowMsg(f.elapsedSec);
+      }, 200);
+
+      state.slowTimer = setTimeout(() => {
+        if (epoch !== state.searchEpoch) return;
+        f.uiState = 'S06';
+        announceSr(I18N[state.locale].slowMsg('2.0'));
+        renderFteModal();
+      }, opts.forceSlow ? 10 : 2000);
+
+      if (opts.stayLoading) return; // Simulator S02 / S06 stays open until user clicks Cancel!
+
+      state.searchTimer = setTimeout(() => {
+        if (epoch !== state.searchEpoch) return;
+        clearTimeout(state.slowTimer);
+        clearInterval(state.elapsedTimer);
+        const matched = sortExecutions(filterMockExecutions(f.draft, state.project), f.sort);
+        f.submittedSig = draftSig(f.draft);
+        f.items = matched;
+        f.allMatchedCount = matched.length;
+        const distinctLaunches = new Set(matched.map((x) => x.launchId)).size;
+        f.launchesChecked = (f.draft.timeRange === '90d' && state.project === 'clearing')
+          ? 50
+          : Math.max(distinctLaunches, state.project === 'clearing' ? 42 : 14);
+        f.totalAvailLaunches = f.draft.timeRange === '90d' ? 184 : f.launchesChecked;
+        f.fetchedAt = fmtTimeNow();
+
+        if (opts.overrideState) {
+          f.uiState = opts.overrideState;
+        } else if (matched.length === 0) {
+          f.uiState = 'S04';
+        } else if (f.draft.timeRange === '90d' && state.project === 'clearing') {
+          f.uiState = 'S11';
+        } else if (matched.length > f.pageSize) {
+          f.uiState = 'S05';
+        } else {
+          f.uiState = 'S03';
+        }
+        $('fte-results-scroll').scrollTop = 0;
+        const t = I18N[state.locale];
+        if (f.uiState === 'S04') announceSr(t.noResTitle);
+        else if (f.uiState === 'S12') announceSr(t.unknownBanner);
+        else announceSr(`${matched.length} matching executions found.`);
+        renderFteModal();
+      }, delayMs);
+    }
+
+    function cancelCrossLaunchSearch() {
+      abortInFlight();
+      const f = state.fte;
+      f.uiState = 'S07';
+      announceSr(I18N[state.locale].cancelTitleEmpty);
+      renderFteModal();
+    }
+
+    function announceSr(text) {
+      const el = $('fte-sr-status');
+      el.textContent = '';
+      requestAnimationFrame(() => { el.textContent = text; });
+    }
+
+    function countAdvancedFilters(d) {
+      let n = 0;
+      if (d.launchName.trim()) n++;
+      n += Object.values(d.launchAttrs).filter(Boolean).length;
+      n += Object.values(d.itemAttrs).filter(Boolean).length;
+      n += d.defects.length;
+      if (!d.includeExcluded) n++;
+      if (d.retriesOnly) n++;
+      return n;
+    }
+
+    function renderFteModal() {
+      const t = I18N[state.locale];
+      const p = PROJECTS[state.project];
+      const f = state.fte;
+      const d = f.draft;
+
+      $('fte-eyebrow').textContent = t.fteEyebrow(state.project);
+      $('fte-title').textContent = t.fteTitle;
+      $('fte-gov-tag').textContent = p.governed ? t.govTag : t.obsTag;
+      $('fte-reset-btn').textContent = t.reset;
+      $('lbl-close').textContent = t.close;
+      $('fte-search-btn').textContent = t.search;
+      $('lbl-filters-btn').textContent = t.filters;
+
+      // Primary bar controls
+      const fsel = $('fte-field-sel');
+      fsel.options[0].textContent = t.fieldName;
+      fsel.options[1].textContent = t.fieldTcId;
+      fsel.value = d.field;
+      const qi = $('fte-query-input');
+      if (qi.value !== d.q) qi.value = d.q;
+      qi.placeholder = d.field === 'testCaseId' ? t.qPhTc : t.qPhName;
+      $('fte-input-clear').style.display = d.q ? '' : 'none';
+
+      const ssel = $('fte-status-sel');
+      ssel.options[0].textContent = t.allStatuses;
+      ssel.options[1].textContent = t.stFAILED;
+      ssel.options[2].textContent = t.stPASSED;
+      ssel.options[3].textContent = t.stSKIPPED;
+      ssel.options[4].textContent = t.stINTERRUPTED;
+      ssel.value = d.status;
+
+      const tsel = $('fte-time-sel');
+      tsel.options[0].textContent = t.t24h;
+      tsel.options[1].textContent = t.t7d;
+      tsel.options[2].textContent = t.t14d;
+      tsel.options[3].textContent = t.t30d;
+      tsel.options[4].textContent = t.t90d;
+      tsel.value = d.timeRange;
+
+      const advCnt = countAdvancedFilters(d);
+      const cntEl = $('fte-adv-count');
+      cntEl.textContent = advCnt;
+      cntEl.style.display = advCnt > 0 ? '' : 'none';
+      $('fte-adv-toggle').setAttribute('aria-expanded', String(f.advOpen));
+      $('fte-adv-panel').classList.toggle('open', f.advOpen);
+
+      // Copied-from-local note
+      $('fte-copied-note').style.display = f.copiedFromLocal ? 'flex' : 'none';
+      $('fte-copied-note-txt').textContent = t.copiedNote;
+      $('fte-copied-dismiss').textContent = t.dismiss;
+
+      // Advanced filter zones (auto-discovered per active project — ZERO hardcoded clearing labels!)
+      $('lbl-zone-launch').textContent = t.zoneLaunch;
+      $('lbl-zone-launch-sub').textContent = t.zoneLaunchSub;
+      $('lbl-zone-item').textContent = t.zoneItem;
+      $('lbl-zone-item-sub').textContent = t.zoneItemSub;
+      $('lbl-incl-excl').textContent = t.inclExcl;
+      $('lbl-def-pick').textContent = t.defPick;
+      $('lbl-retries-only').textContent = t.retriesOnly;
+      $('lbl-adv-foot-hint').textContent = t.advFootHint;
+      $('fte-clear-adv').textContent = t.clearAdv;
+      $('fte-collapse-adv').textContent = t.collapse;
+      $('fte-la-add').textContent = t.add;
+      $('fte-ia-add').textContent = t.add;
+      $('fte-include-excl').checked = d.includeExcluded;
+      $('fte-retries-only').checked = d.retriesOnly;
+
+      let lfHtml = `<div class="fte-fctrl full"><label for="fte-ln-inp">${esc(t.launchNameLbl)}</label><input type="text" id="fte-ln-inp" value="${esc(d.launchName)}" placeholder="e.g. sys-test-irs" /></div>`;
+      if (p.discoveredLaunchAttrs.length === 0) {
+        lfHtml += `<p style="grid-column:1/-1;font-size:11px;color:var(--ink-3);font-style:italic;">${esc(t.noDiscLaunch)}</p>`;
+      } else {
+        for (const attr of p.discoveredLaunchAttrs) {
+          const cur = d.launchAttrs[attr.key] || '';
+          lfHtml += `<div class="fte-fctrl"><label class="mono" for="la-${esc(attr.key)}">${esc(attr.key)}</label><select id="la-${esc(attr.key)}" data-la="${esc(attr.key)}"><option value="">${esc(t.anyOpt)}</option>${attr.values.map((v) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+        }
+      }
+      $('fte-launch-fields').innerHTML = lfHtml;
+      $('fte-ln-inp').oninput = (e) => { d.launchName = e.target.value; renderFteChips(); };
+      $('fte-launch-fields').querySelectorAll('[data-la]').forEach((s) => {
+        s.onchange = () => {
+          if (s.value) d.launchAttrs[s.dataset.la] = s.value;
+          else delete d.launchAttrs[s.dataset.la];
+          renderFteChips();
+        };
+      });
+
+      // Item Defect buttons
+      $('fte-defect-picks').innerHTML = DEFECTS.map((df) => {
+        const on = d.defects.includes(df.typeRef);
+        return `<button type="button" class="fte-def-btn" data-def="${df.typeRef}" aria-pressed="${on}"><span class="pj-def-tag ${df.typeRef}">${df.shortName}</span><span>${esc(df.longName)}</span></button>`;
+      }).join('');
+      $('fte-defect-picks').querySelectorAll('[data-def]').forEach((b) => {
+        b.onclick = () => {
+          const k = b.dataset.def;
+          d.defects = d.defects.includes(k) ? d.defects.filter((x) => x !== k) : [...d.defects, k];
+          renderFteModal();
+        };
+      });
+      const warnEl = $('fte-defect-passed-warn');
+      if (d.defects.length > 0 && d.status === 'PASSED') {
+        warnEl.style.display = '';
+        warnEl.textContent = t.defPassedWarn;
+      } else {
+        warnEl.style.display = 'none';
+      }
+
+      if (p.discoveredItemAttrs.length === 0) {
+        $('fte-item-fields').innerHTML = `<p style="grid-column:1/-1;font-size:11px;color:var(--ink-3);font-style:italic;">${esc(t.noDiscItem)}</p>`;
+      } else {
+        $('fte-item-fields').innerHTML = p.discoveredItemAttrs.map((attr) => {
+          const cur = d.itemAttrs[attr.key] || '';
+          return `<div class="fte-fctrl"><label class="mono" for="ia-${esc(attr.key)}">${esc(attr.key)}</label><select id="ia-${esc(attr.key)}" data-ia="${esc(attr.key)}"><option value="">${esc(t.anyOpt)}</option>${attr.values.map((v) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+        }).join('');
+        $('fte-item-fields').querySelectorAll('[data-ia]').forEach((s) => {
+          s.onchange = () => {
+            if (s.value) d.itemAttrs[s.dataset.ia] = s.value;
+            else delete d.itemAttrs[s.dataset.ia];
+            renderFteChips();
+          };
+        });
+      }
+
+      renderFteChips();
+      renderFteBodyAndFooter();
+    }
+
+    function renderFteChips() {
+      const t = I18N[state.locale];
+      const f = state.fte;
+      const d = f.draft;
+      const chips = [];
+      if (d.status) chips.push(`<button type="button" class="pj-chip ${d.status === 'FAILED' ? 'alert' : 'neutral'}" data-rm="status">Item · status: ${esc(statusLabel(d.status))} ×</button>`);
+      if (d.launchName.trim()) chips.push(`<button type="button" class="pj-chip" data-rm="launchName">Launch · name ~ "${esc(d.launchName.trim())}" ×</button>`);
+      for (const [k, v] of Object.entries(d.launchAttrs)) {
+        if (v) chips.push(`<button type="button" class="pj-chip" data-rm-la="${esc(k)}">Launch · ${esc(k)}: ${esc(v)} ×</button>`);
+      }
+      for (const [k, v] of Object.entries(d.itemAttrs)) {
+        if (v) chips.push(`<button type="button" class="pj-chip neutral" data-rm-ia="${esc(k)}">Item · ${esc(k)}: ${esc(v)} ×</button>`);
+      }
+      for (const df of d.defects) {
+        const info = DEFECTS.find((x) => x.typeRef === df);
+        chips.push(`<button type="button" class="pj-chip alert" data-rm-df="${esc(df)}">Item · defect: ${esc(info ? info.shortName : df)} ×</button>`);
+      }
+      if (d.retriesOnly) chips.push(`<button type="button" class="pj-chip amber" data-rm="retries">Item · retries only ×</button>`);
+      if (!d.includeExcluded) chips.push(`<button type="button" class="pj-chip" data-rm="excl">Launch · qualified only ×</button>`);
+
+      const dirty = f.submittedSig && f.submittedSig !== draftSig(d) && !['S01','S02','S06'].includes(f.uiState);
+      const strip = $('fte-chips-strip');
+      if (!chips.length && !dirty) { strip.innerHTML = ''; return; }
+      strip.innerHTML = chips.join('') + (dirty ? `<span class="fte-dirty-note">${esc(t.dirtyNote)}</span>` : '');
+      strip.querySelectorAll('[data-rm]').forEach((b) => {
+        b.onclick = () => {
+          const r = b.dataset.rm;
+          if (r === 'status') d.status = '';
+          if (r === 'launchName') d.launchName = '';
+          if (r === 'retries') d.retriesOnly = false;
+          if (r === 'excl') d.includeExcluded = true;
+          renderFteModal();
+        };
+      });
+      strip.querySelectorAll('[data-rm-la]').forEach((b) => { b.onclick = () => { delete d.launchAttrs[b.dataset.rmLa]; renderFteModal(); }; });
+      strip.querySelectorAll('[data-rm-ia]').forEach((b) => { b.onclick = () => { delete d.itemAttrs[b.dataset.rmIa]; renderFteModal(); }; });
+      strip.querySelectorAll('[data-rm-df]').forEach((b) => { b.onclick = () => { d.defects = d.defects.filter((x) => x !== b.dataset.rmDf); renderFteModal(); }; });
+      const advCnt = countAdvancedFilters(d);
+      $('fte-adv-count').textContent = advCnt;
+      $('fte-adv-count').style.display = advCnt > 0 ? '' : 'none';
+    }
+
+    function renderFteBodyAndFooter() {
+      const t = I18N[state.locale];
+      const f = state.fte;
+      const d = f.draft;
+      const cov = $('fte-coverage-strip');
+      const body = $('fte-results-scroll');
+      const foot = $('fte-footer');
+      body.setAttribute('aria-busy', String(f.uiState === 'S02' || f.uiState === 'S06'));
+      cov.innerHTML = '';
+      foot.innerHTML = '';
+
+      // S01 — Initial Empty State
+      if (f.uiState === 'S01') {
+        const hints = state.project === 'clearing'
+          ? [
+              { lbl: 'Verify position adjustment', fn: () => { d.field='name'; d.q='Verify position adjustment'; d.status=''; runCrossLaunchSearch(); } },
+              { lbl: 'TC-SET-0412 (18 runs)', fn: () => { d.field='testCaseId'; d.q='TC-SET-0412'; d.status=''; runCrossLaunchSearch(); } },
+              { lbl: 'Failed · env: uat', fn: () => { d.q=''; d.status='FAILED'; d.launchAttrs={ env:'uat' }; runCrossLaunchSearch(); } },
+              { lbl: 'Failed · cycle_id: 20261204-001', fn: () => { d.q=''; d.status='FAILED'; d.launchAttrs={ cycle_id:'20261204-001' }; runCrossLaunchSearch(); } },
+            ]
+          : [
+              { lbl: 'OAuth refresh token', fn: () => { d.field='name'; d.q='OAuth refresh'; runCrossLaunchSearch(); } },
+              { lbl: 'All failed runs', fn: () => { d.q=''; d.status='FAILED'; runCrossLaunchSearch(); } },
+            ];
+        body.innerHTML = `<div class="fte-state-box">
+          <svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="var(--ink-3)" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+          <h3>${esc(t.emptyTitle)}</h3>
+          <p>${esc(t.emptyBody)}</p>
+          <div style="font-size:11px;color:var(--ink-3);">${esc(t.emptyScopeHint(rangeLabel(d.timeRange)))}</div>
+          <div class="fte-hint-chips" id="fte-hint-chips">${hints.map((h, i) => `<button type="button" class="pj-chip" data-hi="${i}">${esc(h.lbl)}</button>`).join('')}</div>
+        </div>`;
+        hints.forEach((h, i) => { body.querySelector(`[data-hi="${i}"]`).onclick = h.fn; });
+        foot.innerHTML = `<span style="color:var(--ink-3);">${esc(rangeLabel(d.timeRange))}</span><span class="fte-kbd-hints">${esc(t.footerKbd)}</span>`;
+        return;
+      }
+
+      // S02 (Loading) / S06 (Slow Query > 2s)
+      if (f.uiState === 'S02' || f.uiState === 'S06') {
+        const isSlow = f.uiState === 'S06';
+        cov.innerHTML = `<div class="pj-progress-bar-box${isSlow ? ' slow' : ''}">
+          <div class="pj-progress-head">
+            <span id="fte-elapsed-txt" class="num">${esc(isSlow ? t.slowMsg(f.elapsedSec || '2.4') : t.searching)}</span>
+            <button type="button" class="btn btn--sm" id="fte-cancel-btn">${esc(t.cancel)}</button>
+          </div>
+          <div class="pj-progress-track"><div class="pj-progress-fill"></div></div>
+        </div>`;
+        $('fte-cancel-btn').onclick = cancelCrossLaunchSearch;
+        body.innerHTML = `<div style="padding:14px 16px;display:flex;flex-direction:column;gap:9px;">
+          ${Array.from({ length: 6 }, () => `<div class="pj-skel" style="height:40px;width:100%;"></div>`).join('')}
+        </div>`;
+        foot.innerHTML = `<span style="color:var(--ink-3);">${esc(t.searching)}</span>`;
+        return;
+      }
+
+      // S04 — No Matching Results
+      if (f.uiState === 'S04') {
+        body.innerHTML = `<div class="fte-state-box">
+          <h3>${esc(t.noResTitle)}</h3>
+          <p>${esc(t.noResBody(f.launchesChecked, rangeLabel(d.timeRange)))}</p>
+          <div class="fte-state-actions">
+            ${d.timeRange !== '30d' && d.timeRange !== '90d' ? `<button type="button" class="btn btn--sm btn--primary" id="fte-exp30">${esc(t.expand30)}</button>` : ''}
+            <button type="button" class="btn btn--sm" id="fte-empty-reset">${esc(t.resetAll)}</button>
+            <button type="button" class="btn btn--sm" id="fte-empty-rp">${esc(t.openRpBtn)} ↗</button>
+          </div>
+        </div>`;
+        if ($('fte-exp30')) $('fte-exp30').onclick = () => { d.timeRange = '30d'; renderFteModal(); runCrossLaunchSearch(); };
+        $('fte-empty-reset').onclick = () => { state.fte = createEmptyFte(); renderFteModal(); };
+        $('fte-empty-rp').onclick = () => showToast(t.rpMockToast);
+        foot.innerHTML = `<span class="num">0</span><span class="fte-kbd-hints">${esc(t.footerKbd)}</span>`;
+        return;
+      }
+
+      // S07 — Cancelled (when no previous results existed)
+      if (f.uiState === 'S07' && !f.cancelHadPrev) {
+        body.innerHTML = `<div class="fte-state-box">
+          <h3>${esc(t.cancelTitleEmpty)}</h3>
+          <p>${esc(t.cancelBodyEmpty)}</p>
+          <div class="fte-state-actions">
+            <button type="button" class="btn btn--sm btn--primary" id="fte-retry-cancel">${esc(t.searchAgain)}</button>
+          </div>
+        </div>`;
+        $('fte-retry-cancel').onclick = () => runCrossLaunchSearch();
+        foot.innerHTML = `<span></span><span class="fte-kbd-hints">${esc(t.footerKbd)}</span>`;
+        return;
+      }
+
+      // S08 — Timeout
+      if (f.uiState === 'S08') {
+        body.innerHTML = `<div class="fte-state-box warn" role="alert" tabindex="-1">
+          <h3>${esc(t.timeoutTitle)}</h3>
+          <p>${esc(t.timeoutBody)}</p>
+          <div class="fte-state-actions">
+            <button type="button" class="btn btn--sm btn--primary" id="fte-narrow7">${esc(t.narrow7)}</button>
+            <button type="button" class="btn btn--sm" id="fte-retry-to">${esc(t.retry)}</button>
+            <button type="button" class="btn btn--sm" id="fte-to-rp">${esc(t.openRpBtn)} ↗</button>
+          </div>
+        </div>`;
+        $('fte-narrow7').onclick = () => { d.timeRange = '7d'; renderFteModal(); runCrossLaunchSearch(); };
+        $('fte-retry-to').onclick = () => runCrossLaunchSearch();
+        $('fte-to-rp').onclick = () => showToast(t.rpMockToast);
+        return;
+      }
+
+      // S09 — API Error
+      if (f.uiState === 'S09') {
+        body.innerHTML = `<div class="fte-state-box danger" role="alert" tabindex="-1">
+          <h3>${esc(t.errTitle)}</h3>
+          <p>${esc(t.errBody)}</p>
+          <div class="fte-state-actions">
+            <button type="button" class="btn btn--sm btn--primary" id="fte-retry-err">${esc(t.retry)}</button>
+            <button type="button" class="btn btn--sm" id="fte-err-rp">${esc(t.openRpBtn)} ↗</button>
+          </div>
+        </div>`;
+        $('fte-retry-err').onclick = () => runCrossLaunchSearch();
+        $('fte-err-rp').onclick = () => showToast(t.rpMockToast);
+        return;
+      }
+
+      // S10a — 401 Session Expired / S10b — 403 Role Denied
+      if (f.uiState === 'S10a' || f.uiState === 'S10b') {
+        const is401 = f.uiState === 'S10a';
+        body.innerHTML = `<div class="fte-state-box danger" role="alert" tabindex="-1">
+          <h3>${esc(is401 ? t.auth401Title : t.auth403Title)}</h3>
+          <p>${esc(is401 ? t.auth401Body : t.auth403Body(state.project))}</p>
+          <div class="fte-state-actions">
+            <button type="button" class="btn btn--sm btn--primary" id="fte-auth-cta">${esc(is401 ? t.signIn : t.openRpBtn + ' ↗')}</button>
+            <button type="button" class="btn btn--sm" id="fte-auth-close">${esc(t.close)}</button>
+          </div>
+        </div>`;
+        $('fte-auth-cta').onclick = () => showToast(t.rpMockToast);
+        $('fte-auth-close').onclick = closeFteModal;
+        return;
+      }
+
+      // S13 — Unsupported Filter Combination
+      if (f.uiState === 'S13') {
+        body.innerHTML = `<div class="fte-state-box warn" role="alert" tabindex="-1">
+          <h3>${esc(t.unsupTitle)}</h3>
+          <p>${esc(t.unsupBody)}</p>
+          <div class="fte-state-actions">
+            <button type="button" class="btn btn--sm btn--primary" id="fte-rm-conflict">${esc(t.removeConflict)}</button>
+          </div>
+        </div>`;
+        $('fte-rm-conflict').onclick = () => { d.itemAttrs = {}; renderFteModal(); runCrossLaunchSearch(); };
+        return;
+      }
+
+      // Results Table States: S03, S05, S07 (with prev results), S11 (truncated), S12 (unknown total), S14 (deleted target notice)
+      let banners = '';
+      if (f.uiState === 'S07' && f.cancelHadPrev) {
+        banners += `<div class="pj-notice info fte-banner-pinned" role="status"><span>${esc(t.cancelBannerPrev)}</span><button type="button" class="text-button" id="fte-rerun-b">${esc(t.searchAgain)}</button></div>`;
+      }
+      if (f.uiState === 'S11') {
+        banners += `<div class="pj-notice fte-banner-pinned" role="status"><span>${t.truncBanner(50, 184)}</span><button type="button" class="text-button" id="fte-trunc-rp">${esc(t.openRpBtn)} ↗</button></div>`;
+      }
+      if (f.uiState === 'S12') {
+        banners += `<div class="pj-notice info fte-banner-pinned" role="status"><span>${esc(t.unknownBanner)}</span></div>`;
+      }
+      if (f.deletedNoticeItem) {
+        banners += `<div class="pj-notice danger fte-banner-pinned" role="alert"><span>${esc(t.deletedBanner(f.deletedNoticeItem.itemId, f.deletedNoticeItem.launchId))}</span><button type="button" class="btn btn--sm" id="fte-del-rerun">${esc(t.rerun)}</button></div>`;
+      }
+
+      const isUnknown = f.uiState === 'S12';
+      const total = f.items.length;
+      const totalPages = Math.max(1, Math.ceil(total / f.pageSize));
+      if (f.page > totalPages) f.page = totalPages;
+      const offset = (f.page - 1) * f.pageSize;
+      const slice = f.items.slice(offset, offset + f.pageSize);
+      const hasMore = f.page < totalPages;
+
+      cov.innerHTML = banners + `<div class="fte-summary-bar">
+        <div class="fte-summary-left">
+          <span class="num">${isUnknown ? t.summaryUnknown(f.launchesChecked, rangeLabel(d.timeRange)) : t.summaryExact(total, f.launchesChecked, rangeLabel(d.timeRange))}</span>
+          ${f.uiState === 'S11' ? `<span class="pj-scope-tag" style="color:var(--attention);border-color:var(--amber-border);background:var(--attention-bg);">${state.locale === 'zh-CN' ? '部分范围' : state.locale === 'zh-TW' ? '部分範圍' : 'partial scope'}</span>` : ''}
+          ${f.fetchedAt ? `<span style="color:var(--ink-3);">· ${esc(t.cachedAt(f.fetchedAt))}</span><button type="button" class="text-button" id="fte-refresh-btn">${esc(t.refresh)}</button>` : ''}
+        </div>
+        <select class="pj-ctx-select" id="fte-sort-sel" aria-label="Sort results" style="height:24px;font-size:11px;">
+          <option value="recent"${f.sort==='recent'?' selected':''}>${esc(t.sortRecent)}</option>
+          <option value="oldest"${f.sort==='oldest'?' selected':''}>${esc(t.sortOldest)}</option>
+          <option value="dur"${f.sort==='dur'?' selected':''}>${esc(t.sortDur)}</option>
+          <option value="name"${f.sort==='name'?' selected':''}>${esc(t.sortName)}</option>
+        </select>
+      </div>`;
+      if ($('fte-rerun-b')) $('fte-rerun-b').onclick = () => runCrossLaunchSearch();
+      if ($('fte-trunc-rp')) $('fte-trunc-rp').onclick = () => showToast(t.rpMockToast);
+      if ($('fte-del-rerun')) $('fte-del-rerun').onclick = () => { f.deletedNoticeItem = null; runCrossLaunchSearch(); };
+      if ($('fte-refresh-btn')) $('fte-refresh-btn').onclick = () => runCrossLaunchSearch({ keepPage: true });
+      $('fte-sort-sel').onchange = (e) => {
+        f.sort = e.target.value;
+        f.items = sortExecutions(f.items, f.sort);
+        f.page = 1;
+        renderFteBodyAndFooter();
+      };
+
+      const rowsHtml = slice.map((r) => {
+        const key = `${r.project}:${r.launchId}:${r.itemId}`;
+        const expanded = f.expandedKeys.has(key);
+        const isLast = f.lastInspectedKey === key;
+        const isUnavail = f.unavailableKeys.has(key);
+        const isLong = r.name.length > 90;
+        const laEntries = Object.entries(r.launchAttrs || {});
+        const iaEntries = Object.entries(r.itemAttrs || {});
+        const showExpBtn = isLong || Boolean(r.rawName) || laEntries.length > 3 || iaEntries.length > 0 || Boolean(r.errorExcerpt);
+
+        const attrPreview = laEntries.slice(0, 3).map(([k, v]) => `<span class="pj-attr-chip launch-tone"><em>${esc(k)}:</em>${esc(v)}</span>`).join('')
+          + (laEntries.length > 3 ? `<span class="pj-attr-chip">+${laEntries.length - 3}</span>` : '');
+
+        return `
+          <tr class="clickable${isLast ? ' selected' : ''}${isUnavail ? ' is-unavailable' : ''}" tabindex="0" data-rk="${esc(key)}">
+            <td>
+              <div class="pj-case-display fte-scen-name${isLong ? ' is-clamped' : ''}" title="${esc(r.name)}">${esc(r.name)}${r.paramsLabel ? ` <span class="mono" style="color:var(--ink-3);font-weight:480;">[${esc(r.paramsLabel)}]</span>` : ''}</div>
+              <div class="fte-case-sub">
+                <span class="mono">${r.testCaseId ? esc(r.testCaseId) : `<em>${esc(t.noTcId)}</em>`}</span>
+                <span class="mono" style="color:var(--ink-4);">#${r.itemId}</span>
+                ${r.repeatInLaunch ? `<span class="pj-pill ambiguous" style="font-size:9.5px;padding:0 5px;">${esc(t.repeatLaunch)}</span>` : ''}
+                ${isLast ? `<span class="pj-scope-tag" style="color:var(--accent);border-color:var(--wash-border);background:var(--wash);font-size:9.5px;padding:0 5px;">${esc(t.lastViewed)}</span>` : ''}
+                ${isUnavail ? `<span class="pj-pill missing" style="font-size:9.5px;padding:0 5px;">${esc(t.unavailableTag)}</span>` : ''}
+                ${showExpBtn ? `<button type="button" class="fte-detail-toggle" data-exp="${esc(key)}" aria-expanded="${expanded}">${esc(expanded ? t.hideDetails : t.showDetails)}</button>` : ''}
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                <span class="pj-pill ${r.status.toLowerCase()}">${esc(statusLabel(r.status))}</span>
+                ${r.status === 'FAILED' && r.defect ? `<span class="pj-def-tag ${r.defect.typeRef}" title="${esc(r.defect.longName)}">${esc(r.defect.shortName)}</span>` : ''}
+              </div>
+            </td>
+            <td>
+              <div class="fte-launch-name" title="#${r.launchId} · ${esc(r.launchName)}"><span class="mono" style="color:var(--ink-3);">#${r.launchId}</span> ${esc(r.launchName)}</div>
+              <div class="fte-launch-attrs">
+                ${r.exclusionTag ? `<span class="pj-scope-tag excluded">${esc(r.exclusionTag)}</span>` : ''}
+                ${attrPreview}
+              </div>
+            </td>
+            <td class="num" style="font-size:11px;color:var(--ink-2);white-space:nowrap;" title="${esc(r.startTime)}">${esc(fmtDate(r.startTime))}</td>
+            <td class="num-col num mono" style="font-size:11.5px;">
+              <div>${fmtDur(r.durationMs)}</div>
+              ${r.attemptCount > 1 ? `<div style="font-size:10px;color:var(--attention);font-weight:600;">${esc(t.attShort(r.attemptCount))}</div>` : ''}
+            </td>
+            <td class="num-col">
+              <div class="fte-act-cell">
+                ${r.qualified
+                  ? `<button type="button" class="btn btn--sm" data-inspect="${esc(key)}"${isUnavail ? ' disabled' : ''}>${esc(t.inspectBtn)}</button>
+                     <a class="pj-rp-mini" href="#rp-${r.launchId}-${r.itemId}" data-rp-link="1" title="${esc(t.openRpBtn)}">RP↗</a>`
+                  : `<a class="btn btn--sm" href="#rp-${r.launchId}-${r.itemId}" data-rp-link="1" title="${esc(r.exclusionTag)}">${esc(t.openRpBtn)} ↗</a>`}
+              </div>
+            </td>
+          </tr>
+          ${expanded ? `<tr class="fte-detail-row"><td colspan="6">
+            <div class="fte-detail-full-name">${esc(r.name)}</div>
+            ${r.rawName ? `<div class="mono" style="font-size:10.5px;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere;">Raw RP name: ${esc(r.rawName)}</div>` : ''}
+            <div class="mono" style="font-size:10.5px;color:var(--ink-2);margin-top:4px;">Identity: project=${esc(r.project)} · launchId=#${r.launchId} · itemId=#${r.itemId} · testCaseId=${esc(r.testCaseId || 'null')} · ${esc(r.suitePath)}</div>
+            <div class="fte-detail-grid">
+              <div><div class="pj-eyebrow muted" style="margin-bottom:4px;">Launch attributes</div><div style="display:flex;flex-wrap:wrap;gap:4px;">${laEntries.length ? laEntries.map(([k,v]) => `<span class="pj-attr-chip launch-tone"><em>${esc(k)}:</em>${esc(v)}</span>`).join('') : '<span style="color:var(--ink-3);">None</span>'}</div></div>
+              <div><div class="pj-eyebrow muted" style="margin-bottom:4px;">Test item attributes</div><div style="display:flex;flex-wrap:wrap;gap:4px;">${iaEntries.length ? iaEntries.map(([k,v]) => `<span class="pj-attr-chip"><em>${esc(k)}:</em>${esc(v)}</span>`).join('') : '<span style="color:var(--ink-3);">None</span>'}</div></div>
+            </div>
+            ${r.errorExcerpt ? `<div class="fte-detail-err">${esc(r.errorExcerpt)}</div>` : ''}
+          </td></tr>` : ''}
+        `;
+      }).join('');
+
+      body.innerHTML = `<table class="pj-data-table fte-table" aria-label="Cross-launch execution search results">
+        <colgroup><col class="c-scen"/><col class="c-stat"/><col class="c-lnch"/><col class="c-time"/><col class="c-dur"/><col class="c-act"/></colgroup>
+        <thead><tr>
+          <th>${esc(t.colScen)}</th>
+          <th>${esc(t.colStat)}</th>
+          <th>${esc(t.colLaunch)}</th>
+          <th>${esc(t.colTime)}</th>
+          <th class="num-col">${esc(t.colDur)}</th>
+          <th class="num-col">${esc(t.colAct)}</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+
+      // Bind row interactions + keyboard ArrowUp/ArrowDown/Home/End/Enter
+      const rowEls = Array.from(body.querySelectorAll('tbody tr[data-rk]'));
+      rowEls.forEach((tr, idx) => {
+        const key = tr.dataset.rk;
+        const item = slice.find((x) => `${x.project}:${x.launchId}:${x.itemId}` === key);
+        tr.onclick = (e) => {
+          if (e.target.closest('button, a')) return;
+          if (item && item.qualified && !f.unavailableKeys.has(key)) handleInspectExecution(item);
+          else if (item && !item.qualified) showToast(t.rpMockToast);
+        };
+        tr.onkeydown = (e) => {
+          if (e.key === 'ArrowDown' && idx < rowEls.length - 1) { e.preventDefault(); rowEls[idx + 1].focus(); }
+          else if (e.key === 'ArrowUp' && idx > 0) { e.preventDefault(); rowEls[idx - 1].focus(); }
+          else if (e.key === 'Home') { e.preventDefault(); rowEls[0].focus(); }
+          else if (e.key === 'End') { e.preventDefault(); rowEls[rowEls.length - 1].focus(); }
+          else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (item && item.qualified && !f.unavailableKeys.has(key)) handleInspectExecution(item);
+            else showToast(t.rpMockToast);
+          }
+        };
+      });
+      body.querySelectorAll('[data-exp]').forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const k = b.dataset.exp;
+          if (f.expandedKeys.has(k)) f.expandedKeys.delete(k); else f.expandedKeys.add(k);
+          renderFteBodyAndFooter();
+        };
+      });
+      body.querySelectorAll('[data-inspect]').forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const item = slice.find((x) => `${x.project}:${x.launchId}:${x.itemId}` === b.dataset.inspect);
+          if (item) handleInspectExecution(item);
+        };
+      });
+      body.querySelectorAll('[data-rp-link]').forEach((a) => {
+        a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); showToast(t.rpMockToast); };
+      });
+
+      // Server-backed Pagination Footer (supports honest unknown total S12!)
+      const startIdx = offset + 1;
+      const endIdx = offset + slice.length;
+      foot.innerHTML = `
+        <span class="num">${esc(isUnknown ? t.pgRangeUnk(startIdx, endIdx, hasMore) : t.pgRange(startIdx, endIdx, total))}</span>
+        <div class="fte-pg-controls">
+          <span class="fte-kbd-hints">${esc(t.footerKbd)}</span>
+          <label style="display:inline-flex;align-items:center;gap:5px;">
+            <span>${esc(t.rowsPerPage)}</span>
+            <select class="pj-ctx-select" id="fte-pg-size" style="height:24px;font-size:11px;padding-right:20px;">
+              ${[25, 50, 100].map((sz) => `<option value="${sz}"${sz === f.pageSize ? ' selected' : ''}>${sz}</option>`).join('')}
+            </select>
+          </label>
+          ${totalPages > 1 || isUnknown ? `<div class="fte-pg-nav">
+            <button type="button" class="btn btn--sm" id="fte-pg-prev"${f.page <= 1 ? ' disabled' : ''}>${esc(t.prev)}</button>
+            <span class="num" style="font-weight:580;color:var(--ink);padding:0 3px;" aria-live="polite">${esc(isUnknown ? t.pgNum(f.page) : t.pgOf(f.page, totalPages))}</span>
+            <button type="button" class="btn btn--sm" id="fte-pg-next"${!hasMore ? ' disabled' : ''}>${esc(t.next)}</button>
+          </div>` : ''}
+        </div>
+      `;
+      $('fte-pg-size').onchange = (e) => { f.pageSize = Number(e.target.value); f.page = 1; renderFteBodyAndFooter(); };
+      if ($('fte-pg-prev')) $('fte-pg-prev').onclick = () => { f.page = Math.max(1, f.page - 1); $('fte-results-scroll').scrollTop = 0; renderFteBodyAndFooter(); };
+      if ($('fte-pg-next')) $('fte-pg-next').onclick = () => { f.page = Math.min(totalPages, f.page + 1); $('fte-results-scroll').scrollTop = 0; renderFteBodyAndFooter(); };
+    }
+
+    /* =====================================================================
+     * 6. DIAGNOSTIC NAVIGATION (UX-05) & RETURN TO SEARCH (UX-06)
+     * ===================================================================== */
+    function handleInspectExecution(item) {
+      const f = state.fte;
+      const key = `${item.project}:${item.launchId}:${item.itemId}`;
+      // State S14 — Target execution deleted / 404
+      if (item.deletedSim) {
+        f.unavailableKeys.add(key);
+        f.deletedNoticeItem = item;
+        renderFteBodyAndFooter();
+        return;
+      }
+      // Capture ephemeral UX-06 snapshot (in-memory only!)
+      f.lastInspectedKey = key;
+      state.returnSnap = {
+        project: state.project,
+        page: f.page,
+        scrollTop: $('fte-results-scroll').scrollTop,
+        lastKey: key,
+      };
+      // Close modal cleanly and navigate Project Dashboard context
+      const dlg = $('fte-modal');
+      if (dlg.open) dlg.close();
+      const prevScope = state.scopeId;
+      if (item.scopeId) state.scopeId = item.scopeId;
+      state.anchorLaunchId = item.launchId;
+      // Preserve honest presentation for PASSED/SKIPPED items (never hide behind failed-only filter!)
+      state.localPool = item.status === 'FAILED' ? 'failed' : 'all';
+      renderDashboard();
+      const scopeObj = PROJECTS[state.project].scopes.find((s) => s.id === state.scopeId);
+      showToast(I18N[state.locale].navToast(item.itemId, item.launchId, scopeObj ? scopeObj.label : state.scopeId));
+      openInspector(item, true);
+    }
+
+    function restoreFromSnapshot() {
+      if (!state.returnSnap || state.returnSnap.project !== state.project) return;
+      const insp = $('insp-drawer');
+      if (insp.open) insp.close();
+      state.inspItem = null;
+      const dlg = $('fte-modal');
+      state.fte.page = state.returnSnap.page;
+      renderFteModal();
+      if (!dlg.open) dlg.showModal();
+      requestAnimationFrame(() => {
+        $('fte-results-scroll').scrollTop = state.returnSnap.scrollTop || 0;
+        const targetRow = dlg.querySelector(`tr[data-rk="${CSS.escape(state.returnSnap.lastKey)}"]`);
+        if (targetRow) targetRow.focus({ preventScroll: true });
+      });
+    }
+
+    function openInspector(item, fromSearch) {
+      const t = I18N[state.locale];
+      state.inspItem = item;
+      state.inspFromSearch = fromSearch;
+      $('insp-eyebrow').textContent = `TEST ITEM EVIDENCE · LAUNCH #${item.launchId}`;
+      $('insp-title').textContent = item.name;
+      $('lbl-back-search').textContent = t.backSearch;
+      $('lbl-insp-close').textContent = t.close;
+      $('insp-back-search').style.display = fromSearch ? '' : 'none';
+      $('insp-meta-chips').innerHTML = `
+        <span class="pj-attr-chip mono"><em>itemId:</em>#${item.itemId}</span>
+        <span class="pj-attr-chip mono"><em>testCaseId:</em>${item.testCaseId ? esc(item.testCaseId) : esc(t.noTcId)}</span>
+      `;
+      const isNeutral = item.status === 'PASSED' || item.status === 'SKIPPED';
+      const laHtml = Object.entries(item.launchAttrs || {}).map(([k,v]) => `<span class="pj-attr-chip launch-tone"><em>Launch · ${esc(k)}:</em>${esc(v)}</span>`).join('');
+      const iaHtml = Object.entries(item.itemAttrs || {}).map(([k,v]) => `<span class="pj-attr-chip"><em>${esc(k)}:</em>${esc(v)}</span>`).join('');
+      $('insp-body').innerHTML = `
+        ${fromSearch ? `<div class="pj-notice info" style="padding:6px 10px;font-size:11.5px;"><span>${esc(t.inspFromSearch(item.launchId))}</span></div>` : ''}
+        ${isNeutral ? `<div class="pj-drawer-box wash" style="font-size:11.5px;color:var(--accent);">${t.inspNeutralNote(esc(statusLabel(item.status)))}</div>` : ''}
+        <div class="pj-drawer-box ${isNeutral ? '' : 'warn'}">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="pj-pill ${item.status.toLowerCase()}">${esc(statusLabel(item.status))}</span>
+            ${item.status === 'FAILED' && item.defect ? `<span class="pj-def-tag ${item.defect.typeRef}">${esc(item.defect.shortName)} · ${esc(item.defect.longName)}</span>` : ''}
+            ${item.attemptCount > 1 ? `<span class="pj-scope-tag">${esc(t.attShort(item.attemptCount))}</span>` : ''}
+          </div>
+          <div class="pj-kv-grid num">
+            <div class="pj-kv"><span>Launch</span><strong class="mono">#${item.launchId}</strong></div>
+            <div class="pj-kv"><span>Duration</span><strong class="mono">${fmtDur(item.durationMs)}</strong></div>
+            <div class="pj-kv"><span>Attempts</span><strong class="mono">${item.attemptCount || 1}</strong></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${laHtml}${iaHtml}${item.suitePath ? `<span class="pj-attr-chip"><em>Suite:</em>${esc(item.suitePath)}</span>` : ''}</div>
+        <div>
+          <span class="pj-eyebrow muted" style="display:block;margin-bottom:5px;">${esc(t.inspLogs)}</span>
+          <div class="pj-log-box">${item.logs ? esc(item.logs).replace(/\[ERROR\]/g,'<span class="pj-log-lvl err">[ERROR]</span>').replace(/\[INFO\]/g,'<span class="pj-log-lvl info">[INFO]</span>') : esc(t.inspNoLogs)}</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn btn--primary" id="insp-open-rp">${esc(t.openRpBtn)} ↗</button>
+          ${fromSearch ? `<button type="button" class="btn" id="insp-back-foot">← ${esc(t.backSearch)}</button>` : ''}
+        </div>
+      `;
+      $('insp-open-rp').onclick = () => showToast(t.rpMockToast);
+      if ($('insp-back-foot')) $('insp-back-foot').onclick = restoreFromSnapshot;
+      const dlg = $('insp-drawer');
+      if (!dlg.open) dlg.showModal();
+      setTimeout(() => $('insp-title').focus({ preventScroll: true }), 15);
+    }
+
+    /* =====================================================================
+     * 7. JOURNEY PRESETS & 16-STATE SIMULATOR
+     * ===================================================================== */
+    function runJourney(id) {
+      if (id === 'ux08') {
+        switchProject('nick_personal');
+        openFteModal({ blank: true });
+        state.fte.advOpen = true;
+        state.fte.draft.q = 'OAuth';
+        renderFteModal();
+        runCrossLaunchSearch({ delayMs: 180 });
+        return;
+      }
+      if (state.project !== 'clearing') switchProject('clearing');
+      openFteModal({ blank: true });
+      const d = state.fte.draft;
+      if (id === 'ux01') { d.q = 'Verify position adjustment'; runCrossLaunchSearch({ delayMs: 220 }); }
+      if (id === 'ux02') { d.status = 'FAILED'; d.timeRange = '7d'; d.launchAttrs = { env: 'uat' }; state.fte.advOpen = true; renderFteModal(); runCrossLaunchSearch({ delayMs: 220 }); }
+      if (id === 'ux03') { d.field = 'testCaseId'; d.q = 'TC-SET-0412'; d.launchAttrs = { cycle_id: '20261204-001' }; state.fte.advOpen = false; renderFteModal(); runCrossLaunchSearch({ delayMs: 220 }); }
+      if (id === 'ux04') { d.status = 'FAILED'; d.launchAttrs = { cycle_id: '20261204-001' }; state.fte.advOpen = true; renderFteModal(); runCrossLaunchSearch({ delayMs: 220 }); }
+      if (id === 'ux09') { d.includeExcluded = true; d.launchName = 'debug'; state.fte.advOpen = true; renderFteModal(); runCrossLaunchSearch({ delayMs: 180 }); }
+      if (id === 'ux10') { d.timeRange = '90d'; d.q = ''; d.status = ''; state.fte.pageSize = 25; renderFteModal(); runCrossLaunchSearch({ delayMs: 240 }); }
+    }
+
+    function triggerSimState(s) {
+      if (!$('fte-modal').open) openFteModal();
+      abortInFlight();
+      const f = state.fte;
+      if (s === 'S01') { state.fte = createEmptyFte(); renderFteModal(); return; }
+      if (s === 'S02') { runCrossLaunchSearch({ stayLoading: true }); return; }
+      if (s === 'S06') { runCrossLaunchSearch({ stayLoading: true, forceSlow: true }); return; }
+      if (s === 'S04') { f.draft.q = 'nonexistent_scenario_xyz'; f.items = []; f.launchesChecked = 42; f.uiState = 'S04'; f.submittedSig = draftSig(f.draft); renderFteModal(); return; }
+      if (s === 'S07') { f.cancelHadPrev = f.items.length > 0; f.uiState = 'S07'; renderFteModal(); return; }
+      if (['S08','S09','S10a','S10b','S13'].includes(s)) {
+        if (s === 'S10a' || s === 'S10b') { f.items = []; state.returnSnap = null; renderDashboard(); }
+        f.uiState = s; renderFteModal(); return;
+      }
+      // Result-based states
+      f.draft.q = ''; f.draft.status = ''; f.draft.launchName = ''; f.draft.launchAttrs = {}; f.draft.itemAttrs = {}; f.draft.defects = [];
+      f.draft.timeRange = (s === 'S05' || s === 'S11' || s === 'S12') ? '90d' : '14d';
+      const matched = sortExecutions(filterMockExecutions(f.draft, state.project), f.sort);
+      f.items = s === 'S03' ? matched.slice(0, 18) : matched;
+      f.launchesChecked = s === 'S11' ? 50 : 42;
+      f.fetchedAt = fmtTimeNow();
+      f.submittedSig = draftSig(f.draft);
+      f.page = 1; f.pageSize = 25;
+      f.deletedNoticeItem = null;
+      if (s === 'S14') {
+        const delRow = ALL_EXECUTIONS.find((x) => x.deletedSim);
+        if (delRow) {
+          f.items = [delRow, ...matched.filter((x) => x.itemId !== delRow.itemId).slice(0, 10)];
+          f.unavailableKeys.add(`${delRow.project}:${delRow.launchId}:${delRow.itemId}`);
+          f.deletedNoticeItem = delRow;
+        }
+        f.uiState = 'S03';
+      } else {
+        f.uiState = s;
+      }
+      renderFteModal();
+    }
+
+    function switchProject(nextProj) {
+      if (nextProj === state.project) return;
+      abortInFlight();
+      state.project = nextProj;
+      state.scopeId = PROJECTS[nextProj].scopes[0].id;
+      state.anchorLaunchId = null;
+      state.sharedQ = '';
+      state.sharedComp = [];
+      state.localPool = 'failed';
+      // PD-DI-31: Wipe all cross-launch search state & return snapshot on project switch!
+      state.fte = createEmptyFte();
+      state.returnSnap = null;
+      state.baselineCtxKey = ctxSignature();
+      renderDashboard();
+      if ($('fte-modal').open) renderFteModal();
+    }
+
+    /* =====================================================================
+     * 8. EVENT WIRING (FR-06 non-swallowing popovers, zero-conflict keys)
+     * ===================================================================== */
+    function openHandoffPopover() { $('fte-handoff-pop').classList.add('open'); }
+    function closeHandoffPopover() { $('fte-handoff-pop').classList.remove('open'); }
+
+    // Non-swallowing outside-click dismissal (matches ProjectChrome.tsx FR-06!)
+    document.addEventListener('click', (ev) => {
+      const target = ev.target instanceof Node ? ev.target : null;
+      if (target && !$('search-anchor').contains(target)) closeHandoffPopover();
+      if (target && !$('view-popover-wrap').contains(target)) {
+        $('view-popover-panel').classList.remove('open');
+        $('view-settings-btn').setAttribute('aria-expanded', 'false');
+      }
+    }, false);
+
+    // Local search `#pj-global-search` — instant synchronous filtering + Shift+Enter escalation!
+    const locInp = $('pj-global-search');
+    locInp.addEventListener('focus', openHandoffPopover);
+    locInp.addEventListener('input', (e) => {
+      state.sharedQ = e.target.value;
+      renderDashboard();
+      openHandoffPopover();
+    });
+    locInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Shift') return;
+      if (e.key === 'Enter' && e.shiftKey) {
+        e.preventDefault();
+        const q = state.sharedQ.trim();
+        openFteModal(q ? { seedQuery: q, autoRun: true } : { blank: false });
+      } else if (e.key === 'ArrowDown' && $('fte-handoff-pop').classList.contains('open')) {
+        e.preventDefault();
+        $('handoff-primary-btn').focus();
+      } else if (e.key === 'Escape') {
+        closeHandoffPopover();
+      }
+    });
+    $('handoff-primary-btn').onclick = () => {
+      const q = state.sharedQ.trim();
+      openFteModal(q ? { seedQuery: q, autoRun: true } : { blank: false });
+    };
+    $('handoff-blank-btn').onclick = () => openFteModal({ blank: true });
+    $('fte-split-trigger').onclick = () => openFteModal({ blank: false });
+    $('btn-quick-open').onclick = () => openFteModal({ blank: false });
+
+    // Global keyboard shortcuts: `/` strictly local, `Alt+Shift+F` optional direct global launcher
+    window.addEventListener('keydown', (e) => {
+      const modalOpen = $('fte-modal').open || $('insp-drawer').open;
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      const inField = /input|textarea|select/i.test(el?.tagName ?? '');
+      if (e.key === '/' && !modalOpen && !inField) {
+        e.preventDefault();
+        locInp.focus();
+      } else if (e.altKey && e.shiftKey && e.code === 'KeyF' && !modalOpen && !inField) {
+        e.preventDefault();
+        openFteModal({ blank: false });
+      }
+    });
+
+    // Modal native dialog cancel (Escape) & backdrop dismiss
+    const fteDlg = $('fte-modal');
+    fteDlg.addEventListener('cancel', (e) => { e.preventDefault(); closeFteModal(); });
+    fteDlg.addEventListener('click', (e) => { if (e.target === fteDlg) closeFteModal(); });
+    $('fte-close-btn').onclick = closeFteModal;
+    $('fte-reset-btn').onclick = () => { abortInFlight(); state.fte = createEmptyFte(); renderFteModal(); $('fte-query-input').focus(); };
+
+    // Modal form submit & input sync
+    $('fte-form').addEventListener('submit', (e) => { e.preventDefault(); runCrossLaunchSearch(); });
+    $('fte-field-sel').onchange = (e) => { state.fte.draft.field = e.target.value; renderFteModal(); };
+    $('fte-query-input').oninput = (e) => { state.fte.draft.q = e.target.value; $('fte-input-clear').style.display = e.target.value ? '' : 'none'; renderFteChips(); };
+    $('fte-input-clear').onclick = () => { state.fte.draft.q = ''; renderFteModal(); $('fte-query-input').focus(); };
+    $('fte-status-sel').onchange = (e) => { state.fte.draft.status = e.target.value; renderFteModal(); };
+    $('fte-time-sel').onchange = (e) => { state.fte.draft.timeRange = e.target.value; renderFteModal(); };
+    $('fte-copied-dismiss').onclick = () => { state.fte.copiedFromLocal = false; renderFteModal(); };
+    $('fte-adv-toggle').onclick = () => { state.fte.advOpen = !state.fte.advOpen; renderFteModal(); };
+    $('fte-collapse-adv').onclick = () => { state.fte.advOpen = false; renderFteModal(); };
+    $('fte-include-excl').onchange = (e) => { state.fte.draft.includeExcluded = e.target.checked; renderFteChips(); };
+    $('fte-retries-only').onchange = (e) => { state.fte.draft.retriesOnly = e.target.checked; renderFteChips(); };
+    $('fte-clear-adv').onclick = () => {
+      const d = state.fte.draft;
+      d.launchName = ''; d.launchAttrs = {}; d.itemAttrs = {}; d.defects = []; d.includeExcluded = true; d.retriesOnly = false;
+      renderFteModal();
+    };
+    $('fte-la-add').onclick = () => {
+      const k = $('fte-la-key').value.trim(), v = $('fte-la-val').value.trim();
+      if (!k || !v) return;
+      state.fte.draft.launchAttrs[k] = v;
+      $('fte-la-key').value = ''; $('fte-la-val').value = '';
+      renderFteModal();
+    };
+    $('fte-ia-add').onclick = () => {
+      const k = $('fte-ia-key').value.trim(), v = $('fte-ia-val').value.trim();
+      if (!k || !v) return;
+      state.fte.draft.itemAttrs[k] = v;
+      $('fte-ia-key').value = ''; $('fte-ia-val').value = '';
+      renderFteModal();
+    };
+
+    // Inspector close & UX-06 back to search
+    const inspDlg = $('insp-drawer');
+    const closeInsp = () => { if (inspDlg.open) inspDlg.close(); state.inspItem = null; renderDashboard(); };
+    inspDlg.addEventListener('cancel', (e) => { e.preventDefault(); closeInsp(); });
+    inspDlg.addEventListener('click', (e) => { if (e.target === inspDlg) closeInsp(); });
+    $('insp-close-btn').onclick = closeInsp;
+    $('insp-back-search').onclick = restoreFromSnapshot;
+
+    // Chrome controls
+    $('project-select').onchange = (e) => switchProject(e.target.value);
+    $('scope-select').onchange = (e) => { state.scopeId = e.target.value; state.anchorLaunchId = null; state.baselineCtxKey = ctxSignature(); renderDashboard(); };
+    $('window-select').onchange = (e) => { state.windowOpt = e.target.value; state.baselineCtxKey = ctxSignature(); renderDashboard(); };
+    $('groupby-select').onchange = (e) => { state.groupBy = e.target.value; state.baselineCtxKey = ctxSignature(); renderDashboard(); };
+    document.querySelectorAll('.pj-mode-tab').forEach((b) => {
+      b.onclick = () => { state.mode = b.dataset.mode; state.baselineCtxKey = ctxSignature(); renderDashboard(); };
+    });
+    document.querySelectorAll('[data-fpool]').forEach((b) => {
+      b.onclick = () => { state.localPool = b.dataset.fpool; renderDashboard(); };
+    });
+
+    // View Settings density popover
+    $('view-settings-btn').onclick = () => {
+      const open = $('view-popover-panel').classList.toggle('open');
+      $('view-settings-btn').setAttribute('aria-expanded', String(open));
+    };
+    document.querySelectorAll('.pj-density-card').forEach((c) => {
+      c.onclick = () => { state.density = c.dataset.density; renderDashboard(); if (fteDlg.open) renderFteBodyAndFooter(); };
+    });
+
+    // Locale & Theme toggle (single-step .theme-switching from route.ts!)
+    $('locale-select').onchange = (e) => {
+      state.locale = e.target.value;
+      renderDashboard();
+      if (fteDlg.open) renderFteModal();
+      if (inspDlg.open && state.inspItem) openInspector(state.inspItem, state.inspFromSearch);
+    };
+    $('theme-toggle').onclick = () => {
+      const html = document.documentElement;
+      html.classList.add('theme-switching');
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = state.theme;
+      $('theme-ico').innerHTML = state.theme === 'dark'
+        ? '<circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>'
+        : '<path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z"/>';
+      setTimeout(() => html.classList.remove('theme-switching'), 60);
+    };
+
+    // Simulator drawer toggles
+    $('btn-toggle-sim').onclick = () => {
+      const open = $('proto-sim-strip').classList.toggle('open');
+      $('btn-toggle-sim').setAttribute('aria-expanded', String(open));
+    };
+    document.querySelectorAll('[data-journey]').forEach((b) => { b.onclick = () => runJourney(b.dataset.journey); });
+    document.querySelectorAll('[data-sim]').forEach((b) => { b.onclick = () => triggerSimState(b.dataset.sim); });
+
+    // Initial boot
+    state.baselineCtxKey = ctxSignature();
+    renderDashboard();
+  </script>
+</body>
+</html>

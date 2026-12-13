@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/portfolio/api/projects/clearing/overview",
+    "authenticated": false
+  },
+  "response": {
+    "status": 401,
+    "elapsedMs": 4.7,
+    "bytes": 60,
+    "body": {
+      "error": "unauthorized",
+      "message": "Bearer session required"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Repeatable Performance & Correctness POC — Python Dependencies
+#
+# Zero external dependencies required.
+# All scripts under scripts/ (`seed_poc.py`, `bench_poc.py`, `cleanup_poc.py`)
+# run on stock macOS / Linux Python 3.9+ standard library (`http.client`, `json`,
+# `threading`, `concurrent.futures`, `statistics`, `argparse`, `urllib.parse`).
+#
+# Why `http.client.HTTPConnection` instead of `requests` / `urllib.request`:
+# - Avoids macOS system HTTP proxy interference on `*.localhost` origins.
+# - Provides persistent thread-local HTTP/1.1 keep-alive connections for fast,
+#   deterministic seeding and latency benchmarking.

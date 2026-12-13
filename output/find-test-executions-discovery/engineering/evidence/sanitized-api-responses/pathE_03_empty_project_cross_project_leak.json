@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/qi-fte-poc/item/statistics?providerType=filter&filterId=999999&launchesLimit=1&filter.eq.hasStats=true&filter.eq.hasChildren=false",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 43.3,
+    "bytes": 332,
+    "body": {
+      "executions": {
+        "total": 27611,
+        "failed": 4466,
+        "passed": 23116,
+        "skipped": 29
+      },
+      "defects": {
+        "no_defect": {
+          "total": 16,
+          "nd001": 16
+        },
+        "system_issue": {
+          "total": 347,
+          "si_qe3uv7i7qsmd": 16,
+          "si001": 331
+        },
+        "product_bug": {
+          "total": 805,
+          "pb001": 779,
+          "pb_1iupyg844155u": 26
+        },
+        "to_investigate": {
+          "total": 2822,
+          "ti001": 2822
+        },
+        "automation_bug": {
+          "total": 495,
+          "ab001": 495
+        }
+      }
+    }
+  }
+}

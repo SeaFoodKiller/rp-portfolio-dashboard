@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/v2?providerType=filter&filterId=9",
+    "authenticated": true
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 12.0,
+    "bytes": 159,
+    "body": {
+      "errorCode": 40016,
+      "message": "Error in handled Request. Please, check specified parameters: 'Launches limit must be provided for filter based items provider'"
+    }
+  }
+}

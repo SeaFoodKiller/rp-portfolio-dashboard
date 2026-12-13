@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/attribute/keys/all?filterId=9&launchesLimit=10&filter.cnt.attributeKey=",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 198.9,
+    "bytes": 184,
+    "body": [
+      "layer",
+      "pf.env",
+      "pf.build",
+      "pf.scope",
+      "pf.cycle",
+      "priority",
+      "component",
+      "pf.stream",
+      "pf.run_type",
+      "pf.seed_seed",
+      "pf.seed_slot",
+      "pf.seed_source",
+      "pf.seed_profile",
+      "pf.business_date"
+    ]
+  }
+}

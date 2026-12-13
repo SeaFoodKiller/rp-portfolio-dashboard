@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/search?filter.swt.name=Calcu&page.size=5&page.sort=startTime,DESC",
+    "authenticated": true
+  },
+  "response": {
+    "status": 500,
+    "elapsedMs": 615.7,
+    "bytes": 111,
+    "body": {
+      "errorCode": 5000,
+      "message": "Unclassified error [JDBC exception executing SQL [SELECT ti.* FROM test_item ti]"
+    }
+  }
+}

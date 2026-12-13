@@ -1,0 +1,130 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/search?filter.swt.name=Calcu&page.size=5&page.sort=start_time,DESC",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 29.1,
+    "bytes": 4817,
+    "body": {
+      "content": [
+        {
+          "id": 42789,
+          "uuid": "a0915e61-57c7-4fd7-8c28-d15bcc125bdf",
+          "name": "Calculate intraday variation margin call against member collateral pool",
+          "codeRef": "features/clearing/clearing_eod_batch.feature:18",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Margin Calculation"
+            },
+            {
+              "key": "layer",
+              "value": "api"
+            },
+            {
+              "key": "priority",
+              "value": "p0"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:07:06Z",
+          "endTime": "2026-12-01T11:07:09.895Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42788,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-eod-batch-preprod-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42788,
+                "name": "Feature: EOD clearing batch (Pre-Prod · EOD-BATCH)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4235,
+          "uniqueId": "ebc4903a4bf40907c04f48a2179739755036aa3f",
+          "testCaseId": "sim-clearing-eod-batch-preprod-01",
+          "testCaseHash": 1540291324,
+          "patternTemplates": [],
+          "path": "42788.42789",
+          "hasNestedSteps": false
+        },
+        {
+          "id": 42677,
+          "uuid": "7d80d839-708d-4331-b7de-be2ef2dfeb64",
+          "name": "Calculate rights issue subscription ratio and fractional cash payout",
+          "codeRef": "features/clearing/ncd_settlement.feature:50",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "layer",
+              "value": "api"
+            },
+            {
+              "key": "priority",
+              "value": "p1"
+            },
+            {
+              "key": "component",
+              "value": "Capital Adjustment"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:04:22.232Z",
+          "endTime": "2026-12-01T11:04:31.377Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42672,
+          "pathNames": {
+            "launchPathName": {
+              "name": "ncd-settlement-uat-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42672,
+                "name": "Feature: NCD settlement (UAT · NCD-EOD)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4229,
+          "uniqueId": "1175db9c3932021f17834b8eaf99c60dccc28a7b",
+          "testCaseId": "sim-ncd-settlement-uat-05",
+          "testCaseHash": 1997657658,
+          "patternTemplates": [],
+          "path": "42672.42677",
+          "hasNestedSteps": false
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 5,
+        "hasNext": true
+      },
+      "_note_captured_content_len": 5
+    }
+  }
+}

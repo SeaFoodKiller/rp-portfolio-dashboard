@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/filter",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 10.2,
+    "bytes": 342,
+    "body": {
+      "content": [
+        {
+          "owner": "superadmin",
+          "locked": false,
+          "id": 9,
+          "name": "filter1",
+          "conditions": [
+            {
+              "filteringField": "startTime",
+              "condition": "btw",
+              "value": "-43200;1440;+0800"
+            }
+          ],
+          "orders": [
+            {
+              "sortingColumn": "startTime",
+              "isAsc": false
+            },
+            {
+              "sortingColumn": "number",
+              "isAsc": false
+            }
+          ],
+          "type": "Launch"
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 20,
+        "totalElements": 1,
+        "totalPages": 1
+      },
+      "_note_captured_content_len": 1
+    }
+  }
+}

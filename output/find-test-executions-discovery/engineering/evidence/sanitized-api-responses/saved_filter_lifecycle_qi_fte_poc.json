@@ -1,0 +1,87 @@
+{
+  "create": {
+    "status": 201,
+    "elapsedMs": 619.1,
+    "body": {
+      "id": 12
+    }
+  },
+  "create_duplicate_name": {
+    "status": 409,
+    "elapsedMs": 43.1,
+    "body": {
+      "errorCode": 4098,
+      "message": "User filter with name 'poc-fte-lifecycle-probe-1796432917' already exists for user 'nick' under the project 'qi-fte-poc'. You couldn't create the duplicate."
+    }
+  },
+  "get": {
+    "status": 200,
+    "elapsedMs": 53.1,
+    "body": {
+      "description": "Disposable FTE POC Saved Filter lifecycle probe",
+      "owner": "nick",
+      "locked": false,
+      "id": 12,
+      "name": "poc-fte-lifecycle-probe-1796432917",
+      "conditions": [
+        {
+          "filteringField": "number",
+          "condition": "gte",
+          "value": "1"
+        }
+      ],
+      "orders": [
+        {
+          "sortingColumn": "startTime",
+          "isAsc": false
+        },
+        {
+          "sortingColumn": "number",
+          "isAsc": false
+        }
+      ],
+      "type": "Launch"
+    }
+  },
+  "update": {
+    "status": 200,
+    "elapsedMs": 103.3,
+    "body": {
+      "message": "User filter with ID = '12' successfully updated."
+    }
+  },
+  "query_empty": {
+    "status": 200,
+    "elapsedMs": 46.8,
+    "body": {
+      "content": [],
+      "page": {
+        "number": 1,
+        "size": 50,
+        "totalElements": 0,
+        "totalPages": 0
+      }
+    }
+  },
+  "colon_truncation_check": {
+    "putStatus": 200,
+    "storedConditions": [
+      {
+        "filteringField": "compositeAttribute",
+        "condition": "has",
+        "value": "pf.note:foo"
+      }
+    ]
+  },
+  "delete": {
+    "status": 200,
+    "elapsedMs": 97.8,
+    "body": {
+      "message": "User filter with ID = '12' successfully deleted."
+    }
+  },
+  "activity_events_sample": {
+    "status": 404,
+    "events": []
+  }
+}

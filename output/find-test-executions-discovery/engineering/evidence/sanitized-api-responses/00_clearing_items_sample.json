@@ -1,0 +1,131 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filter.eq.launchId=4235&filter.eq.hasStats=true&filter.eq.hasChildren=false&page.size=3",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 49.7,
+    "bytes": 2984,
+    "body": {
+      "content": [
+        {
+          "id": 42789,
+          "uuid": "a0915e61-57c7-4fd7-8c28-d15bcc125bdf",
+          "name": "Calculate intraday variation margin call against member collateral pool",
+          "codeRef": "features/clearing/clearing_eod_batch.feature:18",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Margin Calculation"
+            },
+            {
+              "key": "layer",
+              "value": "api"
+            },
+            {
+              "key": "priority",
+              "value": "p0"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:07:06Z",
+          "endTime": "2026-12-01T11:07:09.895Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42788,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-eod-batch-preprod-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42788,
+                "name": "Feature: EOD clearing batch (Pre-Prod · EOD-BATCH)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4235,
+          "uniqueId": "ebc4903a4bf40907c04f48a2179739755036aa3f",
+          "testCaseId": "sim-clearing-eod-batch-preprod-01",
+          "testCaseHash": 1540291324,
+          "patternTemplates": [],
+          "path": "42788.42789",
+          "hasNestedSteps": false
+        },
+        {
+          "id": 42790,
+          "uuid": "10e6274b-857a-41b6-b273-5ed252c18607",
+          "name": "Verify DvP Model 1 securities delivery against central bank cash finality",
+          "codeRef": "features/clearing/clearing_eod_batch.feature:26",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Settlement"
+            },
+            {
+              "key": "priority",
+              "value": "p1"
+            },
+            {
+              "key": "layer",
+              "value": "contract"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:07:10.888Z",
+          "endTime": "2026-12-01T11:07:17.791Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42788,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-eod-batch-preprod-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42788,
+                "name": "Feature: EOD clearing batch (Pre-Prod · EOD-BATCH)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4235,
+          "uniqueId": "e9ef915410be09b72932a598b64e0fed6e72ae00",
+          "testCaseId": "sim-clearing-eod-batch-preprod-02",
+          "testCaseHash": 1540291325,
+          "patternTemplates": [],
+          "path": "42788.42790",
+          "hasNestedSteps": false
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 3,
+        "totalElements": 18,
+        "totalPages": 6
+      },
+      "_note_captured_content_len": 3
+    }
+  }
+}

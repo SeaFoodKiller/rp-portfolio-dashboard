@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/launch/attribute/values?filter.eq.attributeKey=pf.env&filter.cnt.attributeValue=",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 42.1,
+    "bytes": 23,
+    "body": [
+      "preprod",
+      "sit",
+      "uat"
+    ]
+  }
+}

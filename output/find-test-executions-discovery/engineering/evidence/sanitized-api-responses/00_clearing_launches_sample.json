@@ -1,0 +1,248 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/launch?page.size=3&page.sort=startTime,DESC",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 67.9,
+    "bytes": 3542,
+    "body": {
+      "content": [
+        {
+          "owner": "nick",
+          "description": "Quality Simulator (balanced, seed=42, slot=latest): healthy_regression, timing_regression",
+          "id": 4235,
+          "uuid": "0d7bf927-56fe-4fa9-9c94-0f27511afc72",
+          "name": "clearing-eod-batch-preprod-regression-20261201-r06",
+          "number": 1,
+          "startTime": "2026-12-01T11:07:04Z",
+          "endTime": "2026-12-01T11:08:38Z",
+          "lastModified": "2026-12-01T11:38:16.611079Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 18,
+              "passed": 18
+            },
+            "defects": {}
+          },
+          "attributes": [
+            {
+              "key": "pf.seed_seed",
+              "value": "42"
+            },
+            {
+              "key": "pf.stream",
+              "value": "clearing-eod-batch"
+            },
+            {
+              "key": "pf.run_type",
+              "value": "regression"
+            },
+            {
+              "key": "pf.env",
+              "value": "preprod"
+            },
+            {
+              "key": "pf.seed_slot",
+              "value": "clearing-eod-batch-preprod__balanced__20261201__qual"
+            },
+            {
+              "key": "pf.seed_profile",
+              "value": "balanced"
+            },
+            {
+              "key": "pf.seed_source",
+              "value": "quality-simulator"
+            },
+            {
+              "key": "pf.business_date",
+              "value": "2026-12-01"
+            },
+            {
+              "key": "pf.scope",
+              "value": "full"
+            },
+            {
+              "key": "pf.build",
+              "value": "20261201-r06"
+            },
+            {
+              "key": "pf.cycle",
+              "value": "EOD-BATCH"
+            }
+          ],
+          "mode": "DEFAULT",
+          "analysing": [],
+          "approximateDuration": 0.0,
+          "hasRetries": false,
+          "rerun": false,
+          "metadata": {
+            "rp.cluster.lastRun": "1796125096626"
+          },
+          "retentionPolicy": "REGULAR",
+          "launchType": "AUTOMATION"
+        },
+        {
+          "owner": "nick",
+          "description": "Quality Simulator (balanced, seed=42, slot=latest): healthy_regression, recovery",
+          "id": 4229,
+          "uuid": "daf85dc5-0cc1-419a-b2c5-702112ef05c5",
+          "name": "ncd-settlement-uat-regression-20261201-r06",
+          "number": 1,
+          "startTime": "2026-12-01T11:04:03Z",
+          "endTime": "2026-12-01T11:05:38Z",
+          "lastModified": "2026-12-01T11:38:07.752210Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 20,
+              "passed": 20
+            },
+            "defects": {}
+          },
+          "attributes": [
+            {
+              "key": "pf.seed_seed",
+              "value": "42"
+            },
+            {
+              "key": "pf.run_type",
+              "value": "regression"
+            },
+            {
+              "key": "pf.env",
+              "value": "uat"
+            },
+            {
+              "key": "pf.cycle",
+              "value": "NCD-EOD"
+            },
+            {
+              "key": "pf.seed_profile",
+              "value": "balanced"
+            },
+            {
+              "key": "pf.seed_source",
+              "value": "quality-simulator"
+            },
+            {
+              "key": "pf.business_date",
+              "value": "2026-12-01"
+            },
+            {
+              "key": "pf.stream",
+              "value": "ncd-settlement"
+            },
+            {
+              "key": "pf.scope",
+              "value": "full"
+            },
+            {
+              "key": "pf.build",
+              "value": "20261201-r06"
+            },
+            {
+              "key": "pf.seed_slot",
+              "value": "ncd-settlement-uat__balanced__20261201__qual"
+            }
+          ],
+          "mode": "DEFAULT",
+          "analysing": [],
+          "approximateDuration": 0.0,
+          "hasRetries": false,
+          "rerun": false,
+          "metadata": {
+            "rp.cluster.lastRun": "1796125087770"
+          },
+          "retentionPolicy": "REGULAR",
+          "launchType": "AUTOMATION"
+        },
+        {
+          "owner": "nick",
+          "description": "Quality Simulator (balanced, seed=42, slot=latest): healthy_regression, recovery, retry_dependency, debug_execution",
+          "id": 4222,
+          "uuid": "52d0d782-f981-4d8e-abbd-fb08dda9092e",
+          "name": "ccd-regression-sit-regression-20261201-r06",
+          "number": 1,
+          "startTime": "2026-12-01T11:01:03Z",
+          "endTime": "2026-12-01T11:02:38Z",
+          "lastModified": "2026-12-01T11:37:56.825798Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 20,
+              "passed": 20
+            },
+            "defects": {}
+          },
+          "attributes": [
+            {
+              "key": "pf.seed_seed",
+              "value": "42"
+            },
+            {
+              "key": "pf.stream",
+              "value": "ccd-regression"
+            },
+            {
+              "key": "pf.run_type",
+              "value": "regression"
+            },
+            {
+              "key": "pf.seed_profile",
+              "value": "balanced"
+            },
+            {
+              "key": "pf.seed_source",
+              "value": "quality-simulator"
+            },
+            {
+              "key": "pf.business_date",
+              "value": "2026-12-01"
+            },
+            {
+              "key": "pf.scope",
+              "value": "full"
+            },
+            {
+              "key": "pf.env",
+              "value": "sit"
+            },
+            {
+              "key": "pf.build",
+              "value": "20261201-r06"
+            },
+            {
+              "key": "pf.cycle",
+              "value": "CCD-EOD"
+            },
+            {
+              "key": "pf.seed_slot",
+              "value": "ccd-regression-sit__balanced__20261201__qual"
+            }
+          ],
+          "mode": "DEFAULT",
+          "analysing": [],
+          "approximateDuration": 0.0,
+          "hasRetries": true,
+          "rerun": false,
+          "metadata": {
+            "rp.cluster.lastRun": "1796125076905"
+          },
+          "retentionPolicy": "REGULAR",
+          "launchType": "AUTOMATION"
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 3,
+        "totalElements": 58,
+        "totalPages": 20
+      },
+      "_note_captured_content_len": 3
+    }
+  }
+}

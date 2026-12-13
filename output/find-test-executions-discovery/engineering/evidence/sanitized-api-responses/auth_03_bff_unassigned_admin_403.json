@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/portfolio/api/projects/superadmin_personal/overview",
+    "authenticated": true
+  },
+  "response": {
+    "status": 403,
+    "elapsedMs": 25.3,
+    "bytes": 81,
+    "body": {
+      "error": "forbidden",
+      "message": "Viewer is not authorized to access this project"
+    }
+  }
+}

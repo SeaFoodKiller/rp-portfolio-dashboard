@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/launch/names?filter.cnt.name=",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 22.4,
+    "bytes": 1143,
+    "body": [
+      "ccd-regression-sit-adhoc",
+      "ccd-regression-sit-regression",
+      "ccd-regression-sit-regression-20261126-r01",
+      "ccd-regression-sit-regression-20261127-r02",
+      "ccd-regression-sit-regression-20261128-r03",
+      "ccd-regression-sit-regression-20261129-r04",
+      "ccd-regression-sit-regression-20261130-r05",
+      "ccd-regression-sit-regression-20261201-r06",
+      "clearing-eod-batch-preprod-regression",
+      "clearing-eod-batch-preprod-regression-20261126-r01",
+      "clearing-eod-batch-preprod-regression-20261127-r02",
+      "clearing-eod-batch-preprod-regression-20261128-r03",
+      "clearing-eod-batch-preprod-regression-20261129-r04",
+      "clearing-eod-batch-preprod-regression-20261130-r05",
+      "clearing-eod-batch-preprod-regression-20261201-r06",
+      "ncd-settlement-uat-regression",
+      "ncd-settlement-uat-regression-20261126-r01",
+      "ncd-settlement-uat-regression-20261127-r02",
+      "ncd-settlement-uat-regression-20261128-r03",
+      "ncd-settlement-uat-regression-20261129-r04",
+      "ncd-settlement-uat-regression-20261130-r05",
+      "ncd-settlement-uat-regression-20261201-r06",
+      "pilot-ccd-regression-sit-l1-pilot-20261126-live1",
+      "pilot-ccd-regression-sit-l2-pilot-20261126-live1",
+      "pilot-ccd-regression-sit-l4-pilot-20261126-live1"
+    ]
+  }
+}

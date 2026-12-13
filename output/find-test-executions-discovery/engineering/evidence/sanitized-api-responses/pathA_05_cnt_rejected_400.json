@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/search?filter.cnt.name=Calcu",
+    "authenticated": true
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 6.0,
+    "bytes": 164,
+    "body": {
+      "errorCode": 40016,
+      "message": "Error in handled Request. Please, check specified parameters: 'Provide either 'filter.has.compositeAttribute' or 'filter.swt.name'.'"
+    }
+  }
+}

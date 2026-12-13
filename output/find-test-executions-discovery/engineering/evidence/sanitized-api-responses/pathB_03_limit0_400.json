@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filterId=9&launchesLimit=0&isLatest=false&page.size=5",
+    "authenticated": true
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 97.6,
+    "bytes": 135,
+    "body": {
+      "errorCode": 40016,
+      "message": "Error in handled Request. Please, check specified parameters: 'Launches limit should be greater than 0'"
+    }
+  }
+}

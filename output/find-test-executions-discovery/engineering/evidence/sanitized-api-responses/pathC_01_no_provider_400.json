@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/v2",
+    "authenticated": true
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 54.5,
+    "bytes": 165,
+    "body": {
+      "errorCode": 40016,
+      "message": "Error in handled Request. Please, check specified parameters: 'Test item data provider base is not specified. Allowed data provider '"
+    }
+  }
+}

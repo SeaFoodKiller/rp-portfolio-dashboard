@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/search?filter.swt.name=culat&page.page=1&page.size=10",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 38.4,
+    "bytes": 60,
+    "body": {
+      "content": [],
+      "page": {
+        "number": 1,
+        "size": 10,
+        "hasNext": false
+      },
+      "_note_captured_content_len": 0
+    }
+  }
+}

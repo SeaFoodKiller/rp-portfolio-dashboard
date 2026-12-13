@@ -1,0 +1,131 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filterId=9&launchesLimit=100&isLatest=false&filter.eq.testCaseId=sim-clearing-eod-batch-preprod-01&filter.eq.hasStats=true&filter.eq.hasChildren=false&page.size=10",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 26.4,
+    "bytes": 5860,
+    "body": {
+      "content": [
+        {
+          "id": 42694,
+          "uuid": "62f23af4-be26-46a5-af75-d1abd054b134",
+          "name": "Calculate intraday variation margin call against member collateral pool",
+          "codeRef": "features/clearing/clearing_eod_batch.feature:18",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Margin Calculation"
+            },
+            {
+              "key": "layer",
+              "value": "api"
+            },
+            {
+              "key": "priority",
+              "value": "p0"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-11-26T11:07:24Z",
+          "endTime": "2026-11-26T11:07:27.721Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42693,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-eod-batch-preprod-regression-20261126-r01",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42693,
+                "name": "Feature: EOD clearing batch (Pre-Prod · EOD-BATCH)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4230,
+          "uniqueId": "ebc4903a4bf40907c04f48a2179739755036aa3f",
+          "testCaseId": "sim-clearing-eod-batch-preprod-01",
+          "testCaseHash": 1540291324,
+          "patternTemplates": [],
+          "path": "42693.42694",
+          "hasNestedSteps": false
+        },
+        {
+          "id": 42713,
+          "uuid": "49eddf20-c93d-4a87-a0f4-39c2174519fd",
+          "name": "Calculate intraday variation margin call against member collateral pool",
+          "codeRef": "features/clearing/clearing_eod_batch.feature:18",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Margin Calculation"
+            },
+            {
+              "key": "layer",
+              "value": "api"
+            },
+            {
+              "key": "priority",
+              "value": "p0"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-11-27T11:07:24Z",
+          "endTime": "2026-11-27T11:07:27.756Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42712,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-eod-batch-preprod-regression-20261127-r02",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42712,
+                "name": "Feature: EOD clearing batch (Pre-Prod · EOD-BATCH)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4231,
+          "uniqueId": "ebc4903a4bf40907c04f48a2179739755036aa3f",
+          "testCaseId": "sim-clearing-eod-batch-preprod-01",
+          "testCaseHash": 1540291324,
+          "patternTemplates": [],
+          "path": "42712.42713",
+          "hasNestedSteps": false
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 10,
+        "totalElements": 6,
+        "totalPages": 1
+      },
+      "_note_captured_content_len": 6
+    }
+  }
+}

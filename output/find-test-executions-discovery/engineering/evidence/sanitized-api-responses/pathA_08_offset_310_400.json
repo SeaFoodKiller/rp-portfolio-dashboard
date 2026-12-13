@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/qi-ui-stress-validation/item/search?filter.swt.name=Clai&page.page=32&page.size=10",
+    "authenticated": true
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 5.2,
+    "bytes": 141,
+    "body": {
+      "errorCode": 40016,
+      "message": "Error in handled Request. Please, check specified parameters: 'Total amount must be lower or equals than 300'"
+    }
+  }
+}

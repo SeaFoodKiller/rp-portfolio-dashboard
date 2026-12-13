@@ -1,0 +1,131 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filterId=9&launchesLimit=10&isLatest=false&filter.eq.hasStats=true&filter.eq.hasChildren=false&page.page=1&page.size=50&page.sort=startTime,DESC",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 273.1,
+    "bytes": 47426,
+    "body": {
+      "content": [
+        {
+          "id": 42806,
+          "uuid": "6c962986-c0dc-40bb-82c0-189ce601b3cf",
+          "name": "Archive immutable regulatory EMIR batch export snapshot to compliance",
+          "codeRef": "features/clearing/clearing_eod_batch.feature:154",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "CCD / NCD Batch Processing"
+            },
+            {
+              "key": "priority",
+              "value": "p2"
+            },
+            {
+              "key": "layer",
+              "value": "contract"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:08:31.783Z",
+          "endTime": "2026-12-01T11:08:36Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42788,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-eod-batch-preprod-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42788,
+                "name": "Feature: EOD clearing batch (Pre-Prod · EOD-BATCH)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4235,
+          "uniqueId": "a663c2d381d5dcbee01b0a7c94d935b89ee24eb2",
+          "testCaseId": "sim-clearing-eod-batch-preprod-18",
+          "testCaseHash": 1540291362,
+          "patternTemplates": [],
+          "path": "42788.42806",
+          "hasNestedSteps": false
+        },
+        {
+          "id": 42805,
+          "uuid": "c431a5c5-326f-4537-aeb7-80f936d209f0",
+          "name": "Recycle failed partial settlement obligations into next-day batch",
+          "codeRef": "features/clearing/clearing_eod_batch.feature:146",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Settlement"
+            },
+            {
+              "key": "layer",
+              "value": "api"
+            },
+            {
+              "key": "priority",
+              "value": "p1"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:08:22.828Z",
+          "endTime": "2026-12-01T11:08:31.198Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42788,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-eod-batch-preprod-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42788,
+                "name": "Feature: EOD clearing batch (Pre-Prod · EOD-BATCH)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4235,
+          "uniqueId": "822a49dca5073057d6e34d38bf273bfbb4c6c67f",
+          "testCaseId": "sim-clearing-eod-batch-preprod-17",
+          "testCaseHash": 1540291361,
+          "patternTemplates": [],
+          "path": "42788.42805",
+          "hasNestedSteps": false
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 50,
+        "totalElements": 192,
+        "totalPages": 4
+      },
+      "_note_captured_content_len": 50
+    }
+  }
+}

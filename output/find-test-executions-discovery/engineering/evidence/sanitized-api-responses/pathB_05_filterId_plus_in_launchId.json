@@ -1,0 +1,131 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filterId=9&launchesLimit=100&isLatest=false&filter.in.launchId=4235,4229&filter.eq.hasStats=true&filter.eq.hasChildren=false&page.page=1&page.size=50",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 190.7,
+    "bytes": 36186,
+    "body": {
+      "content": [
+        {
+          "id": 42673,
+          "uuid": "18a8a386-fcf9-4bbf-ba8a-114c3c8bdc0a",
+          "name": "Verify DvP Model 1 securities delivery against central bank cash finality",
+          "codeRef": "features/clearing/ncd_settlement.feature:18",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Settlement"
+            },
+            {
+              "key": "layer",
+              "value": "api"
+            },
+            {
+              "key": "priority",
+              "value": "p0"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:04:05Z",
+          "endTime": "2026-12-01T11:04:11.663Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42672,
+          "pathNames": {
+            "launchPathName": {
+              "name": "ncd-settlement-uat-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42672,
+                "name": "Feature: NCD settlement (UAT · NCD-EOD)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4229,
+          "uniqueId": "2162b2c9ad485f887336ea8ea8dc4493b0b02f25",
+          "testCaseId": "sim-ncd-settlement-uat-01",
+          "testCaseHash": 1997657654,
+          "patternTemplates": [],
+          "path": "42672.42673",
+          "hasNestedSteps": false
+        },
+        {
+          "id": 42674,
+          "uuid": "caf63d5f-214d-4820-b41c-2f7221d92f85",
+          "name": "Apply cash dividend entitlement adjustment to record-date positions",
+          "codeRef": "features/clearing/ncd_settlement.feature:26",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "priority",
+              "value": "p1"
+            },
+            {
+              "key": "component",
+              "value": "Capital Adjustment"
+            },
+            {
+              "key": "layer",
+              "value": "contract"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:04:09.607Z",
+          "endTime": "2026-12-01T11:04:13.074Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 42672,
+          "pathNames": {
+            "launchPathName": {
+              "name": "ncd-settlement-uat-regression-20261201-r06",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 42672,
+                "name": "Feature: NCD settlement (UAT · NCD-EOD)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4229,
+          "uniqueId": "a784ed479c30df2047f8dda512b0c42967bc3d3e",
+          "testCaseId": "sim-ncd-settlement-uat-02",
+          "testCaseHash": 1997657655,
+          "patternTemplates": [],
+          "path": "42672.42674",
+          "hasNestedSteps": false
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 50,
+        "totalElements": 38,
+        "totalPages": 1
+      },
+      "_note_captured_content_len": 38
+    }
+  }
+}

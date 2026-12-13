@@ -1,0 +1,401 @@
+{
+  "project": "qi-fte-poc",
+  "tiers": {
+    "S": {
+      "project": "qi-fte-poc",
+      "tierLabel": "S",
+      "executedAt": "2026-12-05T01:20:25.115850+00:00",
+      "manifestSummary": {
+        "updatedAt": "2026-12-05T01:20:22.666Z",
+        "targetTier": "S",
+        "defaultLaunches": 18,
+        "defaultStatCasesExpected": 1440,
+        "defaultStatCasesObserved": 1440,
+        "defaultMappedLeafIds": 1440,
+        "debugProbeLaunches": 1,
+        "debugProbeStatCases": 10,
+        "nonStatSuites": 73,
+        "emptySuites": 3,
+        "nonStatHooks": 290,
+        "nonStatSteps": 290,
+        "retryAttempts": 36,
+        "logsCreated": 200,
+        "hashCollisionPair": [
+          "TC-COL-FB",
+          "TC-COL-Ea"
+        ],
+        "hashCollisionCode": -1716730521,
+        "instrumentTypesCount": 18,
+        "seedWallSeconds": 2.16,
+        "seedErrors": 0
+      },
+      "checks": {
+        "fullIdentityReconciliation": {
+          "expectedTupleCount": 1440,
+          "observedLeafTupleCount": 1440,
+          "rawTotalElementsWithoutStatTotal1": 1443,
+          "rawNonLeafRowsFilteredOut": 3,
+          "totalElementsWithStatTotalEq1": 1440,
+          "duplicatesAcrossPagination": 0,
+          "missingTuplesCount": 0,
+          "extraTuplesCount": 0,
+          "scanPageSize": 50,
+          "pagesScanned": 29,
+          "exactMatch100Pct": true
+        },
+        "emptyContainersExcludedByStatTotal1": {
+          "rawLeakedWithoutTotal1": 3,
+          "expectedEmptyContainers": 3,
+          "serverSideTotalWithStatTotal1MatchesExpected": true
+        },
+        "emptyTestTypeContainerBehavior": {
+          "pathB_withoutStatTotal1": 2,
+          "pathB_withStatTotal1": 0,
+          "pathA_returned": 0,
+          "note": "In RP 5.15.6, childless TEST items finished PASSED have hasStats=true, hasChildren=false, executions={}. Path B leaks them unless statistics$executions$total=1 is applied; Path A hardcodes ti.type='STEP' (TestItemRepository.java:85)."
+        },
+        "debugModeLaunchIsolation": {
+          "debugLaunchId": 4302,
+          "pathB_returned": 0,
+          "pathA_returned": 10,
+          "pathBExcludesDebug": true,
+          "pathAIncludesDebug": true
+        },
+        "interruptedLaunchItemsIncludedInPathB": {
+          "slot17LaunchId": 4300,
+          "interruptedItemsReturned": 4,
+          "expectedInterruptedItems": 4
+        },
+        "hooksAndNestedStepsExcluded": {
+          "hooksReturnedAsLeaves": 0,
+          "nestedStepsReturnedAsLeaves": 0,
+          "parentScenarioHasNestedStepsFlag": true
+        },
+        "scenarioOutlineExamplesPreservedSeparately": {
+          "slot0OutlineRowsReturned": 3,
+          "expected": 3,
+          "parametersSample": [
+            [
+              {
+                "key": "currency",
+                "value": "HKD"
+              }
+            ],
+            [
+              {
+                "key": "currency",
+                "value": "USD"
+              }
+            ],
+            [
+              {
+                "key": "currency",
+                "value": "CNH"
+              }
+            ]
+          ]
+        },
+        "duplicateTestCaseIdPreserved": {
+          "duplicateTcIdTotalElements": 36,
+          "duplicateTcIdExpected": 36,
+          "duplicateDistinctItemIds": 36,
+          "retryLeafCountForCore001InSlot0": 1,
+          "retryHasRetriesFlag": false,
+          "retryEmbeddedCount": 1,
+          "hashCollisionQueryFor_TC-COL-FB_returned": [
+            "TC-COL-Ea",
+            "TC-COL-FB"
+          ],
+          "hashCollisionFalsePositiveConfirmed": true
+        },
+        "missingTestCaseIdPreserved": {
+          "returned": 36,
+          "expected": 36
+        },
+        "compositeAttributeOverlapLaunchVsItem": {
+          "sitLaunchFilterPlusItemAttr_pf_env_uat_count": 1,
+          "expectedSlot0Item17": 1
+        },
+        "colonAttributeValueOnLaunchEndpoint": {
+          "httpStatus": 200,
+          "matchedLaunches": 1
+        },
+        "tagOnlyAttributeOnItem": {
+          "httpStatus": 200,
+          "matchedItems": 1
+        },
+        "missingLaunchAttributeSlot5Present": {
+          "matchedLaunches": 1
+        },
+        "deletedLaunchDisappearsImmediately": {
+          "verifiedViaBench17Cleanup": true,
+          "extraTuplesAfterDelete": 0
+        }
+      }
+    },
+    "M": {
+      "project": "qi-fte-poc",
+      "tierLabel": "M",
+      "executedAt": "2026-12-05T01:32:35.328953+00:00",
+      "manifestSummary": {
+        "updatedAt": "2026-12-05T01:31:34.511Z",
+        "targetTier": "M",
+        "defaultLaunches": 126,
+        "defaultStatCasesExpected": 10080,
+        "defaultStatCasesObserved": 10080,
+        "defaultMappedLeafIds": 10080,
+        "debugProbeLaunches": 1,
+        "debugProbeStatCases": 10,
+        "nonStatSuites": 505,
+        "emptySuites": 3,
+        "nonStatHooks": 722,
+        "nonStatSteps": 722,
+        "retryAttempts": 90,
+        "logsCreated": 497,
+        "hashCollisionPair": [
+          "TC-COL-FB",
+          "TC-COL-Ea"
+        ],
+        "hashCollisionCode": -1716730521,
+        "instrumentTypesCount": 18,
+        "seedWallSeconds": 202.17,
+        "seedErrors": 0
+      },
+      "checks": {
+        "fullIdentityReconciliation": {
+          "expectedTupleCount": 10080,
+          "observedLeafTupleCount": 10080,
+          "rawTotalElementsWithoutStatTotal1": 10083,
+          "rawNonLeafRowsFilteredOut": 3,
+          "totalElementsWithStatTotalEq1": 10080,
+          "duplicatesAcrossPagination": 0,
+          "missingTuplesCount": 0,
+          "extraTuplesCount": 0,
+          "scanPageSize": 300,
+          "pagesScanned": 34,
+          "exactMatch100Pct": true
+        },
+        "emptyContainersExcludedByStatTotal1": {
+          "rawLeakedWithoutTotal1": 3,
+          "expectedEmptyContainers": 3,
+          "serverSideTotalWithStatTotal1MatchesExpected": true
+        },
+        "emptyTestTypeContainerBehavior": {
+          "pathB_withoutStatTotal1": 2,
+          "pathB_withStatTotal1": 0,
+          "pathA_returned": 0,
+          "note": "In RP 5.15.6, childless TEST items finished PASSED have hasStats=true, hasChildren=false, executions={}. Path B leaks them unless statistics$executions$total=1 is applied; Path A hardcodes ti.type='STEP' (TestItemRepository.java:85)."
+        },
+        "debugModeLaunchIsolation": {
+          "debugLaunchId": 4302,
+          "pathB_returned": 0,
+          "pathA_returned": 10,
+          "pathBExcludesDebug": true,
+          "pathAIncludesDebug": true
+        },
+        "interruptedLaunchItemsIncludedInPathB": {
+          "slot17LaunchId": 4300,
+          "interruptedItemsReturned": 4,
+          "expectedInterruptedItems": 4
+        },
+        "hooksAndNestedStepsExcluded": {
+          "hooksReturnedAsLeaves": 0,
+          "nestedStepsReturnedAsLeaves": 0,
+          "parentScenarioHasNestedStepsFlag": true
+        },
+        "scenarioOutlineExamplesPreservedSeparately": {
+          "slot0OutlineRowsReturned": 3,
+          "expected": 3,
+          "parametersSample": [
+            [
+              {
+                "key": "currency",
+                "value": "HKD"
+              }
+            ],
+            [
+              {
+                "key": "currency",
+                "value": "USD"
+              }
+            ],
+            [
+              {
+                "key": "currency",
+                "value": "CNH"
+              }
+            ]
+          ]
+        },
+        "duplicateTestCaseIdPreserved": {
+          "duplicateTcIdTotalElements": 252,
+          "duplicateTcIdExpected": 252,
+          "duplicateDistinctItemIds": 252,
+          "retryLeafCountForCore001InSlot0": 1,
+          "retryHasRetriesFlag": false,
+          "retryEmbeddedCount": 1,
+          "hashCollisionQueryFor_TC-COL-FB_returned": [
+            "TC-COL-Ea",
+            "TC-COL-FB"
+          ],
+          "hashCollisionFalsePositiveConfirmed": true
+        },
+        "missingTestCaseIdPreserved": {
+          "returned": 252,
+          "expected": 252
+        },
+        "compositeAttributeOverlapLaunchVsItem": {
+          "sitLaunchFilterPlusItemAttr_pf_env_uat_count": 1,
+          "expectedSlot0Item17": 1
+        },
+        "colonAttributeValueOnLaunchEndpoint": {
+          "httpStatus": 200,
+          "matchedLaunches": 1
+        },
+        "tagOnlyAttributeOnItem": {
+          "httpStatus": 200,
+          "matchedItems": 1
+        },
+        "missingLaunchAttributeSlot5Present": {
+          "matchedLaunches": 1
+        },
+        "deletedLaunchDisappearsImmediately": {
+          "verifiedViaBench17Cleanup": true,
+          "extraTuplesAfterDelete": 0
+        }
+      }
+    },
+    "L": {
+      "project": "qi-fte-poc",
+      "tierLabel": "L",
+      "executedAt": "2026-12-05T01:47:55.337372+00:00",
+      "manifestSummary": {
+        "updatedAt": "2026-12-05T01:45:15.027Z",
+        "targetTier": "L",
+        "defaultLaunches": 540,
+        "defaultStatCasesExpected": 43200,
+        "defaultStatCasesObserved": 43200,
+        "defaultMappedLeafIds": 43200,
+        "debugProbeLaunches": 1,
+        "debugProbeStatCases": 10,
+        "nonStatSuites": 2161,
+        "emptySuites": 3,
+        "nonStatHooks": 1378,
+        "nonStatSteps": 1378,
+        "retryAttempts": 172,
+        "logsCreated": 948,
+        "hashCollisionPair": [
+          "TC-COL-FB",
+          "TC-COL-Ea"
+        ],
+        "hashCollisionCode": -1716730521,
+        "instrumentTypesCount": 18,
+        "seedWallSeconds": 653.59,
+        "seedErrors": 0
+      },
+      "checks": {
+        "fullIdentityReconciliation": {
+          "expectedTupleCount": 43200,
+          "observedLeafTupleCount": 43200,
+          "rawTotalElementsWithoutStatTotal1": 43203,
+          "rawNonLeafRowsFilteredOut": 3,
+          "totalElementsWithStatTotalEq1": 43200,
+          "duplicatesAcrossPagination": 0,
+          "missingTuplesCount": 0,
+          "extraTuplesCount": 0,
+          "scanPageSize": 300,
+          "pagesScanned": 145,
+          "exactMatch100Pct": true
+        },
+        "emptyContainersExcludedByStatTotal1": {
+          "rawLeakedWithoutTotal1": 3,
+          "expectedEmptyContainers": 3,
+          "serverSideTotalWithStatTotal1MatchesExpected": true
+        },
+        "emptyTestTypeContainerBehavior": {
+          "pathB_withoutStatTotal1": 2,
+          "pathB_withStatTotal1": 0,
+          "pathA_returned": 0,
+          "note": "In RP 5.15.6, childless TEST items finished PASSED have hasStats=true, hasChildren=false, executions={}. Path B leaks them unless statistics$executions$total=1 is applied; Path A hardcodes ti.type='STEP' (TestItemRepository.java:85)."
+        },
+        "debugModeLaunchIsolation": {
+          "debugLaunchId": 4302,
+          "pathB_returned": 0,
+          "pathA_returned": 10,
+          "pathBExcludesDebug": true,
+          "pathAIncludesDebug": true
+        },
+        "interruptedLaunchItemsIncludedInPathB": {
+          "slot17LaunchId": 4300,
+          "interruptedItemsReturned": 4,
+          "expectedInterruptedItems": 4
+        },
+        "hooksAndNestedStepsExcluded": {
+          "hooksReturnedAsLeaves": 0,
+          "nestedStepsReturnedAsLeaves": 0,
+          "parentScenarioHasNestedStepsFlag": true
+        },
+        "scenarioOutlineExamplesPreservedSeparately": {
+          "slot0OutlineRowsReturned": 3,
+          "expected": 3,
+          "parametersSample": [
+            [
+              {
+                "key": "currency",
+                "value": "HKD"
+              }
+            ],
+            [
+              {
+                "key": "currency",
+                "value": "USD"
+              }
+            ],
+            [
+              {
+                "key": "currency",
+                "value": "CNH"
+              }
+            ]
+          ]
+        },
+        "duplicateTestCaseIdPreserved": {
+          "duplicateTcIdTotalElements": 1080,
+          "duplicateTcIdExpected": 1080,
+          "duplicateDistinctItemIds": 300,
+          "retryLeafCountForCore001InSlot0": 1,
+          "retryHasRetriesFlag": false,
+          "retryEmbeddedCount": 1,
+          "hashCollisionQueryFor_TC-COL-FB_returned": [
+            "TC-COL-Ea",
+            "TC-COL-FB"
+          ],
+          "hashCollisionFalsePositiveConfirmed": true
+        },
+        "missingTestCaseIdPreserved": {
+          "returned": 1080,
+          "expected": 1080
+        },
+        "compositeAttributeOverlapLaunchVsItem": {
+          "sitLaunchFilterPlusItemAttr_pf_env_uat_count": 1,
+          "expectedSlot0Item17": 1
+        },
+        "colonAttributeValueOnLaunchEndpoint": {
+          "httpStatus": 200,
+          "matchedLaunches": 1
+        },
+        "tagOnlyAttributeOnItem": {
+          "httpStatus": 200,
+          "matchedItems": 1
+        },
+        "missingLaunchAttributeSlot5Present": {
+          "matchedLaunches": 1
+        },
+        "deletedLaunchDisappearsImmediately": {
+          "verifiedViaBench17Cleanup": true,
+          "extraTuplesAfterDelete": 0
+        }
+      }
+    }
+  }
+}

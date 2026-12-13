@@ -1,0 +1,130 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/qi-ui-stress-validation/item/search?filter.swt.name=ZZZZ_IMPOSSIBLE_999&filter.has.compositeAttribute=layer%3Abatch&page.size=5",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 93.1,
+    "bytes": 5029,
+    "body": {
+      "content": [
+        {
+          "id": 44617,
+          "uuid": "e0236446-ba29-4957-b741-4f700a91cff4",
+          "name": "Given a non-clearing participant linked via GCM recalculates member clearing fee tiers after retroactive trade amend during closing auction window",
+          "codeRef": "features/clearing/post_trade_adjustment.feature:1008",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Post-trade Adjustment"
+            },
+            {
+              "key": "layer",
+              "value": "batch"
+            },
+            {
+              "key": "priority",
+              "value": "p1"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:20:10.940Z",
+          "endTime": "2026-12-01T11:20:15.272Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 43695,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-ui-stress-regression-20261201-r1",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 43695,
+                "name": "Feature: Post-trade Adjustment — Clearing Stress Suite"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4278,
+          "uniqueId": "ecc0ea725a1fbc5a1f07736f03342cf59695c9d0",
+          "testCaseId": "stress-clr-0934",
+          "testCaseHash": -410026937,
+          "patternTemplates": [],
+          "path": "43695.44617",
+          "hasNestedSteps": false
+        },
+        {
+          "id": 43716,
+          "uuid": "a382d078-c65f-4298-b901-6c91611e5e21",
+          "name": "Settle ETD spread on CCD",
+          "codeRef": "features/clearing/settlement.feature:96",
+          "parameters": [],
+          "attributes": [
+            {
+              "key": "component",
+              "value": "Settlement"
+            },
+            {
+              "key": "layer",
+              "value": "batch"
+            },
+            {
+              "key": "priority",
+              "value": "p2"
+            }
+          ],
+          "type": "STEP",
+          "startTime": "2026-12-01T11:07:37.704Z",
+          "endTime": "2026-12-01T11:07:45.995Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 43696,
+          "pathNames": {
+            "launchPathName": {
+              "name": "clearing-ui-stress-regression-20261201-r1",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 43696,
+                "name": "Feature: Settlement — Clearing Stress Suite"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4278,
+          "uniqueId": "9f3002fa758fa7713ca310714c7400cca7c83896",
+          "testCaseId": "stress-clr-0015",
+          "testCaseHash": -410035647,
+          "patternTemplates": [],
+          "path": "43696.43716",
+          "hasNestedSteps": false
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 5,
+        "hasNext": true
+      },
+      "_note_captured_content_len": 5
+    }
+  }
+}

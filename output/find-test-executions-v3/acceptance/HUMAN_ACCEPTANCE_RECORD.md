@@ -218,14 +218,14 @@ Routine implementation and visual-craft decisions resolved within approved bound
 
 | Governance Field | Recorded Value |
 |---|---|
-| **Official `v0.6.0` Release Status** | **`AUTHORIZED & TAGGED (LOCAL ANNOTATED TAG v0.6.0, DEFAULT-OFF)`** |
+| **Official `v0.6.0` Release Status** | **`AUTHORIZED, TAGGED & PUSHED TO ORIGIN (ANNOTATED TAG v0.6.0, DEFAULT-OFF)`** |
 | **Controlled Pilot Activation Status** | **`PENDING — NOT AUTHORIZED (search.enabled=false, search.allowedProjects="")`** |
 | **Promoted Release Image (`0.6.0`)** | `rp-portfolio:0.6.0` (`sha256:d1b33d114bc153297a7c340d6759ce6f95f68facef3a130423bead8d41c394c0`, OCI `sha256:970f6cb1…`, Helm Rev `64` default-off; promoted from `0.6.0-rc4` @ `808b1e85`) |
 | **Approved Pilot Project Slug(s) (`SEARCH_ALLOWED_PROJECTS`)** | *(blank — not authorized)* |
-| **Git Push to Remote `origin` Authorized?** | *(blank — local tag `v0.6.0` created only; push awaiting user instruction)* |
+| **Git Push to Remote `origin` Authorized?** | **`YES`** (`2026-12-13T22:16:52+08:00` — `"push the  0.6 release to origin with documents"`) |
 | **Confirmed By (Initiating User)** | Initiating user *(explicit conversation confirmation)* |
-| **Confirmation Timestamp (ISO-8601 w/ TZ)** | **`2026-12-13T22:05:09+08:00`** |
-| **Verbatim User Confirmation Excerpt** | `"authorize  Official v0.6.0 Release"` |
+| **Confirmation Timestamp (ISO-8601 w/ TZ)** | **`2026-12-13T22:05:09+08:00`** *(release)* · **`2026-12-13T22:16:52+08:00`** *(push to `origin` w/ docs)* |
+| **Verbatim User Confirmation Excerpt** | `"authorize  Official v0.6.0 Release"` · `"push the  0.6 release to origin with documents"` |
 | **Ledger Updated By (Agent)** | Orchestrator / Release Coordinator *(recording user's explicit decision on `2026-12-13`)* |
 
 ---

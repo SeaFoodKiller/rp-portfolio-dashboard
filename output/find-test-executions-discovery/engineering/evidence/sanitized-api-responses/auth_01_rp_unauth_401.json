@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item/search?filter.swt.name=test",
+    "authenticated": false
+  },
+  "response": {
+    "status": 401,
+    "elapsedMs": 5.1,
+    "bytes": 114,
+    "body": {
+      "error_description": "Full authentication is required to access this resource",
+      "error": "invalid_token"
+    }
+  }
+}

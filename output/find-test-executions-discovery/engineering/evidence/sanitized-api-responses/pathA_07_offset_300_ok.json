@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/qi-ui-stress-validation/item/search?filter.swt.name=Clai&page.page=31&page.size=10",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 107.6,
+    "bytes": 61,
+    "body": {
+      "content": [],
+      "page": {
+        "number": 31,
+        "size": 10,
+        "hasNext": false
+      },
+      "_note_captured_content_len": 0
+    }
+  }
+}

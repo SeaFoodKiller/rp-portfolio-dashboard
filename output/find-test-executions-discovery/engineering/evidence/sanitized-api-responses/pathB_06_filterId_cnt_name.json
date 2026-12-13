@@ -1,0 +1,105 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/clearing/item?filterId=9&launchesLimit=100&isLatest=false&filter.cnt.name=culat&filter.eq.hasStats=true&filter.eq.hasChildren=false&page.size=10",
+    "authenticated": true
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 87.4,
+    "bytes": 8155,
+    "body": {
+      "content": [
+        {
+          "id": 33497,
+          "uuid": "debcf1af-8921-4b69-8029-0603cf112256",
+          "name": "Verify clearing member default fund waterfall exposure recalculation",
+          "codeRef": "features/clearing/ccd_regression.feature:60",
+          "parameters": [],
+          "attributes": [],
+          "type": "STEP",
+          "startTime": "2026-11-21T13:58:24.331Z",
+          "endTime": "2026-11-21T13:58:38.331Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 33491,
+          "pathNames": {
+            "launchPathName": {
+              "name": "ccd-regression-sit-regression",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 33491,
+                "name": "Feature: ccd-regression-sit (CCD-EOD)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4100,
+          "uniqueId": "d88881902c7db117b13e848bcce117a462f07767",
+          "testCaseId": "ccd-regression-sit-tc-06",
+          "testCaseHash": -1627332590,
+          "patternTemplates": [],
+          "path": "33491.33497",
+          "hasNestedSteps": false
+        },
+        {
+          "id": 33503,
+          "uuid": "ba297463-bc87-45dd-b291-21817ae34879",
+          "name": "Verify cross-currency FX haircut recalculation on collateral pledge",
+          "codeRef": "features/clearing/ccd_regression.feature:108",
+          "parameters": [],
+          "attributes": [],
+          "type": "STEP",
+          "startTime": "2026-11-21T14:00:12.331Z",
+          "endTime": "2026-11-21T14:00:26.331Z",
+          "status": "PASSED",
+          "statistics": {
+            "executions": {
+              "total": 1,
+              "passed": 1
+            },
+            "defects": {}
+          },
+          "parent": 33491,
+          "pathNames": {
+            "launchPathName": {
+              "name": "ccd-regression-sit-regression",
+              "number": 1
+            },
+            "itemPaths": [
+              {
+                "id": 33491,
+                "name": "Feature: ccd-regression-sit (CCD-EOD)"
+              }
+            ]
+          },
+          "hasChildren": false,
+          "hasStats": true,
+          "launchId": 4100,
+          "uniqueId": "6ad149992e2ef6d8c3b971f4eed83b434442292c",
+          "testCaseId": "ccd-regression-sit-tc-12",
+          "testCaseHash": -1627332563,
+          "patternTemplates": [],
+          "path": "33491.33503",
+          "hasNestedSteps": false
+        }
+      ],
+      "page": {
+        "number": 1,
+        "size": 10,
+        "totalElements": 63,
+        "totalPages": 7
+      },
+      "_note_captured_content_len": 10
+    }
+  }
+}

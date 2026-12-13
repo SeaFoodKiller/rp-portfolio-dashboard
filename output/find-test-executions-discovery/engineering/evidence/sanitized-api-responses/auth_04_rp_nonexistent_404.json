@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/nonexistent_project_check/launch?page.size=1",
+    "authenticated": true
+  },
+  "response": {
+    "status": 404,
+    "elapsedMs": 36.2,
+    "bytes": 111,
+    "body": {
+      "errorCode": 4040,
+      "message": "Project 'nonexistent_project_check' not found. Did you use correct project name?"
+    }
+  }
+}
