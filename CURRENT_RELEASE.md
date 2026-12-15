@@ -1,28 +1,41 @@
-# Quality Intelligence Suite V1.2 — Current Frozen Release (`0.6.0`)
+# Quality Intelligence Suite V1.2 — Current Release (`0.6.2`)
 
 > **Authoritative Release Guide for Deployment & Offline Packaging.**  
-> **Official Release Tag:** **`v0.6.0`** (authorized `2026-12-13T22:05:09+08:00`, promoted with zero functional diff from approved candidate `0.6.0-rc4` @ `808b1e85`)  
+> **Release Tag:** **`v0.6.2`** (`2026-12-15`, patch release on top of frozen `v0.6.0` operating envelope)  
 > **Default Feature Posture:** Cross-Launch Execution Search (`Find Test Executions MVP`) ships **STRICTLY DISABLED BY DEFAULT** (`search.enabled=false`, `search.allowedProjects=""`). **Active-project Pilot Activation requires separate explicit project allowlist authorization.**  
-> **Preserved Prior Release / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, commit `bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`, `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171`).  
+> **Preserved Prior Releases / Rollback Baselines:** **`v0.6.0`** (annotated tag `v0.6.0`, commit `6889e91844e331526b5c0510e2053eb4d6cdccef`, Helm Chart `0.3.0`, local image `rp-portfolio:0.6.0`) · **`v0.5.7`** (annotated tag `v0.5.7`, commit `bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`, `sha256:286fdccb92e1fa177eef10410a0f980c62dfa4a6951727e007c6bb9ecef09171`).  
 > Machine-readable counterpart: [RELEASE_MANIFEST.json](RELEASE_MANIFEST.json) · Ops Runbook: [ANCHOR_FILTER_RUNBOOK.md](output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) · Chinese Ops Manual: [docs/PORTFOLIO_DASHBOARD_MANUAL.md](docs/PORTFOLIO_DASHBOARD_MANUAL.md).
 
 ---
 
-## 1. Current Frozen Product Version & Release Notes (`0.6.0`)
+## 1. Current Product Version & Release Notes (`0.6.2`)
 
 | Field | Value |
 |---|---|
-| **Product Release** | Quality Intelligence Suite **V1.2** — Bounded Cross-Launch Execution Search MVP (`Find Test Executions`, Default-Off — Frozen) |
-| **Application Version** | **`0.6.0`** *(promoted with zero functional changes from verified candidate `0.6.0-rc4`)* |
-| **Helm Chart** | `rp-portfolio` version **`0.3.0`** (`appVersion: "0.6.0"`) |
-| **Container Image** | `rp-portfolio:0.6.0` *(local Docker + `kind-rp2607` store only — not pushed to any remote registry)* |
-| **REMOTE Plugin Manifest** | `portfolio-overview` (`Quality Intelligence`), version **`0.6.0`** |
-| **Source Branch / Tag** | `v1.1-product-craft` / annotated tag **`v0.6.0`** *(exact Git commit SHA recorded on annotated tag `v0.6.0`; promoted from verified `0.6.0-rc4` commit `808b1e85d7fb2155b16bb751587dc47d54a1209b`)* |
-| **Preserved Rollback Baseline** | **`0.5.7`** (tag `v0.5.7`, commit `bfdc56b`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7` `sha256:286fdccb92e1...`) |
+| **Product Release** | Quality Intelligence Suite **V1.2** — Round 2 UX/Defect Patch & Navigation Continuity (`0.6.2`, Cross-Launch Search Default-Off) |
+| **Application Version** | **`0.6.2`** |
+| **Helm Chart** | `rp-portfolio` version **`0.3.2`** (`appVersion: "0.6.2"`) |
+| **Container Image** | `rp-portfolio:0.6.2` (`sha256:a038103b55c5...`, local Docker + `kind-rp2607` store `sha256:d31d9479e9e4...`) |
+| **REMOTE Plugin Manifest** | `portfolio-overview` (`Quality Intelligence`), version **`0.6.2`** |
+| **Source Branch / Tag** | `v1.1-product-craft` / annotated tag **`v0.6.2`** |
+| **Preserved Rollback Baselines** | **`0.6.0`** (`6889e91`, Chart `0.3.0`) · **`0.5.7`** (`bfdc56b`, Chart `0.2.1`) |
 | **Tested ReportPortal Target** | ReportPortal **`26.0.7`** (`service-api` & `service-ui` **`5.15.6`**, `service-authorization` **`5.15.2`**, `postgres:18.6`) |
-| **Supported Locales** | `en` (`en-GB`), `zh-CN` (`zh-CN`), `zh-TW` (`zh-HK`, Hong Kong FinTech register) — `1,542` synced keys each |
+| **Supported Locales** | `en` (`en-GB`), `zh-CN` (`zh-CN`), `zh-TW` (`zh-HK`, Hong Kong FinTech register) — `1,583` synced keys each |
 
-### What Changed Since `0.5.7`
+### What Changed Since `0.6.0` (`0.6.1` + `0.6.2`)
+
+1. **Round 2 Defect Fixes (3/3 verified):**
+   - **Run Compare interrupted classification (`F2`/`F3`):** Dedicated non-matrix `interrupted_outcome` category (`bff/src/project/reconcile.ts`, `CompareWorkspace.tsx`), duration delta withheld, 100% case reconciliation (`matrix + interrupted + unobserved = total`), never labeled Persistent.
+   - **Evidence drawer local timestamps (`J5`/`N1`):** Shared `formatLogTimestamp` + `formatEvidenceLogsText` for identical local displayed/copied times, cross-timezone midnight rollover dates, canonical UTC ISO-8601 hover tooltip, and graceful missing-timestamp fallback.
+   - **Overview diagnostic track (`F1`/`J1`):** Non-overlapping SVG rail dots paired with wrapping HTML `.pj-diag-tray`, consecutive missing dates grouped into expandable pickers (`diagnosticTrack.ts`), and Overview Interrupted card targeting the newest interrupted run.
+2. **Round 2 UX Improvements (5/5 verified):**
+   - **Logs-first evidence drawer:** Error summary, logs, and native ReportPortal link placed above Cohort Execution History (10-run default with expand/collapse toggle).
+   - **Case-to-case drawer navigation:** Prev/Next + `J`/`K` shortcuts (ignoring editable inputs), monotonic stale-response guard, and `Esc` focus restoration to the active row.
+   - **Direct `To Investigate` failures deep link:** Portfolio-to-Failures links pre-filtered to `TO_INVESTIGATE` for exact `(project, scope, anchor)` with fail-closed `unavailable-anchor-banner` and hash `base`/`cand` Compare sync.
+   - **Navigation-bound Portfolio return continuity (`0.6.2`):** Unique `navId` anchored in `history.state` + bounded `sessionStorage` map (`portfolioReturn.ts`, `route.ts`, `overview.tsx`, `StreamView.tsx`, `ProjectChrome.tsx`, `ProjectApp.tsx`, `OverviewView.tsx`, `App.tsx`) restoring exact Portfolio view, global scope, table filters, grouping, sort, ordered rows, `scrollY`, and source control focus across direct TI, Project details panel, and two-hop `Stream detail → Investigate` via both the in-app `Portfolio` link and step-by-step Browser Back (surviving `PortfolioApp` unmount/remount, never reusing stale or consumed records including same-project stream switches), backed by repeatable real-browser regression (`prototype/scripts/verify-portfolio-return.mjs`).
+   - **Portfolio Streams comparison enhancements:** Table-only `Not counted` filter leaving global KPIs invariant and shared-zero-point diverging change bars with explicit `0.0 pp` markers and distinct exclusion patterns.
+
+### What Changed Since `0.5.7` (`0.6.0` V1.2 Baseline)
 
 This release adds an opt-in, bounded, lightweight **Cross-Launch Test Execution Search (`Find Test Executions`)** utility to Project Quality Intelligence on top of existing ReportPortal Community REST APIs (read-only Option B; zero ReportPortal core or database modifications; zero regression to `v0.5.7` Portfolio Overview or Project Quality workspaces). It is **not** intended to reproduce the full capabilities of ReportPortal Premium Test Executions.
 

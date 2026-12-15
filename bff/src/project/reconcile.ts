@@ -203,7 +203,7 @@ function transitionCategory(bStatus: LeafStatus, cStatus: LeafStatus): {
   if (bStatus === 'FAILED' && cStatus === 'SKIPPED') return { category: 'failed_to_skipped', label: 'Failed → Skipped' };
   if (bStatus === 'PASSED' && cStatus === 'PASSED') return { category: 'unchanged_passed', label: 'Unchanged · Passed' };
   if (bStatus === 'SKIPPED' && cStatus === 'SKIPPED') return { category: 'unchanged_skipped', label: 'Unchanged · Skipped' };
-  return { category: 'failed_to_failed', label: `${bStatus} → ${cStatus}` };
+  return { category: 'interrupted_outcome', label: `${bStatus} → ${cStatus}` };
 }
 
 function isMatrixStatus(s: LeafStatus): s is 'PASSED' | 'FAILED' | 'SKIPPED' {
@@ -225,6 +225,7 @@ export interface ReconcileResult {
     candidateOnlyCount: number;
     baselineOnlyCount: number;
     unobservedIncompleteCount: number;
+    interruptedOutcomeCount: number;
   };
   /** Fast lookup for unique exact matches keyed by `testCaseId`. */
   uniqueMatchByTcId: Map<string, { base: LeafTestItem; cand: LeafTestItem }>;
@@ -239,13 +240,14 @@ const CATEGORY_ORDER: Record<CompareRowCategory, number> = {
   passed_to_skipped: 4,
   skipped_to_passed: 5,
   failed_to_skipped: 6,
-  ambiguous: 7,
-  candidate_only: 8,
-  unobserved_incomplete: 9,
-  baseline_only: 10,
-  missing_identity: 11,
-  unchanged_skipped: 12,
-  unchanged_passed: 13,
+  interrupted_outcome: 7,
+  ambiguous: 8,
+  candidate_only: 9,
+  unobserved_incomplete: 10,
+  baseline_only: 11,
+  missing_identity: 12,
+  unchanged_skipped: 13,
+  unchanged_passed: 14,
 };
 
 export function reconcileLaunchPair(
@@ -316,6 +318,7 @@ export function reconcileLaunchPair(
   let candidateOnlyCount = 0;
   let baselineOnlyCount = 0;
   let unobservedIncompleteCount = 0;
+  let interruptedOutcomeCount = 0;
 
   const allTcIds = new Set<string>([...baseByTcId.keys(), ...candByTcId.keys()]);
 
@@ -363,10 +366,12 @@ export function reconcileLaunchPair(
       if (entersMatrix) {
         uniqueMatchedCount += 1;
         matrix[b.status as 'PASSED' | 'FAILED' | 'SKIPPED'][c.status as 'PASSED' | 'FAILED' | 'SKIPPED'] += 1;
+      } else {
+        interruptedOutcomeCount += 1;
       }
 
       const { category, label } = transitionCategory(b.status, c.status);
-      const durDeltaMs =
+      const rawDurDeltaMs =
         b.finalDurationMs !== null && c.finalDurationMs !== null ? c.finalDurationMs - b.finalDurationMs : null;
 
       rows.push({
@@ -385,8 +390,8 @@ export function reconcileLaunchPair(
         attributes: mergeAttributes([b, c]),
         baseItems: [b],
         candItems: [c],
-        durDeltaMs,
-        durDeltaWithheld: false,
+        durDeltaMs: entersMatrix ? rawDurDeltaMs : null,
+        durDeltaWithheld: !entersMatrix,
       });
       continue;
     }
@@ -590,6 +595,7 @@ export function reconcileLaunchPair(
       candidateOnlyCount,
       baselineOnlyCount,
       unobservedIncompleteCount,
+      interruptedOutcomeCount,
     },
     uniqueMatchByTcId,
     ambiguousTcIds,

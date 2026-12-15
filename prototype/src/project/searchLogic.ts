@@ -1617,15 +1617,38 @@ export interface FormattedLogTimestamp {
   title: string | undefined;
 }
 
+export interface FormatLogTimestampOptions {
+  /** Optional reference ISO timestamp (e.g. item start time). When the log entry falls on a different local calendar day, the short local date is prepended automatically. */
+  referenceTime?: string | null;
+  /** Always include the short local calendar date alongside `HH:mm:ss`. */
+  includeDate?: boolean;
+}
+
+function localCalendarDateKey(date: Date, timeZone?: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      ...(timeZone ? { timeZone } : {}),
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
+}
+
 /**
  * Formats an execution log timestamp in the viewer's local timezone (`HH:mm:ss`, 24-hour,
  * matching `fmtShortDateTime` in `Executed` headers) and exposes the full canonical ISO-8601
- * UTC timestamp in `title` (`DEF-S2-005`). Falls back gracefully to the raw string if unparseable.
+ * UTC timestamp in `title` (`DEF-S2-005`). Handles cross-timezone date rollovers cleanly
+ * via `Intl.DateTimeFormat` (never hardcoding an offset) and falls back gracefully when
+ * timestamps are missing or unparseable.
  */
 export function formatLogTimestamp(
   rawTime: string | null | undefined,
   localeFormat?: string,
   timeZone?: string,
+  options?: FormatLogTimestampOptions,
 ): FormattedLogTimestamp {
   if (!rawTime) return { display: '', title: undefined };
   const trimmed = rawTime.trim();
@@ -1636,17 +1659,56 @@ export function formatLogTimestamp(
   }
   try {
     const date = new Date(parsedMs);
-    const fmt = new Intl.DateTimeFormat(localeFormat || 'en-GB', {
+    const loc = localeFormat || 'en-GB';
+    const timeFmt = new Intl.DateTimeFormat(loc, {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hourCycle: 'h23',
       ...(timeZone ? { timeZone } : {}),
     });
-    const display = fmt.format(date).replace(/^24:/, '00:');
+    const timePart = timeFmt.format(date).replace(/^24:/, '00:');
+
+    let needsDate = Boolean(options?.includeDate);
+    if (!needsDate && options?.referenceTime) {
+      const refMs = Date.parse(options.referenceTime.trim());
+      if (Number.isFinite(refMs)) {
+        needsDate = localCalendarDateKey(date, timeZone) !== localCalendarDateKey(new Date(refMs), timeZone);
+      }
+    }
+
+    let display = timePart;
+    if (needsDate) {
+      const dateFmt = new Intl.DateTimeFormat(loc, {
+        day: 'numeric',
+        month: 'short',
+        ...(timeZone ? { timeZone } : {}),
+      });
+      display = `${dateFmt.format(date)} ${timePart}`;
+    }
+
     const title = /[zZ]$/.test(trimmed) ? trimmed : date.toISOString();
     return { display, title };
   } catch {
     return { display: trimmed, title: undefined };
   }
+}
+
+/**
+ * Formats execution log entries for clipboard copy using the exact same local timestamp
+ * formatter as the rendered inspector lines (so displayed and copied times always match).
+ */
+export function formatEvidenceLogsText(
+  logs: ReadonlyArray<{ level?: string | null; time?: string | null; message: string }>,
+  localeFormat?: string,
+  timeZone?: string,
+  referenceTime?: string | null,
+): string {
+  return logs
+    .map((l) => {
+      const lvl = (l.level || 'INFO').toUpperCase();
+      const ts = formatLogTimestamp(l.time, localeFormat, timeZone, { referenceTime }).display;
+      return `[${lvl}] ${ts ? `${ts} ` : ''}${l.message}`;
+    })
+    .join('\n');
 }

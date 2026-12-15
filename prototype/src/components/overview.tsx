@@ -13,6 +13,7 @@ import {
   formatDay,
   formatFull,
   formatInt,
+  formatPp,
   formatRate,
   formatSignedPp,
   formatTime,
@@ -24,6 +25,11 @@ import { t } from '../i18n/t';
 import { RP_BASE_URL } from '../data/api';
 import { buildFullTabUrl, isEmbeddedInRp } from '../data/rpEntry';
 import { streamHref, type Filters, type GroupBy } from '../state/route';
+import {
+  capturePortfolioReturnState,
+  shouldCaptureNavigationClick,
+  uninvestigatedFailuresTarget,
+} from '../state/portfolioReturn';
 import { ExternalLink, Icon, RunningDot, Sparkline, StateLabel } from './primitives';
 
 // ------------------------------------------------------------------ top bar
@@ -178,6 +184,94 @@ export function runningProgressText(s: StreamSnapshot): string {
   return r.expected ? `${formatInt(r.executed)}/~${formatInt(r.expected)}` : formatInt(r.executed);
 }
 
+// ------------------------------------------------------------------ shared-zero change bar helpers (UX 5)
+
+export type StreamChangeVisualKind =
+  | 'negative'
+  | 'positive'
+  | 'zero'
+  | 'overdue'
+  | 'interrupted'
+  | 'incomplete'
+  | 'no-result'
+  | 'unavailable'
+  | 'no-baseline';
+
+export interface StreamChangeVisual {
+  kind: StreamChangeVisualKind;
+  pp: number | null;
+  approximate: boolean;
+  /** Bar extent as percentage of half-track (0..50) when numeric non-zero; 0 otherwise. */
+  halfWidthPct: number;
+}
+
+/**
+ * Computes a clean symmetric shared-zero scale (±maxPp) across visible comparable streams
+ * so every row in the Streams table plots pass-rate deltas against the exact same zero axis.
+ */
+export function computeChangeAxisMaxPp(streams: readonly StreamSnapshot[]): number {
+  let maxAbs = 0;
+  for (const s of streams) {
+    const sig = signalsOf(s);
+    if (
+      sig.reporting === 'counted' &&
+      s.previous &&
+      s.changePp !== null &&
+      (s.changeConfidence === 'normal' || s.changeConfidence === 'low')
+    ) {
+      maxAbs = Math.max(maxAbs, Math.abs(s.changePp));
+    }
+  }
+  if (maxAbs <= 5) return 5;
+  if (maxAbs <= 10) return 10;
+  if (maxAbs <= 20) return 20;
+  return Math.min(100, Math.ceil(maxAbs / 10) * 10);
+}
+
+/**
+ * Classifies how a stream's change cell should render on the shared-zero axis:
+ * - Zero change (`|pp| < 0.05` on a counted comparable stream) plots explicitly at 0 (`zero`).
+ * - Overdue, interrupted/incomplete, no-result, unavailable, and no-baseline streams NEVER
+ *   plot at 0 — each gets its own non-numeric pattern and reason label.
+ */
+export function classifyStreamChangeCell(s: StreamSnapshot, axisMaxPp: number): StreamChangeVisual {
+  const sig = signalsOf(s);
+  if (sig.reporting === 'unavailable') {
+    return { kind: 'unavailable', pp: null, approximate: false, halfWidthPct: 0 };
+  }
+  if (sig.reporting === 'overdue') {
+    return { kind: 'overdue', pp: null, approximate: false, halfWidthPct: 0 };
+  }
+  if (sig.reporting === 'incomplete') {
+    return {
+      kind: sig.execution === 'interrupted' ? 'interrupted' : 'incomplete',
+      pp: null,
+      approximate: false,
+      halfWidthPct: 0,
+    };
+  }
+  if (sig.reporting === 'no-result') {
+    return { kind: 'no-result', pp: null, approximate: false, halfWidthPct: 0 };
+  }
+  const hasDelta = Boolean(s.previous) && s.changePp !== null && (s.changeConfidence === 'normal' || s.changeConfidence === 'low');
+  if (!hasDelta) {
+    return { kind: 'no-baseline', pp: null, approximate: false, halfWidthPct: 0 };
+  }
+  const ppVal = s.changePp!;
+  const approximate = s.changeConfidence === 'low';
+  if (Math.abs(ppVal) < 0.05) {
+    return { kind: 'zero', pp: 0, approximate, halfWidthPct: 0 };
+  }
+  const denom = Math.max(1, axisMaxPp);
+  const halfWidthPct = Math.min(50, Math.max(3, (Math.abs(ppVal) / denom) * 50));
+  return {
+    kind: ppVal < 0 ? 'negative' : 'positive',
+    pp: ppVal,
+    approximate,
+    halfWidthPct,
+  };
+}
+
 // ------------------------------------------------------------------ stream row (shared by Projects expand & Streams view)
 
 export function StreamTableRow({
@@ -187,6 +281,7 @@ export function StreamTableRow({
   child = false,
   showProject = false,
   showSpark = false,
+  axisMaxPp = 20,
 }: {
   s: StreamSnapshot;
   snapshot: PortfolioSnapshot;
@@ -194,6 +289,7 @@ export function StreamTableRow({
   child?: boolean;
   showProject?: boolean;
   showSpark?: boolean;
+  axisMaxPp?: number;
 }) {
   const sig = signalsOf(s);
   const st = displayState(s);
@@ -203,9 +299,12 @@ export function StreamTableRow({
   const isUnavailable = sig.reporting === 'unavailable';
   const isIncomplete = sig.reporting === 'incomplete';
   const isNoResult = sig.reporting === 'no-result';
-  const matched = isCounted && Boolean(s.previous) && s.changeConfidence === 'normal' && s.changePp !== null;
-  const approx = isCounted && Boolean(s.previous) && s.changeConfidence === 'low' && s.changePp !== null;
   const ev = evidenceFor(s, snapshot);
+  const tiTarget = uninvestigatedFailuresTarget(s);
+  const tiRowControlId = `portfolio-ti-row-${s.key}`;
+  const detailRowControlId = `portfolio-detail-row-${s.key}`;
+  const detailHref = streamHref(s.config.project, s.config.id);
+  const changeVis = classifyStreamChangeCell(s, axisMaxPp);
 
   // Test quality cell (DI-01, DI-03, DI-04)
   let qualityMeta: JSX.Element;
@@ -359,25 +458,125 @@ export function StreamTableRow({
         <div className={isCounted ? '' : 'table-main'}>{t(coverageLabel(sig.reporting))}</div>
         {freshnessText && <div className="table-meta num">{freshnessText}</div>}
       </td>
-      <td className={`table-change num${matched && s.changePp! < -0.05 ? ' negative' : matched && s.changePp! > 0.05 ? ' positive' : ''}`}>
-        {matched ? (
-          formatSignedPp(s.changePp!, 1)
-        ) : approx ? (
-          <span className="delta--low" title={t('delta.approxTitle', { from: s.previous?.counts.total ?? 0, to: s.latest?.counts.total ?? 0 })}>
-            ≈ {formatSignedPp(s.changePp!, 1)}
-          </span>
-        ) : (
-          <span className="muted">—</span>
-        )}
+      <td
+        className={`table-change num${changeVis.kind === 'negative' ? ' negative' : changeVis.kind === 'positive' ? ' positive' : ''}`}
+        data-testid="stream-change-cell"
+        data-change-kind={changeVis.kind}
+      >
+        <div className="change-cell-stack">
+          <div className="change-cell-val">
+            {changeVis.kind === 'zero' ? (
+              <span
+                className={changeVis.approximate ? 'delta--low' : 'change-zero-val'}
+                title={
+                  changeVis.approximate
+                    ? t('delta.approxTitle', { from: s.previous?.counts.total ?? 0, to: s.latest?.counts.total ?? 0 })
+                    : t('comparison.changeUnchangedTip')
+                }
+              >
+                {changeVis.approximate ? `≈ ${formatPp(0, 1)}` : formatPp(0, 1)}
+              </span>
+            ) : changeVis.kind === 'negative' || changeVis.kind === 'positive' ? (
+              changeVis.approximate ? (
+                <span
+                  className="delta--low"
+                  title={t('delta.approxTitle', { from: s.previous?.counts.total ?? 0, to: s.latest?.counts.total ?? 0 })}
+                >
+                  ≈ {formatSignedPp(changeVis.pp!, 1)}
+                </span>
+              ) : (
+                <span>{formatSignedPp(changeVis.pp!, 1)}</span>
+              )
+            ) : changeVis.kind === 'overdue' ? (
+              <span className="change-gap-lbl is-overdue">{t('comparison.changeGap.overdue')}</span>
+            ) : changeVis.kind === 'interrupted' ? (
+              <span className="change-gap-lbl is-interrupted">{t('comparison.changeGap.interrupted')}</span>
+            ) : changeVis.kind === 'incomplete' ? (
+              <span className="change-gap-lbl is-incomplete">{t('comparison.changeGap.incomplete')}</span>
+            ) : changeVis.kind === 'no-result' ? (
+              <span className="change-gap-lbl is-no-result">{t('comparison.changeGap.noResult')}</span>
+            ) : changeVis.kind === 'unavailable' ? (
+              <span className="change-gap-lbl is-unavailable">{t('comparison.changeGap.unavailable')}</span>
+            ) : (
+              <span className="muted" title={t('comparison.changeNoBaselineTip')}>
+                —
+              </span>
+            )}
+          </div>
+          <div
+            className={`change-bar-track is-${changeVis.kind}${changeVis.approximate ? ' is-approx' : ''}`}
+            aria-hidden="true"
+            title={
+              changeVis.kind === 'zero'
+                ? t('comparison.changeUnchangedTip')
+                : changeVis.kind === 'negative' || changeVis.kind === 'positive'
+                  ? `${formatSignedPp(changeVis.pp!, 1)} (±${axisMaxPp} pp)`
+                  : changeVis.kind === 'no-baseline'
+                    ? t('comparison.changeNoBaselineTip')
+                    : t(coverageLabel(sig.reporting))
+            }
+          >
+            {(changeVis.kind === 'negative' || changeVis.kind === 'positive' || changeVis.kind === 'zero') && (
+              <span className="change-bar-zero" />
+            )}
+            {changeVis.kind === 'negative' && (
+              <span
+                className="change-bar-fill is-neg"
+                style={{ right: '50%', width: `${changeVis.halfWidthPct.toFixed(1)}%` }}
+              />
+            )}
+            {changeVis.kind === 'positive' && (
+              <span
+                className="change-bar-fill is-pos"
+                style={{ left: '50%', width: `${changeVis.halfWidthPct.toFixed(1)}%` }}
+              />
+            )}
+            {changeVis.kind === 'zero' && <span className="change-bar-dot" />}
+            {changeVis.kind !== 'negative' &&
+              changeVis.kind !== 'positive' &&
+              changeVis.kind !== 'zero' && (
+                <span className={`change-bar-pattern is-${changeVis.kind}`} />
+              )}
+          </div>
+        </div>
       </td>
       <td className="evidence-cell">
         <div className="evidence-links">
+          {tiTarget && (
+            <a
+              id={tiRowControlId}
+              className="ti-action-link"
+              href={tiTarget.href}
+              data-testid={`investigate-ti-row-${s.config.id}`}
+              onClick={(e) => {
+                if (!shouldCaptureNavigationClick(e)) return;
+                capturePortfolioReturnState(tiTarget.project, tiRowControlId, undefined, {
+                  targetStreamId: s.config.id,
+                  targetHref: tiTarget.href,
+                });
+              }}
+            >
+              {t('pf.action.investigateTiShort', { n: tiTarget.count })}
+            </a>
+          )}
           {ev.runId !== null && (
             <ExternalLink className="run-link" href={ev.href} title={t(ev.caption)}>
               {t(ev.linkLabel)}
             </ExternalLink>
           )}
-          <a className="detail-link" href={streamHref(s.config.project, s.config.id)}>
+          <a
+            id={detailRowControlId}
+            className="detail-link"
+            href={detailHref}
+            data-testid={`stream-detail-row-${s.config.id}`}
+            onClick={(e) => {
+              if (!shouldCaptureNavigationClick(e)) return;
+              capturePortfolioReturnState(s.config.project, detailRowControlId, undefined, {
+                targetStreamId: s.config.id,
+                targetHref: detailHref,
+              });
+            }}
+          >
             {t('cx.streamDetail')}
           </a>
         </div>
@@ -435,6 +634,11 @@ export function PortfolioMatrix({
   onClearScope?: () => void;
 }) {
   const groups = buildGroups(streams, group, sort);
+  const axisMaxPp = computeChangeAxisMaxPp(streams);
+  const hasNumericChange = streams.some((s) => {
+    const k = classifyStreamChangeCell(s, axisMaxPp).kind;
+    return k === 'negative' || k === 'positive' || k === 'zero';
+  });
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   useEffect(() => setCollapsed(new Set()), [group]);
 
@@ -472,7 +676,16 @@ export function PortfolioMatrix({
             <th scope="col">{t('signal.quality.title')}</th>
             <th scope="col">{t('signal.execution.title')}</th>
             <th scope="col">{t('signal.reporting.title')}</th>
-            <th scope="col">{t('comparison.col.likeForLike')}</th>
+            <th scope="col">
+              <div className="change-axis-hdr">
+                <span>{t('comparison.col.likeForLike')}</span>
+                {hasNumericChange && (
+                  <span className="change-axis-scale num" data-testid="change-axis-scale">
+                    −{axisMaxPp} · 0 · +{axisMaxPp}
+                  </span>
+                )}
+              </div>
+            </th>
             <th scope="col">{t('comparison.col.evidence')}</th>
           </tr>
         </thead>
@@ -510,6 +723,7 @@ export function PortfolioMatrix({
                       now={now}
                       showProject={group !== 'project'}
                       showSpark
+                      axisMaxPp={axisMaxPp}
                     />
                   ))}
               </Fragment>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { FreshnessState, PortfolioSnapshot, StreamSnapshot } from '../domain/types';
 import {
   DISPLAY_STATES,
+  EXCLUSIONS,
   applyFilters,
   coverageLabel,
   stateDescription,
@@ -22,6 +23,11 @@ import {
 } from '../domain/projects';
 import { t } from '../i18n/t';
 import { filtersToHash, navigate, useMediaQuery, type Filters, type GroupBy } from '../state/route';
+import {
+  consumePortfolioReturnRestore,
+  peekPendingPortfolioReturnRestore,
+  type PortfolioReturnState,
+} from '../state/portfolioReturn';
 import { PortfolioMatrix } from '../components/overview';
 import { ExecutiveSummary, ManagementAttention, ProjectTable, isCrossFilterActive, type CrossFilter } from '../components/portfolio';
 import { ProjectPanel } from '../components/ProjectPanel';
@@ -103,6 +109,12 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
     set({ pstatus: filters.pstatus.includes(s) ? filters.pstatus.filter((x) => x !== s) : [...filters.pstatus, s] });
   const removeCoverage = (b: CoverageBucket) =>
     set({ coverage: filters.coverage.filter((x) => x !== b) });
+  const notCountedCount = summary.coverage.total - summary.coverage.counted;
+  const isNotCountedActive =
+    filters.coverage.length === EXCLUSIONS.length &&
+    EXCLUSIONS.every((b) => filters.coverage.includes(b));
+  const toggleNotCounted = () =>
+    set({ coverage: isNotCountedActive ? [] : [...EXCLUSIONS] });
   const toggleProject = (project: string) =>
     set({ open: filters.open.includes(project) ? filters.open.filter((x) => x !== project) : [...filters.open, project] });
 
@@ -121,6 +133,45 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
   const push = useMediaQuery('(min-width: 1400px)');
   const panelProject = filters.panel ? projects.find((p) => p.project === filters.panel) ?? null : null;
   const returnFocus = useRef<HTMLElement | null>(null);
+  const restoredReturnRef = useRef<PortfolioReturnState | null>(null);
+  const pendingReturn = useMemo(
+    () => peekPendingPortfolioReturnRestore(typeof window !== 'undefined' ? window.location.hash : '#/'),
+    [snapshot],
+  );
+  const suppressPanelInitialFocus = Boolean(
+    pendingReturn?.originControlId &&
+      (pendingReturn.originControlId.startsWith('panel-') ||
+        pendingReturn.originControlId.startsWith('portfolio-ti-panel-') ||
+        pendingReturn.originControlId.startsWith('portfolio-ov-panel-') ||
+        pendingReturn.originControlId.startsWith('portfolio-detail-panel-')),
+  );
+
+  // UX 4: Restore scroll position and originating control focus when returning from Stream Detail
+  // or Project Quality via either the in-app Portfolio link or browser Back.
+  useEffect(() => {
+    const restored = restoredReturnRef.current ?? consumePortfolioReturnRestore(window.location.hash);
+    if (!restored) return;
+    restoredReturnRef.current = restored;
+    const applyRestore = () => {
+      window.scrollTo({ top: restored.scrollY, behavior: 'auto' });
+      const targetEl =
+        (restored.originControlId ? document.getElementById(restored.originControlId) : null) ??
+        (restored.targetProject ? document.getElementById(`mrow-${restored.targetProject}`) : null) ??
+        (restored.targetProject ? document.getElementById(`project-${restored.targetProject}`) : null);
+      if (targetEl && document.contains(targetEl)) {
+        targetEl.focus({ preventScroll: true });
+      }
+    };
+    const raf = window.requestAnimationFrame(applyRestore);
+    const timer = window.setTimeout(() => {
+      applyRestore();
+      restoredReturnRef.current = null;
+    }, 40);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
+  }, [snapshot]);
 
   const openPanel = (project: string) => {
     const active = document.activeElement;
@@ -388,6 +439,18 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
             </div>
           ) : (
             <div className="filter-pills" role="group" aria-label={t('chips.stateAria')}>
+              <button
+                type="button"
+                className="filter-pill filter-pill--not-counted"
+                data-testid="filter-not-counted"
+                aria-pressed={isNotCountedActive}
+                disabled={notCountedCount === 0 && !isNotCountedActive}
+                title={t('comparison.notCountedTitle')}
+                onClick={toggleNotCounted}
+              >
+                <span>{t('comparison.notCounted')}</span>
+                <span className="filter-pill__n num">{notCountedCount}</span>
+              </button>
               {DISPLAY_STATES.map((s) => {
                 const active = filters.health.includes(s);
                 const count = summary.byState[s];
@@ -418,18 +481,19 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
                   <Icon name="close" size={11} />
                 </button>
               ))}
-              {filters.coverage.map((c) => (
-                <button
-                  key={`cov:${c}`}
-                  type="button"
-                  className="scope-chip"
-                  aria-label={t('scope.removeChip', { label: t(coverageLabel(c)) })}
-                  onClick={() => removeCoverage(c)}
-                >
-                  <span>{t(coverageLabel(c))}</span>
-                  <Icon name="close" size={11} />
-                </button>
-              ))}
+              {!isNotCountedActive &&
+                filters.coverage.map((c) => (
+                  <button
+                    key={`cov:${c}`}
+                    type="button"
+                    className="scope-chip"
+                    aria-label={t('scope.removeChip', { label: t(coverageLabel(c)) })}
+                    onClick={() => removeCoverage(c)}
+                  >
+                    <span>{t(coverageLabel(c))}</span>
+                    <Icon name="close" size={11} />
+                  </button>
+                ))}
             </div>
           )}
 
@@ -504,7 +568,16 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
         <p className="table-foot">{t('comparison.foot')}</p>
       </section>
 
-      {panelProject && <ProjectPanel p={panelProject} snapshot={snapshot} now={now} modal={!wide} onClose={closePanel} />}
+      {panelProject && (
+        <ProjectPanel
+          p={panelProject}
+          snapshot={snapshot}
+          now={now}
+          modal={!wide}
+          onClose={closePanel}
+          suppressInitialFocus={suppressPanelInitialFocus}
+        />
+      )}
     </main>
   );
 }

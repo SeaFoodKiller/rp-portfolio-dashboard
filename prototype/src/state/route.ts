@@ -49,7 +49,7 @@ export function useHashRoute(): Route {
 
 export function navigate(hash: string, replace = false) {
   if (replace) {
-    window.history.replaceState(null, '', hash);
+    window.history.replaceState(window.history.state, '', hash);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   } else {
     window.location.hash = hash.replace(/^#/, '');
@@ -151,8 +151,13 @@ export function activeFilterCount(f: Filters): number {
 }
 
 export function useMediaQuery(query: string): boolean {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  const [match, setMatch] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(query).matches
+      : false,
+  );
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia(query);
     const on = () => setMatch(window.matchMedia(query).matches);
     on(); // re-sync: the viewport may have changed between first render and subscription

@@ -42,6 +42,7 @@ import {
 } from '../state';
 import { HistoryStrip } from './FailuresWorkspace';
 import { TablePagination } from './TablePagination';
+import type { CaseNavEntry } from './EvidenceInspector';
 
 export interface StabilityWorkspaceProps {
   overview: ProjectOverviewDto;
@@ -60,7 +61,12 @@ export interface StabilityWorkspaceProps {
   groupBy: string;
   shared: SharedFilters;
   onSelectAnchor: (launchId: number) => void;
-  onOpenCaseById: (launchId: number, itemId: number) => void;
+  onOpenCaseById: (
+    launchId: number,
+    itemId: number,
+    navContext?: { navList: CaseNavEntry[]; rowDomId?: string },
+  ) => void;
+  activeCaseKey?: string | null;
   onOpenDiagnostic: (launch: ProjectLaunchSummary) => void;
   onOpenGap: (gap: ReportingGapInfo) => void;
 }
@@ -184,6 +190,7 @@ export function StabilityWorkspace(props: StabilityWorkspaceProps) {
     shared,
     onSelectAnchor,
     onOpenCaseById,
+    activeCaseKey = null,
     onOpenDiagnostic,
     onOpenGap,
   } = props;
@@ -588,24 +595,46 @@ export function StabilityWorkspace(props: StabilityWorkspaceProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {pagedVar.items.length > 0 ? (
-                        pagedVar.items.map((c) => {
+                      {pagedVar.items.length > 0 ? (() => {
+                        const varNavList: CaseNavEntry[] = pagedVar.items.flatMap((row) => {
+                          const tLaunch = row.anchorItemId
+                            ? stabilityDto.anchorLaunchId
+                            : row.history.find((h) => h.itemId)?.launchId ?? stabilityDto.anchorLaunchId;
+                          const tItem = row.anchorItemId ?? row.history.find((h) => h.itemId)?.itemId ?? 0;
+                          if (tItem <= 0) return [];
+                          return [
+                            {
+                              launchId: tLaunch,
+                              itemId: tItem,
+                              rowDomId: `pj-case-row-st-var-${tLaunch}-${tItem}`,
+                              label: row.displayName,
+                            },
+                          ];
+                        });
+                        return pagedVar.items.map((c) => {
                           const dimDisp =
                             groupBy === '__SUITE__'
                               ? c.suitePath || t('pj.unattributed')
                               : c.attributes[groupBy]?.join(', ') || t('pj.unattributed');
                           const targetLaunch = c.anchorItemId ? stabilityDto.anchorLaunchId : c.history.find((h) => h.itemId)?.launchId ?? stabilityDto.anchorLaunchId;
                           const targetItem = c.anchorItemId ?? c.history.find((h) => h.itemId)?.itemId ?? 0;
+                          const rowDomId = targetItem > 0 ? `pj-case-row-st-var-${targetLaunch}-${targetItem}` : undefined;
+                          const isInspecting = targetItem > 0 && activeCaseKey === `${targetLaunch}:${targetItem}`;
                           return (
                             <tr
                               key={c.testCaseId}
-                              className="clickable"
+                              className={`clickable${isInspecting ? ' is-inspecting' : ''}`}
+                              id={rowDomId}
+                              data-case-row-key={targetItem > 0 ? `${targetLaunch}:${targetItem}` : undefined}
                               tabIndex={0}
-                              onClick={() => targetItem > 0 && onOpenCaseById(targetLaunch, targetItem)}
+                              onClick={() =>
+                                targetItem > 0 &&
+                                onOpenCaseById(targetLaunch, targetItem, { navList: varNavList, rowDomId })
+                              }
                               onKeyDown={(e) => {
                                 if ((e.key === 'Enter' || e.key === ' ') && targetItem > 0) {
                                   e.preventDefault();
-                                  onOpenCaseById(targetLaunch, targetItem);
+                                  onOpenCaseById(targetLaunch, targetItem, { navList: varNavList, rowDomId });
                                 }
                               }}
                             >
@@ -669,8 +698,8 @@ export function StabilityWorkspace(props: StabilityWorkspaceProps) {
                               </td>
                             </tr>
                           );
-                        })
-                      ) : (
+                        });
+                      })() : (
                         <tr>
                           <td colSpan={5} style={{ textAlign: 'center', padding: 20, color: 'var(--ink-2)' }}>
                             {t('pj.st.noVariableMatch')}
@@ -790,24 +819,51 @@ export function StabilityWorkspace(props: StabilityWorkspaceProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {pagedTiming.items.length > 0 ? (
-                        pagedTiming.items.map((c) => {
+                      {pagedTiming.items.length > 0 ? (() => {
+                        const timingNavList: CaseNavEntry[] = pagedTiming.items.flatMap((row) =>
+                          row.anchorItemId
+                            ? [
+                                {
+                                  launchId: stabilityDto.anchorLaunchId,
+                                  itemId: row.anchorItemId,
+                                  rowDomId: `pj-case-row-st-time-${stabilityDto.anchorLaunchId}-${row.anchorItemId}`,
+                                  label: row.displayName,
+                                },
+                              ]
+                            : [],
+                        );
+                        return pagedTiming.items.map((c) => {
                           const dimDisp =
                             groupBy === '__SUITE__'
                               ? c.suitePath || t('pj.unattributed')
                               : c.attributes[groupBy]?.join(', ') || t('pj.unattributed');
+                          const rowDomId = c.anchorItemId
+                            ? `pj-case-row-st-time-${stabilityDto.anchorLaunchId}-${c.anchorItemId}`
+                            : undefined;
+                          const isInspecting = Boolean(
+                            c.anchorItemId && activeCaseKey === `${stabilityDto.anchorLaunchId}:${c.anchorItemId}`,
+                          );
                           return (
                             <tr
                               key={c.testCaseId}
-                              className="clickable"
+                              className={`clickable${isInspecting ? ' is-inspecting' : ''}`}
+                              id={rowDomId}
+                              data-case-row-key={c.anchorItemId ? `${stabilityDto.anchorLaunchId}:${c.anchorItemId}` : undefined}
                               tabIndex={0}
                               onClick={() =>
-                                c.anchorItemId && onOpenCaseById(stabilityDto.anchorLaunchId, c.anchorItemId)
+                                c.anchorItemId &&
+                                onOpenCaseById(stabilityDto.anchorLaunchId, c.anchorItemId, {
+                                  navList: timingNavList,
+                                  rowDomId,
+                                })
                               }
                               onKeyDown={(e) => {
                                 if ((e.key === 'Enter' || e.key === ' ') && c.anchorItemId) {
                                   e.preventDefault();
-                                  onOpenCaseById(stabilityDto.anchorLaunchId, c.anchorItemId);
+                                  onOpenCaseById(stabilityDto.anchorLaunchId, c.anchorItemId, {
+                                    navList: timingNavList,
+                                    rowDomId,
+                                  });
                                 }
                               }}
                             >
@@ -839,8 +895,8 @@ export function StabilityWorkspace(props: StabilityWorkspaceProps) {
                               </td>
                             </tr>
                           );
-                        })
-                      ) : (
+                        });
+                      })() : (
                         <tr>
                           <td colSpan={6} style={{ textAlign: 'center', padding: 20, color: 'var(--ink-2)' }}>
                             {t('pj.st.noTimingMatch')}

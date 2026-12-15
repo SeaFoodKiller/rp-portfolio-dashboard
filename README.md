@@ -1,8 +1,8 @@
 # ReportPortal Quality Intelligence Suite (Portfolio Overview + Project Quality)
 
-> **Current Frozen Release:** **Quality Intelligence Suite V1.2** · Application **`0.6.0`** (annotated tag **`v0.6.0`**) · Helm Chart **`rp-portfolio` `0.3.0`** · REMOTE Plugin Manifest **`0.6.0`** · Cross-Launch Execution Search ships **disabled by default** (`search.enabled=false`, `search.allowedProjects=""`) · Tested on **ReportPortal `26.0.7` (`5.15.6`)** · Locales: `en`, `zh-CN`, `zh-TW` (Hong Kong)
+> **Current Frozen Release:** **Quality Intelligence Suite V1.2** · Application **`0.6.2`** (annotated tag **`v0.6.2`**) · Helm Chart **`rp-portfolio` `0.3.2`** · REMOTE Plugin Manifest **`0.6.2`** · Cross-Launch Execution Search ships **disabled by default** (`search.enabled=false`, `search.allowedProjects=""`) · Tested on **ReportPortal `26.0.7` (`5.15.6`)** · Locales: `en`, `zh-CN`, `zh-TW` (Hong Kong)
 >
-> **Preserved Prior Release / Rollback Baseline:** **`v0.5.7`** (annotated tag `v0.5.7`, `bfdc56b`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`)
+> **Preserved Prior Releases / Rollback Baselines:** **`v0.6.0`** (`6889e91`, Helm Chart `0.3.0`, local image `rp-portfolio:0.6.0`) · **`v0.5.7`** (`bfdc56b`, Helm Chart `0.2.1`, local image `rp-portfolio:0.5.7`)
 >
 > **Authoritative Release & Deployment Entry Points:**
 > - **[CURRENT_RELEASE.md](CURRENT_RELEASE.md)** — Authoritative release notes, frozen operating envelope, supported scenarios, known limitations, architecture rationale, Helm deployment, pilot enablement, monitoring, and rollback guide.
@@ -11,12 +11,12 @@
 
 | Artifact | Value / Path |
 |---|---|
-| Product / Application Version | Quality Intelligence Suite V1.2 / `0.6.0` *(Cross-Launch Search default-off)* |
-| Release Tag / Branch | `v0.6.0` / `v1.1-product-craft` |
-| Prior Rollback Baseline | `v0.5.7` (`bfdc56b`, Helm Chart `0.2.1`, `rp-portfolio:0.5.7`) |
-| Container Image | `rp-portfolio:0.6.0` (`deploy/Dockerfile`, Node 22 Alpine) |
-| Helm Chart | [deploy/helm/rp-portfolio/](deploy/helm/rp-portfolio/Chart.yaml) (`version: 0.3.0`, `appVersion: "0.6.0"`) |
-| REMOTE Plugin Manifest | [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`version: "0.6.0"`, dynamic endpoint `GET /portfolio/rp-plugin-manifest.json`) |
+| Product / Application Version | Quality Intelligence Suite V1.2 / `0.6.2` *(Round 2 UX/defect patch + return navigation fix; Cross-Launch Search default-off)* |
+| Release Tag / Branch | `v0.6.2` / `v1.1-product-craft` |
+| Prior Rollback Baselines | `v0.6.0` (`6889e91`, Helm Chart `0.3.0`, `rp-portfolio:0.6.0`) · `v0.5.7` (`bfdc56b`, Helm Chart `0.2.1`, `rp-portfolio:0.5.7`) |
+| Container Image | `rp-portfolio:0.6.2` (`deploy/Dockerfile`, Node 22 Alpine) |
+| Helm Chart | [deploy/helm/rp-portfolio/](deploy/helm/rp-portfolio/Chart.yaml) (`version: 0.3.2`, `appVersion: "0.6.2"`) |
+| REMOTE Plugin Manifest | [deploy/rp-plugin/portfolio-remote-manifest.json](deploy/rp-plugin/portfolio-remote-manifest.json) (`version: "0.6.2"`, dynamic endpoint `GET /portfolio/rp-plugin-manifest.json`) |
 | Runtime Endpoints | UI `/portfolio/`, Health `/portfolio/healthz`, API `/portfolio/api/*`, Port `8090` |
 | Acceptance & Operations Docs | [V1.2 Search Acceptance Package](output/find-test-executions-v3/README.md), [Anchor Filter & Kill-Switch Runbook](output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md), [Operations Manual (ZH)](docs/PORTFOLIO_DASHBOARD_MANUAL.md), [V1.1 Final Summary](output/ui-polish/acceptance/) |
 

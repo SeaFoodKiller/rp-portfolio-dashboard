@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.1",
   "releaseStatus": "frozen",
-  "releasedAtUtc": "2026-12-13T14:08:00Z",
+  "releasedAtUtc": "2026-12-15T14:17:25Z",
   "officialReleaseTagPublished": true,
   "pilotActivationAuthorized": false,
   "product": {
     "name": "Quality Intelligence Suite",
     "productVersion": "1.2",
-    "applicationVersion": "0.6.0",
+    "applicationVersion": "0.6.2",
     "architecture": "Option B — independent read-only same-origin BFF + React SPA + ReportPortal REMOTE plugin (zero ReportPortal core or database modifications)",
     "workspaces": [
       {
@@ -50,8 +50,16 @@
         "summary": "Zero-504 graceful rollout endpoint draining via preStop sleep 5, terminationGracePeriodSeconds 40, shutdown Connection: close, and server.closeIdleConnections()."
       },
       {
+        "id": "ROUND2-UX-DEFECT-PATCH",
+        "summary": "Round 2 defects (interrupted_outcome non-matrix category in Compare, local/UTC log timestamps with display/copy parity, non-overlapping SVG rail + wrapping diagnostic tray with grouped missing dates) and UX improvements (logs-first drawer with 10-run default history, Prev/Next + J/K case navigation with stale-response guard, direct TI failures deep links with fail-closed anchor guard, Not counted table filter invariance + diverging change bars)."
+      },
+      {
+        "id": "PORTFOLIO-RETURN-NAV-062",
+        "summary": "Navigation-bound Portfolio return continuity (navId + history.state + bounded sessionStorage store) preserving view, scope, table filters, grouping, sort, ordered stream IDs, scrollY, and exact source control focus across direct TI, Project details panel, and two-hop Stream detail -> Investigate via both in-app Portfolio link and step-by-step Browser Back without reusing stale or consumed records; backed by repeatable real-browser Chrome CDP regression (prototype/scripts/verify-portfolio-return.mjs)."
+      },
+      {
         "id": "DEF-QA-S2-006",
-        "summary": "Synchronized 0.6.0 / Chart 0.3.0 version metadata across packages, REMOTE plugin manifest, Helm chart/values, and release documentation."
+        "summary": "Synchronized 0.6.2 / Chart 0.3.2 version metadata across packages, REMOTE plugin manifest, Helm chart/values, and release documentation."
       }
     ]
   },
@@ -59,16 +67,15 @@
     "repositoryUrl": "https://github.com/NickYin0125/rp-portfolio-dashboard.git",
     "branch": "v1.1-product-craft",
     "remoteDefaultBranch": "v1.1-product-craft",
-    "releaseTag": "v0.6.0",
-    "commitShaNote": "Immutable commit SHA is recorded on annotated Git tag v0.6.0 rather than embedded inside the commit to avoid circular checksum mutation.",
-    "promotedFromApprovedCandidate": {
-      "version": "0.6.0-rc4",
-      "frozenSourceCommit": "808b1e85d7fb2155b16bb751587dc47d54a1209b",
-      "provenanceCommit": "3d0184addc92fa56bc91e011de625169a3769bad",
-      "traceabilityManifest": "output/find-test-executions-v3/stage2/RC4_TRACEABILITY_MANIFEST.json",
-      "deltaSummary": "Version metadata synchronization only (0.6.0-rc4 -> 0.6.0, Chart 0.3.0-rc.4 -> 0.3.0); zero functional changes; UI asset hashes identical (ExecutionSearchModal-BCowNXBS.js, ExecutionSearchModal-BmdjeSPG.css, index-BItRjEig.js)."
-    },
+    "releaseTag": "v0.6.2",
+    "commitShaNote": "Immutable commit SHA is recorded on annotated Git tag v0.6.2 rather than embedded inside the commit to avoid circular checksum mutation.",
     "preservedReleaseTags": [
+      {
+        "tag": "v0.6.0",
+        "commitSha": "6889e91844e331526b5c0510e2053eb4d6cdccef",
+        "applicationVersion": "0.6.0",
+        "scope": "Initial frozen V1.2 release (Find Test Executions MVP default-off, Helm Chart 0.3.0)"
+      },
       {
         "tag": "v0.5.7",
         "commitSha": "bfdc56bf98742b8db0dc898397c8cdbb9f0c4c69",
@@ -95,32 +102,32 @@
       "ui": {
         "path": "prototype/package.json",
         "name": "rp-portfolio-overview",
-        "version": "0.6.0"
+        "version": "0.6.2"
       },
       "bff": {
         "path": "bff/package.json",
         "name": "rp-portfolio-bff",
-        "version": "0.6.0"
+        "version": "0.6.2"
       }
     }
   },
   "containerImage": {
     "repository": "rp-portfolio",
-    "tag": "0.6.0",
+    "tag": "0.6.2",
     "dockerfile": "deploy/Dockerfile",
     "buildContext": ".",
-    "imageId": "sha256:d1b33d114bc153297a7c340d6759ce6f95f68facef3a130423bead8d41c394c0",
+    "imageId": "sha256:a038103b55c53380c6d62b08694e30f7dcfb3defce4e00306d48f9813e2a65b8",
     "imageIdType": "docker-image-config-sha256",
-    "ociImportDigest": "sha256:970f6cb1726dd13ae75063b57fbabf97bb6fe9b292589998e37dbcf9b2504ce7",
+    "ociImportDigest": "sha256:d31d9479e9e44bde5a00fb17d5563c1339e53ab79ceb5c0c0017ae1e5345b0d4",
     "registryDigest": null,
     "publishedToRegistry": false,
     "availability": "local-docker-store-and-kind-rp2607-only",
-    "sizeBytes": 165661822,
-    "builtAtUtc": "2026-12-13T14:07:46Z",
+    "sizeBytes": 165711017,
+    "builtAtUtc": "2026-12-15T14:11:40Z",
     "builtArchitectures": [
       "linux/arm64"
     ],
-    "architectureNote": "Verified local build is linux/arm64. Offline/production deployments targeting x86_64/amd64 Kubernetes nodes must rebuild with --platform linux/amd64 from annotated tag v0.6.0.",
+    "architectureNote": "Verified local build is linux/arm64. Offline/production deployments targeting x86_64/amd64 Kubernetes nodes must rebuild with --platform linux/amd64 from annotated tag v0.6.2.",
     "baseImage": {
       "buildArg": "NODE_IMAGE",
       "default": "public.ecr.aws/docker/library/node:22-alpine",
@@ -147,12 +154,12 @@
   "helmChart": {
     "path": "deploy/helm/rp-portfolio",
     "name": "rp-portfolio",
-    "version": "0.3.0",
-    "appVersion": "0.6.0",
+    "version": "0.3.2",
+    "appVersion": "0.6.2",
     "defaultImageRepository": "rp-portfolio",
-    "defaultImageTag": "0.6.0",
-    "defaultOffTemplateSha256": "dba4ff7336890164b4b9329c985d07f7926d7fed4580c65487e3f7c26f3a6816",
-    "executiveDefaultOffTemplateSha256": "bc84fb3c4cbb2f2a1002ab96c04eb053d75b81ddaf7f030baa5ddd98f696fa75",
+    "defaultImageTag": "0.6.2",
+    "defaultOffTemplateSha256": "2f105491bedd7d584133d1b19efdcd35656e004a5c6db77c07cb3a8bd2d62a21",
+    "executiveDefaultOffTemplateSha256": "e5a02a9c93535b3feec0b819b2f86aba58ac3658f36180a05c7728f1d0c46e76",
     "sampleSingleProjectEnabledTemplateSha256": "5944c87d5e5f6c623151582c42d982ed72423becc53eaf9b7bc7e5fe7dfda4be",
     "kubernetesResourcesCreated": [
       "ConfigMap",
@@ -217,7 +224,7 @@
     "manifestVersion": "1.0",
     "pluginId": "portfolio-overview",
     "pluginName": "Quality Intelligence",
-    "version": "0.6.0",
+    "version": "0.6.2",
     "pluginType": "REMOTE",
     "projectPages": [
       {
@@ -294,20 +301,20 @@
       "code": "en",
       "label": "English",
       "intlFormat": "en-GB",
-      "keys": 1542
+      "keys": 1583
     },
     {
       "code": "zh-CN",
       "label": "简体中文",
       "intlFormat": "zh-CN",
-      "keys": 1542
+      "keys": 1583
     },
     {
       "code": "zh-TW",
       "label": "繁體中文",
       "intlFormat": "zh-HK",
       "regionRegister": "Hong Kong FinTech Traditional Chinese",
-      "keys": 1542
+      "keys": 1583
     }
   ],
   "localeStorageKey": "portfolio.locale",
@@ -328,22 +335,28 @@
     "Tier XL / Stress large-scale performance exploration"
   ],
   "verification": {
-    "verifiedAtUtc": "2026-12-13T14:08:57Z",
+    "verifiedAtUtc": "2026-12-15T14:17:25Z",
     "automatedSuites": {
       "bffVitest": {
-        "files": 7,
-        "testsPassed": 82,
-        "testsTotal": 82,
+        "files": 8,
+        "testsPassed": 84,
+        "testsTotal": 84,
         "executionSearchTests": 39,
-        "bundleSize": "636.6 kb"
+        "bundleSize": "637K"
       },
       "prototypeVitest": {
-        "files": 14,
-        "testsPassed": 179,
-        "testsTotal": 179,
+        "files": 15,
+        "testsPassed": 191,
+        "testsTotal": 191,
         "executionSearchTests": 24,
-        "lazySearchModalJs": "118.36 kB (30.14 kB gzip)",
+        "lazySearchModalJs": "99.13 kB (24.62 kB gzip)",
         "lazySearchModalCss": "50.69 kB (9.13 kB gzip)"
+      },
+      "portfolioReturnBrowserRegression": {
+        "script": "prototype/scripts/verify-portfolio-return.mjs",
+        "scenariosPassed": 5,
+        "scenariosTotal": 5,
+        "scrollDeltaPx": 0
       },
       "pythonLatestRules": {
         "passed": 15,
@@ -351,8 +364,23 @@
       },
       "typecheck": "PASS",
       "productionBuild": "PASS",
-      "helmLint": "PASS (3/3: default, executive, pilot; chart 0.3.0, image rp-portfolio:0.6.0)",
-      "helmGuardChecks": "PASS (4/4: replicaCount=2 fail, maxConcurrent=0 fail, maxEstimatedItems=100 fail, bff.search.enabled=false fail-closed)"
+      "helmLint": "PASS (chart 0.3.2, image rp-portfolio:0.6.2)"
+    },
+    "liveValidation062": {
+      "helmRevision": 67,
+      "helmChart": "rp-portfolio-0.3.2",
+      "podName": "rp-portfolio-56c45df985-pzxzm",
+      "podImage": "rp-portfolio:0.6.2",
+      "podImageId": "sha256:a038103b55c53380c6d62b08694e30f7dcfb3defce4e00306d48f9813e2a65b8",
+      "manifestVersionServed": "0.6.2",
+      "servedJsAsset": "assets/index-BluH2sKL.js",
+      "servedJsSha256": "66a1cf886397b3991b1a52262970878b5198d6e172ec7fa93c23a37c56e510f9",
+      "servedCssAsset": "assets/index-CPokQDbq.css",
+      "servedCssSha256": "b009b6a3ab1bf2661a79d06b156008a0fb2ddde22a28f7c9a6948695cde4aeac",
+      "healthz": 200,
+      "unauthOverviewStatus": 401,
+      "authOverviewStatus": 200,
+      "liveBrowserReturnChecks": "PASS (3/3 on live RP plugin iframe: Path A link 0px scroll delta, Path B Browser Back x2 0px scroll delta, Project details panel return 0px scroll delta; 0 page errors, 0 pod 5xx)"
     },
     "independentStage21EnvelopeVerificationRc3": {
       "evidenceReport": "output/find-test-executions-v3/stage2/qa-evidence/STAGE21_QA_ADDENDUM.md",

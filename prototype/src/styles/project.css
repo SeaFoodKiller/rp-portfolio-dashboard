@@ -1235,6 +1235,137 @@
   color: var(--ink-3);
 }
 
+/* Non-overlapping Diagnostic Firewall Track Tray (Defect 3: F1, J1) */
+.pj-diag-tray {
+  margin-top: 4px;
+  padding: 6px 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pj-diag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pj-diag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 580;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+.pj-diag-chip.gap {
+  background: var(--attention-bg);
+  border-color: var(--amber-border);
+  color: var(--ink);
+}
+.pj-diag-chip.interrupted {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--critical-bg),
+    var(--critical-bg) 5px,
+    transparent 5px,
+    transparent 9px
+  );
+  border-color: var(--red-border);
+  color: var(--ink);
+}
+.pj-diag-chip.adhoc,
+.pj-diag-chip.debug,
+.pj-diag-chip.excluded {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--surface-2),
+    var(--surface-2) 5px,
+    transparent 5px,
+    transparent 9px
+  );
+  border-color: var(--line-2);
+}
+.pj-diag-chip:hover,
+.pj-diag-chip.is-active {
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+.pj-diag-chip.gap:hover,
+.pj-diag-chip.gap.is-active {
+  border-color: var(--attention);
+  box-shadow: 0 0 0 1px var(--attention);
+}
+.pj-diag-chip.interrupted:hover,
+.pj-diag-chip.interrupted.is-active {
+  border-color: var(--critical);
+  box-shadow: 0 0 0 1px var(--critical);
+}
+.pj-diag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--ink-3);
+}
+.pj-diag-dot.gap { background: var(--attention); }
+.pj-diag-dot.interrupted { background: var(--critical); }
+.pj-diag-chev {
+  transition: transform 120ms ease;
+  opacity: 0.75;
+}
+.pj-diag-chev.is-open {
+  transform: rotate(180deg);
+}
+.pj-diag-group-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--amber-border);
+  background: var(--attention-bg);
+}
+.pj-diag-group-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pj-diag-date-btn {
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--amber-border);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 560;
+  cursor: pointer;
+}
+.pj-diag-date-btn:hover,
+.pj-diag-date-btn.is-active {
+  border-color: var(--attention);
+  color: var(--attention);
+}
+.pj-diag-group-close {
+  font-size: 11px;
+}
+.pj-diag-empty {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
 /* ---- Overview Split Grid & Analytical Tables ---- */
 .pj-overview-grid {
   display: grid;
@@ -2435,6 +2566,65 @@ button.pj-hcell:hover {
   margin-top: 2px;
   line-height: 1.3;
   word-break: break-word;
+}
+.pj-drawer-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.pj-drawer-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pj-drawer-nav-pos {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.pj-nav-step-btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+.pj-drawer-nav-status {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.pj-drawer-error-callout {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: var(--critical-bg);
+  border: 1px solid var(--red-border);
+}
+.pj-drawer-error-callout p {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.pj-drawer-hist-toggle-row {
+  margin-top: 7px;
+  display: flex;
+  justify-content: flex-start;
+}
+.pj-drawer-hist-toggle {
+  font-size: 11.5px;
+}
+.pj-data-table tbody tr.is-inspecting,
+.pj-feed-item.is-inspecting {
+  background: var(--wash);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .pj-drawer-body {
   padding: 14px 16px 20px;

@@ -19,6 +19,13 @@ import {
 import { dur } from '../domain/messages';
 import { launchUrl, projectLaunchesUrl } from '../data/rpLinks';
 import { navigate, projectHref, streamHref } from '../state/route';
+import {
+  armPortfolioReturnRestore,
+  bindCurrentRoutePortfolioReturn,
+  getActivePortfolioReturn,
+  propagatePortfolioReturnNavigation,
+  shouldCaptureNavigationClick,
+} from '../state/portfolioReturn';
 import { t } from '../i18n/t';
 import { statusWord } from '../components/overview';
 import { Delta, ExternalLink, Icon, RunningDot, StateGlyph, deltaTone } from '../components/primitives';
@@ -53,6 +60,13 @@ export function StreamView({
     [snapshot, project],
   );
   const s = projectStreams.find((x) => x.config.id === streamId) ?? null;
+  const activeReturn = getActivePortfolioReturn({ project });
+  const effectiveBackHref = activeReturn ? activeReturn.hash : backHref;
+  const activeReturnNavId = activeReturn?.navId ?? null;
+
+  useEffect(() => {
+    bindCurrentRoutePortfolioReturn(window.location.hash, project);
+  }, [project, streamId]);
 
   useEffect(() => {
     if (!s && projectStreams[0]) navigate(streamHref(project, projectStreams[0].config.id), true);
@@ -61,11 +75,16 @@ export function StreamView({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target instanceof Element ? e.target : null;
-      if (e.key === 'Escape' && !t?.closest('input,select,textarea,.fmenu__pop')) navigate(backHref);
+      if (e.key === 'Escape' && !t?.closest('input,select,textarea,.fmenu__pop')) {
+        const targetHref = activeReturnNavId
+          ? armPortfolioReturnRestore({ navId: activeReturnNavId, project })
+          : effectiveBackHref;
+        navigate(targetHref);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [backHref]);
+  }, [effectiveBackHref, activeReturnNavId, project]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -78,7 +97,14 @@ export function StreamView({
         <div className="notfound">
           <h1>{t('detail.notFound.title')}</h1>
           <p>{t('detail.notFound.body')}</p>
-          <a className="btn" href={backHref}>
+          <a
+            className="btn"
+            href={effectiveBackHref}
+            onClick={(e) => {
+              if (!shouldCaptureNavigationClick(e)) return;
+              if (activeReturnNavId) armPortfolioReturnRestore({ navId: activeReturnNavId, project });
+            }}
+          >
             {t('nav.backToOverview')}
           </a>
         </div>
@@ -104,11 +130,25 @@ export function StreamView({
   const overdue = s.availability === 'ok' && s.freshness.state === 'stale';
   const st = displayState(s);
   const ev = evidenceFor(s, snapshot);
+  const investigateHref = projectHref(
+    s.config.project,
+    'overview',
+    signalsOf(s).reporting === 'incomplete' && s.latest?.launchId
+      ? { scope: `stream:${s.config.id}`, diag: String(s.latest.launchId) }
+      : { scope: `stream:${s.config.id}` },
+  );
 
   return (
     <main className={`page page--detail${unavailable ? ' is-unavailable' : ''}${overdue ? ' is-overdue' : ''}`} id="main" tabIndex={-1}>
       <nav className="crumbs" aria-label={t('nav.breadcrumb')}>
-        <a href={backHref} className="crumbs__back">
+        <a
+          href={effectiveBackHref}
+          className="crumbs__back"
+          onClick={(e) => {
+            if (!shouldCaptureNavigationClick(e)) return;
+            if (activeReturnNavId) armPortfolioReturnRestore({ navId: activeReturnNavId, project });
+          }}
+        >
           <Icon name="back" size={14} /> {t('toolbar.title')}
         </a>
         <span aria-hidden="true">/</span>
@@ -140,14 +180,15 @@ export function StreamView({
             </ExternalLink>
             <a
               className="btn"
-              href={projectHref(
-                s.config.project,
-                'overview',
-                signalsOf(s).reporting === 'incomplete' && s.latest?.launchId
-                  ? { scope: `stream:${s.config.id}`, diag: String(s.latest.launchId) }
-                  : { scope: `stream:${s.config.id}` },
-              )}
+              href={investigateHref}
               data-testid="streamview-investigate-link"
+              onClick={(e) => {
+                if (!shouldCaptureNavigationClick(e)) return;
+                propagatePortfolioReturnNavigation(investigateHref, {
+                  navId: activeReturnNavId,
+                  project: s.config.project,
+                });
+              }}
             >
               {t('pj.nav.investigateStream', { stream: s.config.name, env: s.config.environment })}
             </a>
@@ -163,12 +204,27 @@ export function StreamView({
 
       {projectStreams.length > 1 && (
         <nav className="stabs" aria-label={t('detail.streamsIn', { project: s.config.project })}>
-          {projectStreams.map((x) => (
-            <a key={x.key} href={streamHref(project, x.config.id)} className={`stab${x.key === s.key ? ' is-on' : ''}`} aria-current={x.key === s.key ? 'page' : undefined}>
-              <StateGlyph state={displayState(x)} size={10} />
-              {x.config.name} <span className="env">{x.config.environment}</span>
-            </a>
-          ))}
+          {projectStreams.map((x) => {
+            const tabHref = streamHref(project, x.config.id);
+            return (
+              <a
+                key={x.key}
+                href={tabHref}
+                className={`stab${x.key === s.key ? ' is-on' : ''}`}
+                aria-current={x.key === s.key ? 'page' : undefined}
+                onClick={(e) => {
+                  if (!shouldCaptureNavigationClick(e)) return;
+                  propagatePortfolioReturnNavigation(tabHref, {
+                    navId: activeReturnNavId,
+                    project,
+                  });
+                }}
+              >
+                <StateGlyph state={displayState(x)} size={10} />
+                {x.config.name} <span className="env">{x.config.environment}</span>
+              </a>
+            );
+          })}
         </nav>
       )}
 

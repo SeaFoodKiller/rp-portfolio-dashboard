@@ -369,6 +369,7 @@ describe('V1.1 localization quality & terminology invariants', () => {
       'failed_to_skipped',
       'unchanged_passed',
       'unchanged_skipped',
+      'interrupted_outcome',
       'ambiguous',
       'candidate_only',
       'baseline_only',

@@ -3,7 +3,7 @@
 # Keep all credentials out of values files.
 image:
   repository: rp-portfolio
-  tag: "0.6.0"
+  tag: "0.6.2"
   pullPolicy: IfNotPresent
 
 ingress:

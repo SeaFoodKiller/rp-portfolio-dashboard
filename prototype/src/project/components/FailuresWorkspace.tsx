@@ -34,6 +34,7 @@ import {
   type ViewPreferences,
 } from '../state';
 import { TablePagination } from './TablePagination';
+import type { CaseNavEntry } from './EvidenceInspector';
 
 export interface FailuresWorkspaceProps {
   overview: ProjectOverviewDto;
@@ -49,7 +50,13 @@ export interface FailuresWorkspaceProps {
   onLocalChange: (next: FailuresLocalFilters) => void;
   onToggleSharedAttr: (dim: string, val: string) => void;
   onClearAnchor: () => void;
-  onOpenCase: (item: EnrichedLeafItem, launchId: number, specificItemId?: number) => void;
+  onOpenCase: (
+    item: EnrichedLeafItem,
+    launchId: number,
+    specificItemId?: number,
+    navContext?: { navList: CaseNavEntry[]; rowDomId?: string },
+  ) => void;
+  activeCaseKey?: string | null;
   viewPrefs: ViewPreferences;
   crossLaunchSearchEnabled?: boolean;
   onOpenCrossLaunchSearch?: (seedQuery?: string, triggerEl?: HTMLElement | null) => void;
@@ -155,6 +162,7 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
     onToggleSharedAttr,
     onClearAnchor,
     onOpenCase,
+    activeCaseKey = null,
     viewPrefs,
     crossLaunchSearchEnabled = false,
     onOpenCrossLaunchSearch,
@@ -245,6 +253,28 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
     () => paginateSlice(visibleItems, page, pageSize),
     [visibleItems, page, pageSize],
   );
+
+  // Build ordered navigation list matching active filters and sort order (UX 2)
+  const caseNavList = useMemo<CaseNavEntry[]>(() => {
+    if (!anchorRun) return [];
+    const baseId = analysis?.baseline?.launchId ?? null;
+    return visibleItems.map((row) => ({
+      launchId: anchorRun.launchId,
+      itemId: row.itemId,
+      baselineId: baseId,
+      rowDomId: `pj-case-row-fl-${anchorRun.launchId}-${row.itemId}`,
+      label: row.displayName,
+    }));
+  }, [anchorRun, analysis?.baseline?.launchId, visibleItems]);
+
+  // Keep the paginated table in sync when J/K or Next/Prev crosses a page boundary so Esc focuses the current row
+  useEffect(() => {
+    if (!activeCaseKey || !anchorRun) return;
+    const idx = visibleItems.findIndex((it) => `${anchorRun.launchId}:${it.itemId}` === activeCaseKey);
+    if (idx < 0) return;
+    const targetPage = Math.floor(idx / pageSize) + 1;
+    if (targetPage !== page) setPage(targetPage);
+  }, [activeCaseKey, anchorRun, visibleItems, pageSize, page]);
 
   // Facet counts (disjunctive per facet so counts reconcile accurately!)
   const lcCounts = useMemo(() => {
@@ -504,14 +534,19 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
             </div>
             {defectCounts.length > 0 ? (
               defectCounts.map((d) => {
-                const checked = local.defect.includes(d.locator);
+                const checked = local.defect.includes(d.locator) || local.defect.includes(d.typeRef);
                 return (
                   <button
                     key={d.locator}
                     type="button"
                     className={`pj-facet-opt${checked ? ' checked' : ''}`}
                     aria-pressed={checked}
-                    onClick={() => onLocalChange({ ...local, defect: toggleInList(local.defect, d.locator) })}
+                    onClick={() => {
+                      const next = checked
+                        ? local.defect.filter((x) => x !== d.locator && x !== d.typeRef)
+                        : [...local.defect, d.locator];
+                      onLocalChange({ ...local, defect: next });
+                    }}
                   >
                     <span className="pj-facet-opt-left">
                       <span className="pj-facet-box">{checked ? '✓' : ''}</span>
@@ -664,14 +699,19 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                   </div>
                   <div className="pj-defect-legend pj-defect-legend-grid">
                     {visibleFailedDefects.subtypes.map((d) => {
-                      const active = local.defect.includes(d.locator);
+                      const active = local.defect.includes(d.locator) || local.defect.includes(d.typeRef);
                       const pct = visibleFailedDefects.total > 0 ? Math.round((d.count / visibleFailedDefects.total) * 100) : 0;
                       return (
                         <button
                           key={d.locator}
                           type="button"
                           className={`pj-defect-chip${active ? ' active' : ''}`}
-                          onClick={() => onLocalChange({ ...local, defect: toggleInList(local.defect, d.locator) })}
+                          onClick={() => {
+                            const next = active
+                              ? local.defect.filter((x) => x !== d.locator && x !== d.typeRef)
+                              : [...local.defect, d.locator];
+                            onLocalChange({ ...local, defect: next });
+                          }}
                         >
                           <span className="pj-defect-chip-left">
                             <span className={`pj-def-tag ${d.typeRef}`}>{d.shortName}</span>
@@ -774,17 +814,33 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                     <Icon name="close" size={10} />
                   </button>
                 ))}
-                {local.defect.map((v) => (
+                {local.defect.map((v) => {
+                  const defectDisp =
+                    overview.defectSubtypes[v]?.shortName ??
+                    (v === 'TO_INVESTIGATE'
+                      ? 'TI'
+                      : v === 'PRODUCT_BUG'
+                        ? 'PB'
+                        : v === 'AUTOMATION_BUG'
+                          ? 'AB'
+                          : v === 'SYSTEM_ISSUE'
+                            ? 'SI'
+                            : v === 'NO_DEFECT'
+                              ? 'ND'
+                              : v);
+                  return (
                   <button
                     key={`def:${v}`}
                     type="button"
                     className="pj-chip alert"
+                    data-testid={`failures-defect-chip-${v}`}
                     onClick={() => onLocalChange({ ...local, defect: local.defect.filter((x) => x !== v) })}
                   >
-                    <span>{t('pj.fl.chipDefect', { val: overview.defectSubtypes[v]?.shortName ?? v })}</span>
+                    <span>{t('pj.fl.chipDefect', { val: defectDisp })}</span>
                     <Icon name="close" size={10} />
                   </button>
-                ))}
+                  );
+                })}
                 {local.signals.map((v) => (
                   <button
                     key={`sig:${v}`}
@@ -855,16 +911,21 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                         it.durDeltaMs >= 1500 &&
                         it.durDeltaMs / it.baselineDurationMs >= 0.45;
 
+                      const rowDomId = `pj-case-row-fl-${anchorRun.launchId}-${it.itemId}`;
+                      const isInspecting = activeCaseKey === `${anchorRun.launchId}:${it.itemId}`;
+
                       return (
                         <tr
                           key={it.itemId}
-                          className="clickable"
+                          className={`clickable${isInspecting ? ' is-inspecting' : ''}`}
+                          id={rowDomId}
+                          data-case-row-key={`${anchorRun.launchId}:${it.itemId}`}
                           tabIndex={0}
-                          onClick={() => onOpenCase(it, anchorRun.launchId)}
+                          onClick={() => onOpenCase(it, anchorRun.launchId, undefined, { navList: caseNavList, rowDomId })}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
-                              onOpenCase(it, anchorRun.launchId);
+                              onOpenCase(it, anchorRun.launchId, undefined, { navList: caseNavList, rowDomId });
                             }
                           }}
                         >

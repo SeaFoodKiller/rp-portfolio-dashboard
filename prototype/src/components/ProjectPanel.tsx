@@ -9,6 +9,11 @@ import { projectStatusLabel, type ProjectSummary } from '../domain/projects';
 import { formatAgeShort, formatRate, formatSignedPp, formatWhen } from '../domain/format';
 import { launchUrl, projectLaunchesUrl } from '../data/rpLinks';
 import { projectHref, streamHref } from '../state/route';
+import {
+  capturePortfolioReturnState,
+  shouldCaptureNavigationClick,
+  uninvestigatedFailuresTarget,
+} from '../state/portfolioReturn';
 import { t } from '../i18n/t';
 import { evidenceFor, isIncompleteExecution } from './triage';
 import { runningProgressText } from './overview';
@@ -84,6 +89,18 @@ function StreamEvidenceBody({
   const matched = isCounted && Boolean(p) && s.changeConfidence === 'normal' && s.changePp !== null;
   const lowConf = isCounted && Boolean(p) && s.changeConfidence === 'low' && s.changePp !== null;
   const ev = evidenceFor(s, snapshot);
+  const tiTarget = uninvestigatedFailuresTarget(s);
+  const tiControlId = `portfolio-ti-panel-${s.config.id}`;
+  const ovControlId = `portfolio-ov-panel-${s.config.id}`;
+  const detailControlId = `portfolio-detail-panel-${s.key}`;
+  const ovHref = projectHref(
+    s.config.project,
+    'overview',
+    isIncomplete && l?.launchId
+      ? { scope: `stream:${s.config.id}`, diag: String(l.launchId) }
+      : { scope: `stream:${s.config.id}` },
+  );
+  const detailHref = streamHref(s.config.project, s.config.id);
   const rp = (id: number) => launchUrl(snapshot.rpBaseUrl, snapshot.rpVersion, s.config.project, id);
 
   // 3 signals (strictly DI-01, DI-03, DI-04)
@@ -213,6 +230,23 @@ function StreamEvidenceBody({
       )}
 
       <div className="panel-links">
+        {tiTarget && (
+          <a
+            id={tiControlId}
+            className="btn btn--primary btn--sm"
+            href={tiTarget.href}
+            data-testid={`investigate-ti-stream-${s.config.id}`}
+            onClick={(e) => {
+              if (!shouldCaptureNavigationClick(e)) return;
+              capturePortfolioReturnState(tiTarget.project, tiControlId, undefined, {
+                targetStreamId: s.config.id,
+                targetHref: tiTarget.href,
+              });
+            }}
+          >
+            {t('pf.action.investigateTi', { n: tiTarget.count })}
+          </a>
+        )}
         {ev.runId !== null && (
           <ExternalLink className="run-link" href={ev.href} title={t(ev.caption)}>
             {runOpenLabel}
@@ -224,19 +258,32 @@ function StreamEvidenceBody({
           </ExternalLink>
         )}
         <a
+          id={ovControlId}
           className="detail-link"
-          href={projectHref(
-            s.config.project,
-            'overview',
-            isIncomplete && l?.launchId
-              ? { scope: `stream:${s.config.id}`, diag: String(l.launchId) }
-              : { scope: `stream:${s.config.id}` },
-          )}
+          href={ovHref}
           data-testid={`investigate-stream-${s.config.id}`}
+          onClick={(e) => {
+            if (!shouldCaptureNavigationClick(e)) return;
+            capturePortfolioReturnState(s.config.project, ovControlId, undefined, {
+              targetStreamId: s.config.id,
+              targetHref: ovHref,
+            });
+          }}
         >
           {t('pj.nav.investigateStreamShort')}
         </a>
-        <a className="detail-link" href={streamHref(s.config.project, s.config.id)}>
+        <a
+          id={detailControlId}
+          className="detail-link"
+          href={detailHref}
+          onClick={(e) => {
+            if (!shouldCaptureNavigationClick(e)) return;
+            capturePortfolioReturnState(s.config.project, detailControlId, undefined, {
+              targetStreamId: s.config.id,
+              targetHref: detailHref,
+            });
+          }}
+        >
           {t('cx.openFull')}
         </a>
       </div>
@@ -250,23 +297,27 @@ export function ProjectPanel({
   now,
   modal,
   onClose,
+  suppressInitialFocus = false,
 }: {
   p: ProjectSummary;
   snapshot: PortfolioSnapshot;
   now: Date;
   modal: boolean;
   onClose: () => void;
+  suppressInitialFocus?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const primary = p.primary?.stream ?? p.lead;
   const others = p.ranked.filter((s) => s !== primary);
 
-  // Move focus into the panel whenever it opens or shows another project.
+  // Move focus into the panel whenever it opens or shows another project (unless returning focus to a specific control inside it).
   useEffect(() => {
-    titleRef.current?.focus({ preventScroll: true });
+    if (!suppressInitialFocus) {
+      titleRef.current?.focus({ preventScroll: true });
+    }
     ref.current?.scrollTo({ top: 0 });
-  }, [p.project]);
+  }, [p.project, suppressInitialFocus]);
 
   // Modal sheet only: keep Tab inside the dialog.
   const onKeyDown = (e: KeyboardEvent) => {
@@ -374,30 +425,67 @@ export function ProjectPanel({
           <div className="cx__foot-links">
             {(() => {
               const primarySig = signalsOf(primary);
+              const primaryTi = uninvestigatedFailuresTarget(primary);
               const primaryParams: Record<string, string> = { scope: `stream:${primary.config.id}` };
               if (primarySig.reporting === 'incomplete' && primary.latest?.launchId) {
                 primaryParams.diag = String(primary.latest.launchId);
               }
+              const primaryOverviewHref = projectHref(p.project, 'overview', primaryParams);
+              const projectWideHref = projectHref(p.project, 'overview');
               return (
-                <a
-                  className="run-link run-link--primary"
-                  href={projectHref(p.project, 'overview', primaryParams)}
-                  data-testid="panel-investigate-primary-stream"
-                >
-                  {t('pj.nav.investigateStream', {
-                    stream: primary.config.name,
-                    env: primary.config.environment,
-                  })}
-                </a>
+                <>
+                  {primaryTi && (
+                    <a
+                      id="panel-foot-investigate-ti"
+                      className="run-link run-link--primary"
+                      href={primaryTi.href}
+                      data-testid="panel-investigate-ti"
+                      onClick={(e) => {
+                        if (!shouldCaptureNavigationClick(e)) return;
+                        capturePortfolioReturnState(primaryTi.project, 'panel-foot-investigate-ti', undefined, {
+                          targetStreamId: primaryTi.streamId,
+                          targetHref: primaryTi.href,
+                        });
+                      }}
+                    >
+                      {t('pf.action.investigateTi', { n: primaryTi.count })}
+                    </a>
+                  )}
+                  <a
+                    id="panel-investigate-primary-stream"
+                    className={primaryTi ? 'run-link' : 'run-link run-link--primary'}
+                    href={primaryOverviewHref}
+                    data-testid="panel-investigate-primary-stream"
+                    onClick={(e) => {
+                      if (!shouldCaptureNavigationClick(e)) return;
+                      capturePortfolioReturnState(p.project, 'panel-investigate-primary-stream', undefined, {
+                        targetStreamId: primary.config.id,
+                        targetHref: primaryOverviewHref,
+                      });
+                    }}
+                  >
+                    {t('pj.nav.investigateStream', {
+                      stream: primary.config.name,
+                      env: primary.config.environment,
+                    })}
+                  </a>
+                  <a
+                    id="panel-open-project-wide"
+                    className="run-link"
+                    href={projectWideHref}
+                    data-testid="panel-open-project-wide"
+                    onClick={(e) => {
+                      if (!shouldCaptureNavigationClick(e)) return;
+                      capturePortfolioReturnState(p.project, 'panel-open-project-wide', undefined, {
+                        targetHref: projectWideHref,
+                      });
+                    }}
+                  >
+                    {t('pj.nav.openProjectIntelligence')}
+                  </a>
+                </>
               );
             })()}
-            <a
-              className="run-link"
-              href={projectHref(p.project, 'overview')}
-              data-testid="panel-open-project-wide"
-            >
-              {t('pj.nav.openProjectIntelligence')}
-            </a>
             <ExternalLink className="run-link" href={projectLaunchesUrl(snapshot.rpBaseUrl, snapshot.rpVersion, p.project)}>
               {t('link.allLaunchesOf', { project: p.project })}
             </ExternalLink>

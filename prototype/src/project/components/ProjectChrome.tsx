@@ -26,6 +26,11 @@ import {
   type ViewPreferences,
   type WindowOption,
 } from '../state';
+import {
+  armPortfolioReturnRestore,
+  getActivePortfolioReturn,
+  shouldCaptureNavigationClick,
+} from '../../state/portfolioReturn';
 
 export interface ProjectChromeProps {
   project: string;
@@ -134,6 +139,8 @@ export function ProjectChrome(props: ProjectChromeProps) {
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const splitSearchBtnRef = useRef<HTMLButtonElement>(null);
   const embedded = isEmbeddedInRp();
+  const activePortfolioReturn = getActivePortfolioReturn({ project });
+  const portfolioHref = activePortfolioReturn?.hash ?? '#/';
 
   useEffect(() => {
     if (!crossLaunchSearchEnabled) setSearchPopOpen(false);
@@ -305,15 +312,20 @@ export function ProjectChrome(props: ProjectChromeProps) {
             </span>
             <a
               className="pj-crumb-link"
-              href="#/"
+              data-testid="pj-back-portfolio-link"
+              href={portfolioHref}
               title={t('pj.nav.backPortfolio')}
               onClick={(e) => {
+                if (!shouldCaptureNavigationClick(e)) return;
+                const targetHash = activePortfolioReturn
+                  ? armPortfolioReturnRestore({ navId: activePortfolioReturn.navId, project })
+                  : '#/';
                 const params = new URLSearchParams(window.location.search);
                 if (params.has('app')) {
                   e.preventDefault();
                   params.delete('app');
                   const qs = params.toString();
-                  window.location.assign(`${window.location.pathname}${qs ? `?${qs}` : ''}#/`);
+                  window.location.assign(`${window.location.pathname}${qs ? `?${qs}` : ''}${targetHash}`);
                 }
               }}
             >

@@ -11,6 +11,7 @@ import {
 } from './data/rpEntry';
 import type { PortfolioSnapshot } from './domain/types';
 import { filtersFromParams, useHashRoute, useTheme, type Route } from './state/route';
+import { clearPortfolioReturnState, getPortfolioReturnHref } from './state/portfolioReturn';
 import { TopBar } from './components/overview';
 import { OverviewView } from './views/OverviewView';
 import { StreamView } from './views/StreamView';
@@ -62,11 +63,8 @@ function PortfolioApp({
   /** Toasts are stored as message ids so they re-render in a newly chosen language. */
   const [toast, setToast] = useState<{ id: string; values: Record<string, string | number> } | null>(null);
   const [now, setNow] = useState(() => new Date());
-  const lastOverview = useRef('#/');
   const reqSeq = useRef(0);
   const inflight = useRef<AbortController | null>(null);
-
-  if (route.view === 'overview') lastOverview.current = window.location.hash || '#/';
 
   const load = useCallback(
     async (refresh = false) => {
@@ -90,12 +88,14 @@ function PortfolioApp({
         if (seq !== reqSeq.current || controller.signal.aborted) return;
         if (e instanceof PortfolioAuthError) {
           // 401 or signed-out clears any previous viewer snapshot immediately.
+          clearPortfolioReturnState();
           setSnapshot(null);
           setError(null);
           setAuthError(e);
         } else {
           if (shouldClearSnapshotOnError(e)) {
             // 403 forbidden fails closed: clear any previously authorized snapshot immediately (DI-01).
+            clearPortfolioReturnState();
             setSnapshot(null);
           }
           setAuthError(null);
@@ -264,7 +264,7 @@ function PortfolioApp({
             streamId={route.stream}
             params={route.params}
             now={now}
-            backHref={lastOverview.current}
+            backHref={getPortfolioReturnHref({ project: route.project })}
             onRetry={retry}
             retrying={retrying}
           />

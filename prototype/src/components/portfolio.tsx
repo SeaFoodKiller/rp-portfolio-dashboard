@@ -27,9 +27,14 @@ import {
 import { nested } from '../domain/messages';
 import { formatRate, formatSignedPp } from '../domain/format';
 import { type Filters } from '../state/route';
+import {
+  capturePortfolioReturnState,
+  shouldCaptureNavigationClick,
+  uninvestigatedFailuresTarget,
+} from '../state/portfolioReturn';
 import { t } from '../i18n/t';
 import { evidenceFor } from './triage';
-import { StreamTableRow } from './overview';
+import { computeChangeAxisMaxPp, StreamTableRow } from './overview';
 import { ExternalLink, Icon, RunningDot, StateGlyph } from './primitives';
 
 const sep = () => t('list.sep');
@@ -389,6 +394,8 @@ function NextRow({
   const s = p.primary?.stream ?? p.lead;
   const st = displayState(s);
   const ev = evidenceFor(s, snapshot);
+  const tiTarget = uninvestigatedFailuresTarget(s);
+  const tiControlId = `portfolio-ti-next-${p.key}`;
   const impactText = p.primary ? t(p.primary.impact) || t(p.primary.title) : '';
 
   return (
@@ -417,6 +424,23 @@ function NextRow({
         </p>
       </div>
       <div className="next-links">
+        {tiTarget && (
+          <a
+            id={tiControlId}
+            className="ti-action-link"
+            href={tiTarget.href}
+            data-testid={`investigate-ti-next-${p.key}`}
+            onClick={(e) => {
+              if (!shouldCaptureNavigationClick(e)) return;
+              capturePortfolioReturnState(tiTarget.project, tiControlId, undefined, {
+                targetStreamId: tiTarget.streamId,
+                targetHref: tiTarget.href,
+              });
+            }}
+          >
+            {t('pf.action.investigateTiShort', { n: tiTarget.count })}
+          </a>
+        )}
         <button
           type="button"
           id={`mrow-${p.key}`}
@@ -467,6 +491,8 @@ export function ManagementAttention({
   const leadSignal: Signal = lead?.primary?.signal ?? 'reporting';
   const remainingIssues = lead ? lead.issues.filter((i) => i !== lead.primary) : [];
   const leadEv = leadStream ? evidenceFor(leadStream, snapshot) : null;
+  const leadTiTarget = leadStream ? uninvestigatedFailuresTarget(leadStream) : null;
+  const leadTiControlId = lead ? `portfolio-ti-lead-${lead.key}` : '';
 
   let subtitle: string;
   if (projects.length === 0) {
@@ -540,10 +566,27 @@ export function ManagementAttention({
               </div>
 
               <div className="lead-links">
+                {leadTiTarget && (
+                  <a
+                    id={leadTiControlId}
+                    className="btn btn--primary btn--sm"
+                    href={leadTiTarget.href}
+                    data-testid="investigate-ti-lead"
+                    onClick={(e) => {
+                      if (!shouldCaptureNavigationClick(e)) return;
+                      capturePortfolioReturnState(leadTiTarget.project, leadTiControlId, undefined, {
+                        targetStreamId: leadTiTarget.streamId,
+                        targetHref: leadTiTarget.href,
+                      });
+                    }}
+                  >
+                    {t('pf.action.investigateTi', { n: leadTiTarget.count })}
+                  </a>
+                )}
                 <button
                   type="button"
                   id={`mrow-${lead.key}`}
-                  className="btn btn--primary btn--sm"
+                  className={leadTiTarget ? 'btn btn--sm' : 'btn btn--primary btn--sm'}
                   aria-haspopup="dialog"
                   aria-expanded={selected === lead.project}
                   onClick={() => onOpen(lead.project)}
@@ -877,10 +920,19 @@ export function ProjectTable({
                     </button>
                   </td>
                 </tr>
-                {isOpen &&
-                  p.ranked.map((s) => (
-                    <StreamTableRow key={s.key} s={s} snapshot={snapshot} now={now} child />
-                  ))}
+                {isOpen && (() => {
+                  const childAxisMaxPp = computeChangeAxisMaxPp(p.ranked);
+                  return p.ranked.map((s) => (
+                    <StreamTableRow
+                      key={s.key}
+                      s={s}
+                      snapshot={snapshot}
+                      now={now}
+                      child
+                      axisMaxPp={childAxisMaxPp}
+                    />
+                  ));
+                })()}
               </Fragment>
             );
           })}

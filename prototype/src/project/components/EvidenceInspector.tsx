@@ -12,6 +12,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type {
+  EvidenceHistoryEntry,
   ItemEvidenceDto,
   ProjectLaunchSummary,
   ProjectOverviewDto,
@@ -29,11 +30,81 @@ import {
   formatReportingGapDetail,
 } from '../i18nFormat';
 import { fmtCount, fmtDurationMs, fmtShortDate, fmtShortDateTime, hasDistinctRawName } from '../state';
+import { formatEvidenceLogsText, formatLogTimestamp } from '../searchLogic';
+
+export interface CaseNavEntry {
+  launchId: number;
+  itemId: number;
+  baselineId?: number | null;
+  /** Stable DOM element id of the originating table/feed row so Esc restores focus to the current row. */
+  rowDomId?: string;
+  label?: string;
+}
 
 export type InspectorTarget =
-  | { kind: 'case'; launchId: number; itemId: number; baselineId?: number | null }
+  | { kind: 'case'; launchId: number; itemId: number; baselineId?: number | null; rowDomId?: string }
   | { kind: 'diagnostic'; launch: ProjectLaunchSummary }
   | { kind: 'gap'; gap: ReportingGapInfo };
+
+export const DEFAULT_VISIBLE_HISTORY_RUNS = 10;
+
+/**
+ * Returns true if the keyboard event originated from a text input, select, or contentEditable
+ * region so `J`/`K` drawer navigation never hijacks typing.
+ */
+export function isEditableKeyTarget(target: EventTarget | null): boolean {
+  if (!target || typeof target !== 'object') return false;
+  const el = target as {
+    tagName?: string;
+    isContentEditable?: boolean;
+    closest?: (selector: string) => unknown;
+  };
+  const tag = (el.tagName ?? '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (el.isContentEditable) return true;
+  if (typeof el.closest === 'function' && el.closest('[contenteditable="true"], [role="textbox"]')) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Strict physical-identity guard ensuring a stale or out-of-order response from an earlier
+ * case never renders inside the inspector after rapid Previous/Next or J/K switching.
+ */
+export function isMatchingEvidenceResponse(
+  target: InspectorTarget | null,
+  evidence: ItemEvidenceDto | null,
+): evidence is ItemEvidenceDto {
+  if (!target || target.kind !== 'case' || !evidence) return false;
+  return evidence.launchId === target.launchId && evidence.item.itemId === target.itemId;
+}
+
+/**
+ * Selects the most recent `limit` (8–10) history entries by default while ensuring the
+ * currently inspected launch remains visible if older than the trailing window.
+ */
+export function selectRecentHistoryEntries(
+  history: readonly EvidenceHistoryEntry[],
+  currentLaunchId: number,
+  limit = DEFAULT_VISIBLE_HISTORY_RUNS,
+): EvidenceHistoryEntry[] {
+  if (history.length <= limit) return [...history];
+  const isDescending =
+    history.length >= 2 && history[0].launchId > history[history.length - 1].launchId;
+  if (isDescending) {
+    const recent = history.slice(0, limit);
+    if (recent.some((h) => h.launchId === currentLaunchId)) return recent;
+    const curIdx = history.findIndex((h) => h.launchId === currentLaunchId);
+    if (curIdx >= 0) return history.slice(curIdx, Math.min(history.length, curIdx + limit));
+    return recent;
+  }
+  const recent = history.slice(-limit);
+  if (recent.some((h) => h.launchId === currentLaunchId)) return recent;
+  const curIdx = history.findIndex((h) => h.launchId === currentLaunchId);
+  if (curIdx >= 0) return history.slice(Math.max(0, curIdx - limit + 1), curIdx + 1);
+  return recent;
+}
 
 export interface EvidenceInspectorProps {
   target: InspectorTarget | null;
@@ -45,6 +116,12 @@ export interface EvidenceInspectorProps {
   onClose: () => void;
   onRetryEvidence: () => void;
   onComparePair: (baseId: number, candId: number) => void;
+  /** Ordered case list matching active workspace filters and sort order (UX 2). */
+  navList?: readonly CaseNavEntry[];
+  /** Navigate to another case in `navList` (Previous/Next or J/K). */
+  onNavigateCase?: (entry: CaseNavEntry) => void;
+  /** Optional explicit IANA timezone override (defaults to viewer browser timezone). */
+  timeZone?: string;
 }
 
 export function EvidenceInspector(props: EvidenceInspectorProps) {
@@ -58,24 +135,92 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
     onClose,
     onRetryEvidence,
     onComparePair,
+    navList = [],
+    onNavigateCase,
+    timeZone,
   } = props;
 
   const { locale } = useI18n();
   const dateFmt = localeInfo(locale).format;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
+  const lastRowDomIdRef = useRef<string | null>(null);
   const [logsCopied, setLogsCopied] = useState(false);
+  const [historyExpanded, setHistoryExpanded] = useState(false);
+  const [boundaryNote, setBoundaryNote] = useState<'start' | 'end' | null>(null);
+
+  // Guard against stale/out-of-order responses belonging to a different case during rapid switching
+  const matchedEvidence = isMatchingEvidenceResponse(target, evidence) ? evidence : null;
+
+  const currentNavIndex =
+    target?.kind === 'case' && navList.length > 0
+      ? navList.findIndex((e) => e.launchId === target.launchId && e.itemId === target.itemId)
+      : -1;
+  const hasCaseNav = target?.kind === 'case' && currentNavIndex >= 0 && navList.length > 0 && Boolean(onNavigateCase);
+  const canPrev = hasCaseNav && currentNavIndex > 0;
+  const canNext = hasCaseNav && currentNavIndex < navList.length - 1;
+
+  useEffect(() => {
+    if (target?.kind === 'case') {
+      const fromNav = currentNavIndex >= 0 ? navList[currentNavIndex]?.rowDomId : undefined;
+      lastRowDomIdRef.current = target.rowDomId ?? fromNav ?? lastRowDomIdRef.current;
+    } else if (!target) {
+      // Cleared after close focus restoration runs below
+    } else {
+      lastRowDomIdRef.current = null;
+    }
+  }, [target, currentNavIndex, navList]);
 
   useEffect(() => {
     setLogsCopied(false);
-  }, [target, evidence?.item.itemId]);
+    setHistoryExpanded(false);
+    setBoundaryNote(null);
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [target?.kind, target?.kind === 'case' ? `${target.launchId}:${target.itemId}` : null]);
+
+  const stepCase = (delta: -1 | 1) => {
+    if (!hasCaseNav || !onNavigateCase) return;
+    const nextIdx = currentNavIndex + delta;
+    if (nextIdx < 0) {
+      setBoundaryNote('start');
+      return;
+    }
+    if (nextIdx >= navList.length) {
+      setBoundaryNote('end');
+      return;
+    }
+    setBoundaryNote(null);
+    onNavigateCase(navList[nextIdx]);
+  };
+
+  // J / K shortcuts for rapid case-to-case investigation (ignoring editable inputs & modifiers)
+  useEffect(() => {
+    if (!hasCaseNav) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isEditableKeyTarget(e.target)) return;
+      if (e.key === 'j' || e.key === 'J') {
+        e.preventDefault();
+        stepCase(1);
+      } else if (e.key === 'k' || e.key === 'K') {
+        e.preventDefault();
+        stepCase(-1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const handleCopyLogs = async () => {
-    if (!evidence || evidence.logs.length === 0) return;
-    const text = evidence.logs
-      .map((l) => `[${l.level}] ${l.time ? `${l.time.slice(11, 19)} ` : ''}${l.message}`)
-      .join('\n');
+    if (!matchedEvidence || matchedEvidence.logs.length === 0) return;
+    const text = formatEvidenceLogsText(
+      matchedEvidence.logs,
+      dateFmt,
+      timeZone,
+      matchedEvidence.item.startTime,
+    );
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
@@ -104,17 +249,25 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
       if (!dlg.open) {
         prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         dlg.showModal();
+        window.setTimeout(() => titleRef.current?.focus({ preventScroll: true }), 10);
       }
-      window.setTimeout(() => titleRef.current?.focus({ preventScroll: true }), 10);
     } else if (dlg.open) {
       dlg.close();
+      const rowId = lastRowDomIdRef.current;
+      lastRowDomIdRef.current = null;
       const prev = prevFocusRef.current;
       prevFocusRef.current = null;
-      if (prev && prev !== document.body && document.contains(prev)) {
-        prev.focus({ preventScroll: true });
-      } else {
-        document.getElementById('pj-main')?.focus({ preventScroll: true });
-      }
+      window.setTimeout(() => {
+        const currentRow = rowId ? document.getElementById(rowId) : null;
+        if (currentRow && document.contains(currentRow)) {
+          currentRow.scrollIntoView?.({ block: 'nearest' });
+          currentRow.focus({ preventScroll: true });
+        } else if (prev && prev !== document.body && document.contains(prev)) {
+          prev.focus({ preventScroll: true });
+        } else {
+          document.getElementById('pj-main')?.focus({ preventScroll: true });
+        }
+      }, 0);
     }
   }, [target]);
 
@@ -284,40 +437,97 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
       {target?.kind === 'case' && (
         <>
           <header className="pj-drawer-head">
-            <div style={{ minWidth: 0 }}>
-              <span className="pj-eyebrow">
-                {t('pj.insp.caseEyebrow', { id: target.launchId })}
-              </span>
+            <div style={{ minWidth: 0, flex: '1 1 auto' }}>
+              <div className="pj-drawer-eyebrow-row">
+                <span className="pj-eyebrow">
+                  {t('pj.insp.caseEyebrow', { id: target.launchId })}
+                  {matchedEvidence?.item.startTime && (
+                    <>
+                      {' · '}
+                      <span className="mono" title={matchedEvidence.item.startTime}>
+                        {fmtShortDateTime(matchedEvidence.item.startTime, dateFmt, timeZone)}
+                      </span>
+                    </>
+                  )}
+                </span>
+                {hasCaseNav && (
+                  <div className="pj-drawer-nav" role="group" aria-label={t('pj.insp.navAria')}>
+                    <span className="pj-drawer-nav-pos num" data-testid="inspector-nav-pos">
+                      {t('pj.insp.navPosition', {
+                        current: currentNavIndex + 1,
+                        total: navList.length,
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn--sm pj-nav-step-btn"
+                      data-testid="inspector-prev"
+                      disabled={!canPrev}
+                      title={t('pj.insp.prevTitle')}
+                      aria-label={t('pj.insp.prevAria')}
+                      onClick={() => stepCase(-1)}
+                    >
+                      ↑ {t('pj.insp.prev')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--sm pj-nav-step-btn"
+                      data-testid="inspector-next"
+                      disabled={!canNext}
+                      title={t('pj.insp.nextTitle')}
+                      aria-label={t('pj.insp.nextAria')}
+                      onClick={() => stepCase(1)}
+                    >
+                      ↓ {t('pj.insp.next')}
+                    </button>
+                  </div>
+                )}
+              </div>
+              {hasCaseNav && (boundaryNote || !canPrev || !canNext) && (
+                <div className="pj-drawer-nav-status" role="status" aria-live="polite" data-testid="inspector-nav-boundary">
+                  {boundaryNote === 'start' || (!canPrev && navList.length > 1)
+                    ? t('pj.insp.atStart')
+                    : boundaryNote === 'end' || (!canNext && navList.length > 1)
+                      ? t('pj.insp.atEnd')
+                      : navList.length === 1
+                        ? t('pj.insp.onlyItem')
+                        : null}
+                  {' · '}
+                  <span className="mono">J / K</span>
+                </div>
+              )}
               <h2 id="pj-drawer-title" ref={titleRef} tabIndex={-1}>
-                {evidence ? evidence.item.displayName : t('pj.insp.loadingTitle')}
-                {evidence?.item.paramsLabel && (
-                  <span className="mono pj-muted"> [{evidence.item.paramsLabel}]</span>
+                {matchedEvidence
+                  ? matchedEvidence.item.displayName
+                  : navList[currentNavIndex]?.label || t('pj.insp.loadingTitle')}
+                {matchedEvidence?.item.paramsLabel && (
+                  <span className="mono pj-muted"> [{matchedEvidence.item.paramsLabel}]</span>
                 )}
               </h2>
-              {evidence && (
+              {matchedEvidence && (
                 <>
-                  {hasDistinctRawName(evidence.item.displayName, evidence.item.name) && (
-                    <p className="pj-case-title">{evidence.item.name}</p>
+                  {hasDistinctRawName(matchedEvidence.item.displayName, matchedEvidence.item.name) && (
+                    <p className="pj-case-title">{matchedEvidence.item.name}</p>
                   )}
                   <div className="pj-insp-meta-row" data-testid="inspector-meta-row">
                     <span className="pj-insp-meta-item">
                       <em>testCaseId</em>
-                      {evidence.item.testCaseId ? (
-                        <span className="mono">{evidence.item.testCaseId}</span>
+                      {matchedEvidence.item.testCaseId ? (
+                        <span className="mono">{matchedEvidence.item.testCaseId}</span>
                       ) : (
                         <span className="pj-warn">{t('pj.id.missingFull')}</span>
                       )}
                     </span>
-                    {evidence.item.codeRef && (
+                    {matchedEvidence.item.codeRef && (
                       <span className="pj-insp-meta-item">
                         <em>codeRef</em>
-                        <span className="mono">{evidence.item.codeRef}</span>
+                        <span className="mono">{matchedEvidence.item.codeRef}</span>
                       </span>
                     )}
-                    {evidence.item.testCaseHash !== null && (
+                    {matchedEvidence.item.testCaseHash !== null && (
                       <span className="pj-insp-meta-item">
                         <em>hash</em>
-                        <span className="mono">{evidence.item.testCaseHash}</span>
+                        <span className="mono">{matchedEvidence.item.testCaseHash}</span>
                       </span>
                     )}
                   </div>
@@ -329,8 +539,8 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
             </button>
           </header>
 
-          <div className="pj-drawer-body">
-            {loading && !evidence ? (
+          <div className="pj-drawer-body" ref={bodyRef}>
+            {(loading || !matchedEvidence) && !error ? (
               <div className="pj-skel-rows" style={{ padding: 0 }} aria-busy="true">
                 {Array.from({ length: 5 }, (_, i) => (
                   <div key={i} className="pj-skel pj-skel-row" />
@@ -343,82 +553,325 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
                   {t('error.retry')}
                 </button>
               </div>
-            ) : evidence ? (
+            ) : matchedEvidence ? (() => {
+              const firstErrorLog = matchedEvidence.logs.find((l) => {
+                const lv = (l.level || '').toUpperCase();
+                return lv === 'ERROR' || lv === 'FATAL';
+              });
+              const primaryErrorText =
+                firstErrorLog?.message?.trim() ||
+                matchedEvidence.item.defect?.comment?.trim() ||
+                null;
+              const visibleHistory = historyExpanded
+                ? matchedEvidence.history
+                : selectRecentHistoryEntries(
+                    matchedEvidence.history,
+                    matchedEvidence.launchId,
+                    DEFAULT_VISIBLE_HISTORY_RUNS,
+                  );
+              const hiddenHistoryCount = matchedEvidence.history.length - visibleHistory.length;
+
+              return (
               <>
-                {/* Status & Native Defect Summary */}
-                <div className={`pj-drawer-box ${evidence.item.isAmbiguousInLaunch || !evidence.item.testCaseId ? 'warn' : 'wash'}`}>
+                {/* 1. Status, Native Defect & Error Summary (UX 1: logs & error first!) */}
+                <div
+                  className={`pj-drawer-box ${matchedEvidence.item.isAmbiguousInLaunch || !matchedEvidence.item.testCaseId ? 'warn' : 'wash'}`}
+                  data-testid="inspector-error-summary"
+                >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
-                    <span className={`pj-pill ${evidence.item.status.toLowerCase()}`}>
-                      {formatLeafStatus(evidence.item.status, t)}
+                    <span className={`pj-pill ${matchedEvidence.item.status.toLowerCase()}`}>
+                      {formatLeafStatus(matchedEvidence.item.status, t)}
                     </span>
-                    {evidence.item.defect && (
-                      <span className={`pj-def-tag ${evidence.item.defect.typeRef}`}>
-                        {evidence.item.defect.shortName} · {evidence.item.defect.longName}
+                    {matchedEvidence.item.defect && (
+                      <span className={`pj-def-tag ${matchedEvidence.item.defect.typeRef}`}>
+                        {matchedEvidence.item.defect.shortName} · {matchedEvidence.item.defect.longName}
                       </span>
                     )}
-                    {evidence.item.retryRecovered && (
+                    {matchedEvidence.item.retryRecovered && (
                       <span className="pj-pill unknown_history">
-                        {t('pj.st.retryRecoveredBadge', { att: evidence.item.attemptCount })}
+                        {t('pj.st.retryRecoveredBadge', { att: matchedEvidence.item.attemptCount })}
                       </span>
                     )}
-                    {evidence.item.retryExhausted && (
+                    {matchedEvidence.item.retryExhausted && (
                       <span className="pj-pill failed">
-                        {t('pj.st.retryExhaustedBadge', { att: evidence.item.attemptCount })}
+                        {t('pj.st.retryExhaustedBadge', { att: matchedEvidence.item.attemptCount })}
                       </span>
                     )}
                   </div>
+                  {primaryErrorText && (
+                    <div className="pj-drawer-error-callout" data-testid="inspector-error-callout">
+                      <span className="pj-eyebrow" style={{ color: 'var(--critical)' }}>
+                        {t('pj.insp.errorSummary')}
+                      </span>
+                      <p className="mono">{primaryErrorText}</p>
+                    </div>
+                  )}
                   <div className="pj-kv-grid three num" style={{ marginTop: 6 }}>
                     <div className="pj-kv">
                       <span>{t('pj.st.colFinal')}</span>
-                      <strong className="mono">{fmtDurationMs(evidence.item.finalDurationMs)}</strong>
+                      <strong className="mono">{fmtDurationMs(matchedEvidence.item.finalDurationMs)}</strong>
                     </div>
                     <div className="pj-kv">
                       <span>{t('pj.st.colCumulative')}</span>
-                      <strong className="mono">{fmtDurationMs(evidence.item.cumulativeDurationMs)}</strong>
+                      <strong className="mono">{fmtDurationMs(matchedEvidence.item.cumulativeDurationMs)}</strong>
                     </div>
                     <div className="pj-kv">
                       <span>{t('pj.insp.retryOverhead')}</span>
-                      <strong className="mono">{fmtDurationMs(evidence.item.retryOverheadMs)}</strong>
+                      <strong className="mono">{fmtDurationMs(matchedEvidence.item.retryOverheadMs)}</strong>
                     </div>
                   </div>
                 </div>
 
-                {/* Item-Level Native Attributes & Bare Tags */}
-                <div className="pj-attr-list" aria-label={t('pj.insp.attrsAria')}>
-                  {Object.entries(evidence.item.attributes).length > 0 || (evidence.item.tags && evidence.item.tags.length > 0) ? (
-                    <>
-                      {Object.entries(evidence.item.attributes).flatMap(([k, vals]) =>
-                        vals.map((v) => (
-                          <span key={`${k}:${v}`} className="pj-attr-chip">
-                            <em>{k}:</em>
-                            {v}
-                          </span>
-                        )),
+                {/* 2. On-Demand Execution Log Excerpt + Direct Native ReportPortal Link ABOVE Run History (UX 1) */}
+                <div data-testid="inspector-primary-evidence">
+                  <div className="pj-insp-log-head">
+                    <div className="pj-insp-section-head">
+                      <span className="pj-eyebrow muted">{t('pj.insp.logTitle')}</span>
+                      {matchedEvidence.logs.length > 0 && (
+                        <button
+                          type="button"
+                          className="btn btn--sm pj-copy-btn"
+                          data-testid="inspector-copy-logs"
+                          onClick={handleCopyLogs}
+                        >
+                          {logsCopied ? t('pj.insp.copied') : t('pj.insp.copySnippet')}
+                        </button>
                       )}
-                      {(evidence.item.tags ?? []).map((tag) => (
-                        <span key={`tag:${tag}`} className="pj-attr-chip">
-                          {tag}
-                        </span>
-                      ))}
-                    </>
-                  ) : (
-                    <span className="pj-attr-chip missing">{t('pj.meta.noItemAttrs')}</span>
-                  )}
-                  {evidence.item.suitePath && (
-                    <span className="pj-attr-chip">
-                      <em>{t('pj.dim.suite')}:</em>
-                      {evidence.item.suitePath}
-                    </span>
-                  )}
+                    </div>
+                    <p className="pj-grp-meta">{t('pj.insp.logRpNote')}</p>
+                  </div>
+                  <div className="pj-log-box" data-testid="inspector-log-box">
+                    {matchedEvidence.logs.length > 0 ? (
+                      matchedEvidence.logs.map((l, idx) => {
+                        const lvl = (l.level || 'INFO').toUpperCase();
+                        const lvlCls =
+                          lvl === 'ERROR' || lvl === 'FATAL'
+                            ? 'err'
+                            : lvl === 'WARN' || lvl === 'WARNING'
+                              ? 'warn'
+                              : 'info';
+                        const ts = formatLogTimestamp(l.time, dateFmt, timeZone, {
+                          referenceTime: matchedEvidence.item.startTime,
+                        });
+                        return (
+                          <div key={idx} className="pj-log-line">
+                            <span className={`pj-log-lvl ${lvlCls}`}>[{lvl}]</span>
+                            {ts.display && (
+                              <span className="pj-log-ts" title={ts.title}>
+                                {' '}
+                                {ts.display}
+                              </span>
+                            )}
+                            <span className="pj-log-msg"> {l.message}</span>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      t('pj.insp.noLogs')
+                    )}
+                  </div>
+
+                  {/* Direct Native ReportPortal Evidence Actions right below logs */}
+                  <div className="pj-drawer-actions" style={{ marginTop: 10 }} data-testid="inspector-rp-actions">
+                    <ExternalLink
+                      className="btn btn--primary"
+                      href={testItemUrl(
+                        overview.rpBaseUrl,
+                        overview.rpVersion,
+                        overview.project,
+                        matchedEvidence.launchId,
+                        matchedEvidence.item.itemId,
+                        matchedEvidence.item.pathItemIds,
+                      )}
+                    >
+                      {t('pj.insp.openItemRp')}
+                    </ExternalLink>
+                    <ExternalLink
+                      className="btn"
+                      href={launchUrl(overview.rpBaseUrl, overview.rpVersion, overview.project, matchedEvidence.launchId)}
+                    >
+                      {t('pj.insp.openLaunchRp', { id: matchedEvidence.launchId })}
+                    </ExternalLink>
+                    {matchedEvidence.baselineLaunchId && matchedEvidence.baselineLaunchId !== matchedEvidence.launchId && (
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => {
+                          onClose();
+                          onComparePair(matchedEvidence.baselineLaunchId!, matchedEvidence.launchId);
+                        }}
+                      >
+                        {t('pj.feed.fullDiff')}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {/* Ambiguous Launch Siblings (DI-04, FR-03 — ALL records preserved!) */}
-                {evidence.ambiguousLaunchRecords.length > 1 && (
+                {/* 3. Post-filtered Cohort History Grid (UX 1: recent 10 runs by default, expandable full history, preserves baseline selection) */}
+                {matchedEvidence.history.length > 0 && (
+                  <div data-testid="inspector-cohort-history">
+                    <div className="pj-insp-section-head">
+                      <span className="pj-eyebrow muted">{t('pj.insp.historyTitle')}</span>
+                      <span className="pj-grp-meta">
+                        {matchedEvidence.history.length > DEFAULT_VISIBLE_HISTORY_RUNS && !historyExpanded
+                          ? t('pj.insp.historyShowingRecent', {
+                              shown: visibleHistory.length,
+                              total: matchedEvidence.history.length,
+                            })
+                          : t('pj.insp.historyChecked', { n: matchedEvidence.historyMeta.cohortRunsChecked })}
+                        {matchedEvidence.historyMeta.hashCollisionFilteredCount > 0 &&
+                          ` · ${t('pj.insp.hashCollFiltered', { n: matchedEvidence.historyMeta.hashCollisionFilteredCount })}`}
+                      </span>
+                    </div>
+                    <p className="pj-insp-cue" data-testid="inspector-cohort-cue">
+                      {t('pj.insp.cohortCompareCue', { id: matchedEvidence.launchId })}
+                    </p>
+                    <div className="pj-drawer-hist-grid">
+                      {visibleHistory.map((h) => {
+                        const cls =
+                          h.status === 'AMBIGUOUS'
+                            ? 'AMB'
+                            : h.status === 'FAILED'
+                              ? 'F'
+                              : h.status === 'SKIPPED'
+                                ? 'S'
+                                : h.status === 'PASSED'
+                                  ? h.retryCount > 0
+                                    ? 'PR'
+                                    : 'P'
+                                  : '';
+                        const isCur = h.launchId === matchedEvidence.launchId;
+                        const statusDisp = formatLeafStatus(h.status, t);
+                        const tileAria = isCur
+                          ? t('pj.insp.currentTileAria', { runId: h.launchId, status: statusDisp })
+                          : t('pj.insp.compareTileAria', {
+                              runId: h.launchId,
+                              status: statusDisp,
+                              curId: matchedEvidence.launchId,
+                            });
+                        const tileTitle = h.ambiguousInRun
+                          ? `#${h.launchId}: ${t('pj.fl.ambigCellTip', { count: h.records.length })}${!isCur ? ` — ${tileAria}` : ''}`
+                          : `#${h.launchId} (${fmtShortDate(h.date, dateFmt)}): ${statusDisp}${!isCur ? ` — ${tileAria}` : ''}`;
+                        return (
+                          <button
+                            key={h.launchId}
+                            type="button"
+                            className={`pj-dh-cell ${cls}${isCur ? ' cur' : ' interactive'}`}
+                            disabled={isCur}
+                            aria-current={isCur ? 'true' : undefined}
+                            aria-label={tileAria}
+                            title={tileTitle}
+                            onClick={() => {
+                              if (!isCur) {
+                                onClose();
+                                onComparePair(
+                                  Math.min(h.launchId, matchedEvidence.launchId),
+                                  Math.max(h.launchId, matchedEvidence.launchId),
+                                );
+                              }
+                            }}
+                          >
+                            <b>#{h.launchId}</b>
+                            <span>{formatCohortTileShort(h.status, h.retryCount, h.records.length, t)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {matchedEvidence.history.length > DEFAULT_VISIBLE_HISTORY_RUNS && (
+                      <div className="pj-drawer-hist-toggle-row">
+                        <button
+                          type="button"
+                          className="text-button pj-drawer-hist-toggle"
+                          data-testid="inspector-history-toggle"
+                          aria-expanded={historyExpanded}
+                          onClick={() => setHistoryExpanded((v) => !v)}
+                        >
+                          {historyExpanded
+                            ? t('pj.insp.historyCollapse', { n: DEFAULT_VISIBLE_HISTORY_RUNS })
+                            : t('pj.insp.historyExpandAll', {
+                                total: matchedEvidence.history.length,
+                                more: hiddenHistoryCount,
+                              })}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 4. Baseline vs Candidate Evidence */}
+                {matchedEvidence.baselineLaunchId && matchedEvidence.baselineLaunchId !== matchedEvidence.launchId && (
+                  <div className="pj-drawer-box">
+                    <span className="pj-eyebrow muted" style={{ display: 'block', marginBottom: 7 }}>
+                      {t('pj.insp.baseVsCand')}
+                    </span>
+                    <div className="pj-kv-grid">
+                      <div className="pj-kv">
+                        <span>
+                          {t('pj.tl.baseline')} #{matchedEvidence.baselineLaunchId}
+                        </span>
+                        {matchedEvidence.baselineRecords.length > 1 ? (
+                          <strong className="pj-warn">
+                            {t('pj.cp.badgeAmbig', { n: matchedEvidence.baselineRecords.length })}
+                          </strong>
+                        ) : matchedEvidence.baselineRecords[0] ? (
+                          <>
+                            <strong>
+                              {formatLeafStatus(matchedEvidence.baselineRecords[0].status, t)} ·{' '}
+                              {fmtDurationMs(matchedEvidence.baselineRecords[0].finalDurationMs)}
+                            </strong>
+                            <ExternalLink
+                              className="pj-rp-mini"
+                              href={testItemUrl(
+                                overview.rpBaseUrl,
+                                overview.rpVersion,
+                                overview.project,
+                                matchedEvidence.baselineLaunchId,
+                                matchedEvidence.baselineRecords[0].itemId,
+                                matchedEvidence.baselineRecords[0].pathItemIds,
+                              )}
+                            >
+                              {t('pj.insp.openBaseItem')}
+                            </ExternalLink>
+                          </>
+                        ) : (
+                          <strong className="pj-muted">
+                            {matchedEvidence.item.testCaseId ? t('pj.cp.absent') : t('pj.cp.badgeMissingId')}
+                          </strong>
+                        )}
+                      </div>
+
+                      <div className="pj-kv">
+                        <span>
+                          {t('pj.cp.candidate')} #{matchedEvidence.launchId}
+                        </span>
+                        <strong>
+                          {formatLeafStatus(matchedEvidence.item.status, t)} · {fmtDurationMs(matchedEvidence.item.finalDurationMs)}
+                        </strong>
+                        <ExternalLink
+                          className="pj-rp-mini"
+                          href={testItemUrl(
+                            overview.rpBaseUrl,
+                            overview.rpVersion,
+                            overview.project,
+                            matchedEvidence.launchId,
+                            matchedEvidence.item.itemId,
+                            matchedEvidence.item.pathItemIds,
+                          )}
+                        >
+                          {t('pj.insp.openCandItem')}
+                        </ExternalLink>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 5. Ambiguous Launch Siblings (DI-04, FR-03 — ALL records preserved!) */}
+                {matchedEvidence.ambiguousLaunchRecords.length > 1 && (
                   <div className="pj-drawer-box warn">
                     <span className="pj-eyebrow" style={{ color: 'var(--attention)', display: 'block', marginBottom: 6 }}>
-                      {t('pj.insp.ambigLaunchTitle', { n: evidence.ambiguousLaunchRecords.length })}
+                      {t('pj.insp.ambigLaunchTitle', { n: matchedEvidence.ambiguousLaunchRecords.length })}
                     </span>
-                    {evidence.ambiguousLaunchRecords.map((rec) => (
+                    {matchedEvidence.ambiguousLaunchRecords.map((rec) => (
                       <div
                         key={rec.itemId}
                         style={{
@@ -440,7 +893,7 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
                             overview.rpBaseUrl,
                             overview.rpVersion,
                             overview.project,
-                            evidence.launchId,
+                            matchedEvidence.launchId,
                             rec.itemId,
                             rec.pathItemIds,
                           )}
@@ -455,13 +908,13 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
                   </div>
                 )}
 
-                {/* Retry Attempt Breakdown (PD-DI-26, PD-DI-27) */}
-                {evidence.item.retries.length > 0 && (
+                {/* 6. Retry Attempt Breakdown (PD-DI-26, PD-DI-27) */}
+                {matchedEvidence.item.retries.length > 0 && (
                   <div className="pj-drawer-box">
                     <span className="pj-eyebrow muted" style={{ display: 'block', marginBottom: 6 }}>
-                      {t('pj.insp.retriesTitle', { n: evidence.item.attemptCount })}
+                      {t('pj.insp.retriesTitle', { n: matchedEvidence.item.attemptCount })}
                     </span>
-                    {evidence.item.retries.map((r, idx) => (
+                    {matchedEvidence.item.retries.map((r, idx) => (
                       <div
                         key={r.id || idx}
                         style={{
@@ -488,227 +941,45 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
                       }}
                     >
                       <span className="mono">
-                        {t('pj.insp.attemptFinal', { n: evidence.item.attemptCount })} ·{' '}
-                        {formatLeafStatus(evidence.item.status, t)}
+                        {t('pj.insp.attemptFinal', { n: matchedEvidence.item.attemptCount })} ·{' '}
+                        {formatLeafStatus(matchedEvidence.item.status, t)}
                       </span>
-                      <span className="mono">{fmtDurationMs(evidence.item.finalDurationMs)}</span>
+                      <span className="mono">{fmtDurationMs(matchedEvidence.item.finalDurationMs)}</span>
                     </div>
                   </div>
                 )}
 
-                {/* Baseline vs Candidate Evidence */}
-                {evidence.baselineLaunchId && evidence.baselineLaunchId !== evidence.launchId && (
-                  <div className="pj-drawer-box">
-                    <span className="pj-eyebrow muted" style={{ display: 'block', marginBottom: 7 }}>
-                      {t('pj.insp.baseVsCand')}
-                    </span>
-                    <div className="pj-kv-grid">
-                      <div className="pj-kv">
-                        <span>
-                          {t('pj.tl.baseline')} #{evidence.baselineLaunchId}
-                        </span>
-                        {evidence.baselineRecords.length > 1 ? (
-                          <strong className="pj-warn">
-                            {t('pj.cp.badgeAmbig', { n: evidence.baselineRecords.length })}
-                          </strong>
-                        ) : evidence.baselineRecords[0] ? (
-                          <>
-                            <strong>
-                              {formatLeafStatus(evidence.baselineRecords[0].status, t)} ·{' '}
-                              {fmtDurationMs(evidence.baselineRecords[0].finalDurationMs)}
-                            </strong>
-                            <ExternalLink
-                              className="pj-rp-mini"
-                              href={testItemUrl(
-                                overview.rpBaseUrl,
-                                overview.rpVersion,
-                                overview.project,
-                                evidence.baselineLaunchId,
-                                evidence.baselineRecords[0].itemId,
-                                evidence.baselineRecords[0].pathItemIds,
-                              )}
-                            >
-                              {t('pj.insp.openBaseItem')}
-                            </ExternalLink>
-                          </>
-                        ) : (
-                          <strong className="pj-muted">
-                            {evidence.item.testCaseId ? t('pj.cp.absent') : t('pj.cp.badgeMissingId')}
-                          </strong>
-                        )}
-                      </div>
-
-                      <div className="pj-kv">
-                        <span>
-                          {t('pj.cp.candidate')} #{evidence.launchId}
-                        </span>
-                        <strong>
-                          {formatLeafStatus(evidence.item.status, t)} · {fmtDurationMs(evidence.item.finalDurationMs)}
-                        </strong>
-                        <ExternalLink
-                          className="pj-rp-mini"
-                          href={testItemUrl(
-                            overview.rpBaseUrl,
-                            overview.rpVersion,
-                            overview.project,
-                            evidence.launchId,
-                            evidence.item.itemId,
-                            evidence.item.pathItemIds,
-                          )}
-                        >
-                          {t('pj.insp.openCandItem')}
-                        </ExternalLink>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Post-filtered Cohort History Grid (FR-03 + PL-08 / CP-04 explicit compare affordance) */}
-                {evidence.history.length > 0 && (
-                  <div data-testid="inspector-cohort-history">
-                    <div className="pj-insp-section-head">
-                      <span className="pj-eyebrow muted">{t('pj.insp.historyTitle')}</span>
-                      <span className="pj-grp-meta">
-                        {t('pj.insp.historyChecked', { n: evidence.historyMeta.cohortRunsChecked })}
-                        {evidence.historyMeta.hashCollisionFilteredCount > 0 &&
-                          ` · ${t('pj.insp.hashCollFiltered', { n: evidence.historyMeta.hashCollisionFilteredCount })}`}
-                      </span>
-                    </div>
-                    <p className="pj-insp-cue" data-testid="inspector-cohort-cue">
-                      {t('pj.insp.cohortCompareCue', { id: evidence.launchId })}
-                    </p>
-                    <div className="pj-drawer-hist-grid">
-                      {evidence.history.map((h) => {
-                        const cls =
-                          h.status === 'AMBIGUOUS'
-                            ? 'AMB'
-                            : h.status === 'FAILED'
-                              ? 'F'
-                              : h.status === 'SKIPPED'
-                                ? 'S'
-                                : h.status === 'PASSED'
-                                  ? h.retryCount > 0
-                                    ? 'PR'
-                                    : 'P'
-                                  : '';
-                        const isCur = h.launchId === evidence.launchId;
-                        const statusDisp = formatLeafStatus(h.status, t);
-                        const tileAria = isCur
-                          ? t('pj.insp.currentTileAria', { runId: h.launchId, status: statusDisp })
-                          : t('pj.insp.compareTileAria', {
-                              runId: h.launchId,
-                              status: statusDisp,
-                              curId: evidence.launchId,
-                            });
-                        const tileTitle = h.ambiguousInRun
-                          ? `#${h.launchId}: ${t('pj.fl.ambigCellTip', { count: h.records.length })}${!isCur ? ` — ${tileAria}` : ''}`
-                          : `#${h.launchId} (${fmtShortDate(h.date, dateFmt)}): ${statusDisp}${!isCur ? ` — ${tileAria}` : ''}`;
-                        return (
-                          <button
-                            key={h.launchId}
-                            type="button"
-                            className={`pj-dh-cell ${cls}${isCur ? ' cur' : ' interactive'}`}
-                            disabled={isCur}
-                            aria-current={isCur ? 'true' : undefined}
-                            aria-label={tileAria}
-                            title={tileTitle}
-                            onClick={() => {
-                              if (!isCur) {
-                                onClose();
-                                onComparePair(
-                                  Math.min(h.launchId, evidence.launchId),
-                                  Math.max(h.launchId, evidence.launchId),
-                                );
-                              }
-                            }}
-                          >
-                            <b>#{h.launchId}</b>
-                            <span>{formatCohortTileShort(h.status, h.retryCount, h.records.length, t)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* On-Demand Execution Log Excerpt (PL-09: stacked header + Copy snippet + syntax tinting) */}
-                <div>
-                  <div className="pj-insp-log-head">
-                    <div className="pj-insp-section-head">
-                      <span className="pj-eyebrow muted">{t('pj.insp.logTitle')}</span>
-                      {evidence.logs.length > 0 && (
-                        <button
-                          type="button"
-                          className="btn btn--sm pj-copy-btn"
-                          data-testid="inspector-copy-logs"
-                          onClick={handleCopyLogs}
-                        >
-                          {logsCopied ? t('pj.insp.copied') : t('pj.insp.copySnippet')}
-                        </button>
+                {/* 7. Item-Level Native Attributes & Bare Tags */}
+                <div className="pj-attr-list" aria-label={t('pj.insp.attrsAria')}>
+                  {Object.entries(matchedEvidence.item.attributes).length > 0 || (matchedEvidence.item.tags && matchedEvidence.item.tags.length > 0) ? (
+                    <>
+                      {Object.entries(matchedEvidence.item.attributes).flatMap(([k, vals]) =>
+                        vals.map((v) => (
+                          <span key={`${k}:${v}`} className="pj-attr-chip">
+                            <em>{k}:</em>
+                            {v}
+                          </span>
+                        )),
                       )}
-                    </div>
-                    <p className="pj-grp-meta">{t('pj.insp.logRpNote')}</p>
-                  </div>
-                  <div className="pj-log-box" data-testid="inspector-log-box">
-                    {evidence.logs.length > 0 ? (
-                      evidence.logs.map((l, idx) => {
-                        const lvl = (l.level || 'INFO').toUpperCase();
-                        const lvlCls =
-                          lvl === 'ERROR' || lvl === 'FATAL'
-                            ? 'err'
-                            : lvl === 'WARN' || lvl === 'WARNING'
-                              ? 'warn'
-                              : 'info';
-                        return (
-                          <div key={idx} className="pj-log-line">
-                            <span className={`pj-log-lvl ${lvlCls}`}>[{lvl}]</span>
-                            {l.time && <span className="pj-log-ts"> {l.time.slice(11, 19)}</span>}
-                            <span className="pj-log-msg"> {l.message}</span>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      t('pj.insp.noLogs')
-                    )}
-                  </div>
-                </div>
-
-                {/* Direct Native ReportPortal Evidence Actions */}
-                <div className="pj-drawer-actions">
-                  <ExternalLink
-                    className="btn btn--primary"
-                    href={testItemUrl(
-                      overview.rpBaseUrl,
-                      overview.rpVersion,
-                      overview.project,
-                      evidence.launchId,
-                      evidence.item.itemId,
-                      evidence.item.pathItemIds,
-                    )}
-                  >
-                    {t('pj.insp.openItemRp')}
-                  </ExternalLink>
-                  <ExternalLink
-                    className="btn"
-                    href={launchUrl(overview.rpBaseUrl, overview.rpVersion, overview.project, evidence.launchId)}
-                  >
-                    {t('pj.insp.openLaunchRp', { id: evidence.launchId })}
-                  </ExternalLink>
-                  {evidence.baselineLaunchId && evidence.baselineLaunchId !== evidence.launchId && (
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => {
-                        onClose();
-                        onComparePair(evidence.baselineLaunchId!, evidence.launchId);
-                      }}
-                    >
-                      {t('pj.feed.fullDiff')}
-                    </button>
+                      {(matchedEvidence.item.tags ?? []).map((tag) => (
+                        <span key={`tag:${tag}`} className="pj-attr-chip">
+                          {tag}
+                        </span>
+                      ))}
+                    </>
+                  ) : (
+                    <span className="pj-attr-chip missing">{t('pj.meta.noItemAttrs')}</span>
+                  )}
+                  {matchedEvidence.item.suitePath && (
+                    <span className="pj-attr-chip">
+                      <em>{t('pj.dim.suite')}:</em>
+                      {matchedEvidence.item.suitePath}
+                    </span>
                   )}
                 </div>
               </>
-            ) : null}
+              );
+            })() : null}
           </div>
         </>
       )}

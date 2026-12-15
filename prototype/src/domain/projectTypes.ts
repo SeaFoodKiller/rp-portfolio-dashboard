@@ -399,6 +399,7 @@ export type CompareRowCategory =
   | 'failed_to_skipped'
   | 'unchanged_passed'
   | 'unchanged_skipped'
+  | 'interrupted_outcome'
   | 'candidate_only'
   | 'baseline_only'
   | 'unobserved_incomplete'
@@ -451,6 +452,7 @@ export interface CompareDto {
     candidateOnlyCount: number;
     baselineOnlyCount: number;
     unobservedIncompleteCount: number;
+    interruptedOutcomeCount?: number;
   };
   matrix: TransitionMatrix3x3;
   dimensions: AttributeDimensionSummary[];

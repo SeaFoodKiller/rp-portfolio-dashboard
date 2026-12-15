@@ -40,6 +40,7 @@ const COMPARE_CATEGORY_KEYS: Record<CompareRowCategory, string> = {
   failed_to_skipped: 'pj.cp.cat.failed_to_skipped',
   unchanged_passed: 'pj.cp.cat.unchanged_passed',
   unchanged_skipped: 'pj.cp.cat.unchanged_skipped',
+  interrupted_outcome: 'pj.cp.cat.interrupted_outcome',
   ambiguous: 'pj.cp.cat.ambiguous',
   candidate_only: 'pj.cp.cat.candidate_only',
   baseline_only: 'pj.cp.cat.baseline_only',

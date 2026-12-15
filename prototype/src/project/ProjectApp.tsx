@@ -32,6 +32,13 @@ import {
   syncRpParentProjectHash,
 } from '../data/rpEntry';
 import { navigate, projectHref, type ProjectMode } from '../state/route';
+import {
+  armPortfolioReturnRestore,
+  bindCurrentRoutePortfolioReturn,
+  clearPortfolioReturnState,
+  getActivePortfolioReturn,
+  shouldCaptureNavigationClick,
+} from '../state/portfolioReturn';
 import { useI18n } from '../i18n/provider';
 import { t } from '../i18n/t';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -41,13 +48,17 @@ import {
   EMPTY_FAILURES_LOCAL,
   loadViewPreferences,
   matchesScope,
+  parseDefectParam,
   parseSharedFromParams,
+  resolveDefectFiltersForOverview,
   saveViewPreferences,
   serializeContextParams,
   sliceCohortByWindow,
+  validateRequestedAnchor,
   type CompareLocalState,
   type FailuresLocalFilters,
   type SharedFilters,
+  type UnavailableAnchorInfo,
   type ViewPreferences,
   type WindowOption,
 } from './state';
@@ -56,7 +67,7 @@ import { OverviewWorkspace } from './components/OverviewWorkspace';
 import { FailuresWorkspace } from './components/FailuresWorkspace';
 import { CompareWorkspace } from './components/CompareWorkspace';
 import { StabilityWorkspace } from './components/StabilityWorkspace';
-import { EvidenceInspector, type InspectorTarget } from './components/EvidenceInspector';
+import { EvidenceInspector, type CaseNavEntry, type InspectorTarget } from './components/EvidenceInspector';
 import type { SearchApiError } from './searchApi';
 
 const ExecutionSearchModal = lazy(() => import('./components/ExecutionSearchModal'));
@@ -107,15 +118,35 @@ export function ProjectApp({
   const [mode, setMode] = useState<ProjectMode>(routeMode);
   const routeScopeParam = routeParams.get('scope') ?? '';
   const routeDiagParam = routeParams.get('diag') ?? '';
-  const lastAppliedRouteRef = useRef<{ project: string | null; mode: ProjectMode; scope: string; diag: string }>({
+  const routeAnchorParam = routeParams.get('anchor') ?? '';
+  const routeDefectParam = routeParams.get('defect') ?? '';
+  const routeBaseParam = routeParams.get('base') ?? '';
+  const routeCandParam = routeParams.get('cand') ?? '';
+  const lastAppliedRouteRef = useRef<{
+    project: string | null;
+    mode: ProjectMode;
+    scope: string;
+    diag: string;
+    anchor: string;
+    defect: string;
+    base: string;
+    cand: string;
+  }>({
     project: sanitizeProjectSlug(routeProject),
     mode: routeMode,
     scope: routeScopeParam,
     diag: routeDiagParam,
+    anchor: routeAnchorParam,
+    defect: routeDefectParam,
+    base: routeBaseParam,
+    cand: routeCandParam,
   });
   const requestedScopeRef = useRef<string>(routeScopeParam);
   const requestedDiagRef = useRef<number | null>(
     Number.isFinite(Number(routeDiagParam)) && Number(routeDiagParam) > 0 ? Number(routeDiagParam) : null,
+  );
+  const requestedAnchorRef = useRef<number | null>(
+    Number.isFinite(Number(routeAnchorParam)) && Number(routeAnchorParam) > 0 ? Number(routeAnchorParam) : null,
   );
 
   // L1 Overview state (retain knownProjects across ordinary project switches; wipe on 401/403 — UX-10)
@@ -126,6 +157,7 @@ export function ProjectApp({
   const [forbiddenError, setForbiddenError] = useState<string | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [unavailableScopeTarget, setUnavailableScopeTarget] = useState<string | null>(null);
+  const [unavailableAnchor, setUnavailableAnchor] = useState<UnavailableAnchorInfo | null>(null);
   const [focusedDiagLaunchId, setFocusedDiagLaunchId] = useState<number | null>(null);
 
   // Analytical context state (Global / Shared / Historical / Local / Compare / View Prefs)
@@ -141,7 +173,10 @@ export function ProjectApp({
     return Number.isFinite(a) && a > 0 ? a : null;
   });
   const [brushRange, setBrushRange] = useState<[number, number] | null>(null);
-  const [failuresLocal, setFailuresLocal] = useState<FailuresLocalFilters>(EMPTY_FAILURES_LOCAL);
+  const [failuresLocal, setFailuresLocal] = useState<FailuresLocalFilters>(() => {
+    const defect = parseDefectParam(routeParams.get('defect'));
+    return defect.length > 0 ? { ...EMPTY_FAILURES_LOCAL, failScope: 'failed', defect } : EMPTY_FAILURES_LOCAL;
+  });
   const [compareState, setCompareState] = useState<CompareLocalState>(() => {
     const b = Number(routeParams.get('base'));
     const c = Number(routeParams.get('cand'));
@@ -166,11 +201,13 @@ export function ProjectApp({
   const [compareLoading, setCompareLoading] = useState(false);
   const [compareError, setCompareError] = useState<string | null>(null);
 
-  // L2 On-demand Inspector state
+  // L2 On-demand Inspector state (with ordered case navigation list & monotonic request sequencing)
   const [inspectorTarget, setInspectorTarget] = useState<InspectorTarget | null>(null);
+  const [inspectorNavList, setInspectorNavList] = useState<CaseNavEntry[]>([]);
   const [evidenceDto, setEvidenceDto] = useState<ItemEvidenceDto | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(false);
   const [evidenceError, setEvidenceError] = useState<string | null>(null);
+  const evidenceReqSeqRef = useRef(0);
 
   // L3 History Matrix state
   const [historyMatrix, setHistoryMatrix] = useState<HistoryMatrixDto | null>(null);
@@ -214,6 +251,8 @@ export function ProjectApp({
     setStabilityDto(null);
     setEvidenceDto(null);
     setInspectorTarget(null);
+    setInspectorNavList([]);
+    evidenceReqSeqRef.current += 1;
     setAnalysisError(null);
     setCompareError(null);
     setHistoryError(null);
@@ -229,6 +268,7 @@ export function ProjectApp({
       if (err instanceof PortfolioAuthError) {
         abortAllRequests();
         wipeProtectedState();
+        clearPortfolioReturnState();
         setKnownProjects([]);
         setForbiddenError(null);
         setOverviewError(null);
@@ -238,6 +278,7 @@ export function ProjectApp({
       if (shouldClearSnapshotOnError(err)) {
         abortAllRequests();
         wipeProtectedState();
+        clearPortfolioReturnState();
         setKnownProjects([]);
         setAuthError(null);
         setOverviewError(null);
@@ -258,6 +299,10 @@ export function ProjectApp({
         nextMode?: ProjectMode;
         nextScope?: string;
         nextDiag?: number | null;
+        nextAnchor?: number | null;
+        nextDefect?: string[];
+        nextBase?: number | null;
+        nextCand?: number | null;
         fromRouteSync?: boolean;
         fromParentSync?: boolean;
       },
@@ -267,6 +312,10 @@ export function ProjectApp({
       const targetMode = opts?.nextMode ?? mode;
       const targetScope = opts?.fromRouteSync ? opts.nextScope ?? '' : '';
       const targetDiag = opts?.fromRouteSync ? opts.nextDiag ?? null : null;
+      const targetAnchor = opts?.fromRouteSync ? opts.nextAnchor ?? null : null;
+      const targetDefect = opts?.fromRouteSync ? opts.nextDefect ?? [] : [];
+      const targetBase = opts?.fromRouteSync ? opts.nextBase ?? null : null;
+      const targetCand = opts?.fromRouteSync ? opts.nextCand ?? null : null;
       epochRef.current += 1;
       abortAllRequests();
       wipeProtectedState();
@@ -274,16 +323,26 @@ export function ProjectApp({
       setForbiddenError(null);
       setOverviewError(null);
       setUnavailableScopeTarget(null);
+      setUnavailableAnchor(null);
       setFocusedDiagLaunchId(null);
       requestedScopeRef.current = targetScope;
       requestedDiagRef.current = targetDiag;
+      requestedAnchorRef.current = targetAnchor;
       setScopeId(targetScope);
       setGroupBy('');
       setShared({ attrs: {}, q: '' });
-      setAnchorLaunchId(null);
+      setAnchorLaunchId(targetAnchor);
       setBrushRange(null);
-      setFailuresLocal(EMPTY_FAILURES_LOCAL);
-      setCompareState(EMPTY_COMPARE_LOCAL);
+      setFailuresLocal(
+        targetDefect.length > 0
+          ? { ...EMPTY_FAILURES_LOCAL, failScope: 'failed', defect: targetDefect }
+          : EMPTY_FAILURES_LOCAL,
+      );
+      setCompareState(
+        targetBase || targetCand
+          ? { ...EMPTY_COMPARE_LOCAL, baseId: targetBase, candId: targetCand }
+          : EMPTY_COMPARE_LOCAL,
+      );
       setCompView('summary');
       setHistoryCanceled(false);
       setStabilityCanceled(false);
@@ -305,7 +364,7 @@ export function ProjectApp({
     [activeProject, abortAllRequests, wipeProtectedState, mode],
   );
 
-  // Route project, mode, and stream-scoped switches via URL hash MUST apply atomically (UX-05 / UX-13 / PL-01)
+  // Route project, mode, stream, anchor, and defect switches via URL hash MUST apply atomically (UX-05 / UX-13 / PL-01 / Round 2 UX 3)
   useEffect(() => {
     const clean = sanitizeProjectSlug(routeProject);
     const prev = lastAppliedRouteRef.current;
@@ -313,7 +372,11 @@ export function ProjectApp({
       clean === prev.project &&
       routeMode === prev.mode &&
       routeScopeParam === prev.scope &&
-      routeDiagParam === prev.diag
+      routeDiagParam === prev.diag &&
+      routeAnchorParam === prev.anchor &&
+      routeDefectParam === prev.defect &&
+      routeBaseParam === prev.base &&
+      routeCandParam === prev.cand
     ) {
       return;
     }
@@ -322,16 +385,31 @@ export function ProjectApp({
       mode: routeMode,
       scope: routeScopeParam,
       diag: routeDiagParam,
+      anchor: routeAnchorParam,
+      defect: routeDefectParam,
+      base: routeBaseParam,
+      cand: routeCandParam,
     };
 
     const parsedDiag =
       Number.isFinite(Number(routeDiagParam)) && Number(routeDiagParam) > 0 ? Number(routeDiagParam) : null;
+    const parsedAnchor =
+      Number.isFinite(Number(routeAnchorParam)) && Number(routeAnchorParam) > 0 ? Number(routeAnchorParam) : null;
+    const parsedDefect = parseDefectParam(routeDefectParam);
+    const parsedBase =
+      Number.isFinite(Number(routeBaseParam)) && Number(routeBaseParam) > 0 ? Number(routeBaseParam) : null;
+    const parsedCand =
+      Number.isFinite(Number(routeCandParam)) && Number(routeCandParam) > 0 ? Number(routeCandParam) : null;
 
     if (clean && clean !== activeProject) {
       switchProjectSafely(clean, {
         nextMode: routeMode,
         nextScope: routeScopeParam,
         nextDiag: parsedDiag,
+        nextAnchor: parsedAnchor,
+        nextDefect: parsedDefect,
+        nextBase: parsedBase,
+        nextCand: parsedCand,
         fromRouteSync: true,
       });
       return;
@@ -341,32 +419,96 @@ export function ProjectApp({
       setMode(routeMode);
     }
 
+    if ((routeBaseParam !== prev.base || routeCandParam !== prev.cand) && (parsedBase !== null || parsedCand !== null)) {
+      setCompareState((cur) => ({
+        ...cur,
+        baseId: parsedBase ?? cur.baseId,
+        candId: parsedCand ?? cur.candId,
+        matrixCell: null,
+        exceptionFilter: null,
+      }));
+    }
+
+    if (routeDefectParam !== prev.defect) {
+      const resolvedDefect = resolveDefectFiltersForOverview(parsedDefect, overview?.defectSubtypes);
+      setFailuresLocal((cur) => ({
+        ...cur,
+        failScope: resolvedDefect.length > 0 ? 'failed' : cur.failScope,
+        defect: resolvedDefect,
+      }));
+    }
+
+    const effectiveNextScope = routeScopeParam || scopeId;
     if (routeScopeParam && routeScopeParam !== scopeId) {
       requestedScopeRef.current = routeScopeParam;
       requestedDiagRef.current = parsedDiag;
+      requestedAnchorRef.current = parsedAnchor;
       if (overview) {
         if (overview.scopes.some((s) => s.id === routeScopeParam)) {
           setUnavailableScopeTarget(null);
           setScopeId(routeScopeParam);
-          setAnchorLaunchId(null);
           setBrushRange(null);
           setAnalysis(null);
           setHistoryMatrix(null);
           setStabilityDto(null);
+          if (parsedAnchor !== null) {
+            const v = validateRequestedAnchor({
+              requestedAnchorId: parsedAnchor,
+              activeScopeId: routeScopeParam,
+              launches: overview.launches,
+              scopes: overview.scopes,
+            });
+            setUnavailableAnchor(v.unavailable);
+            setAnchorLaunchId(v.validLaunch ? v.validLaunch.launchId : parsedAnchor);
+          } else {
+            setUnavailableAnchor(null);
+            setAnchorLaunchId(null);
+          }
           if (parsedDiag && overview.launches.some((l) => l.launchId === parsedDiag)) {
             setFocusedDiagLaunchId(parsedDiag);
           }
         } else {
           setUnavailableScopeTarget(routeScopeParam);
+          setUnavailableAnchor(null);
           setFocusedDiagLaunchId(null);
         }
       } else {
         setScopeId(routeScopeParam);
+        setAnchorLaunchId(parsedAnchor);
+      }
+    } else if (routeAnchorParam !== prev.anchor) {
+      requestedAnchorRef.current = parsedAnchor;
+      if (overview && effectiveNextScope) {
+        const v = validateRequestedAnchor({
+          requestedAnchorId: parsedAnchor,
+          activeScopeId: effectiveNextScope,
+          launches: overview.launches,
+          scopes: overview.scopes,
+        });
+        setUnavailableAnchor(v.unavailable);
+        setAnchorLaunchId(v.validLaunch ? v.validLaunch.launchId : parsedAnchor);
+      } else {
+        setUnavailableAnchor(null);
+        setAnchorLaunchId(parsedAnchor);
       }
     } else if (parsedDiag && overview?.launches.some((l) => l.launchId === parsedDiag)) {
       setFocusedDiagLaunchId(parsedDiag);
     }
-  }, [routeProject, routeMode, routeScopeParam, routeDiagParam, activeProject, mode, scopeId, overview, switchProjectSafely]);
+  }, [
+    routeProject,
+    routeMode,
+    routeScopeParam,
+    routeDiagParam,
+    routeAnchorParam,
+    routeDefectParam,
+    routeBaseParam,
+    routeCandParam,
+    activeProject,
+    mode,
+    scopeId,
+    overview,
+    switchProjectSafely,
+  ]);
 
   // Subscribe to ReportPortal 5.15.6 parent-frame project switches (`window.parent` `hashchange`, EV-21)
   useEffect(() => {
@@ -517,11 +659,13 @@ export function ProjectApp({
         setForbiddenError(null);
         rememberLastProject(dto.project);
 
-        // Validate requested/restored scopeId against live project scopes (FR-07 / PL-01):
-        // Never silently substitute an unrelated healthy stream when an explicit target stream is unavailable!
+        // Validate requested/restored scopeId & anchor launch against live project scopes (FR-07 / PL-01 / Round 2 UX 3):
+        // Never silently substitute an unrelated healthy stream or another run when an explicit target is unavailable!
         const reqScope = requestedScopeRef.current;
+        let resolvedScopeId = dto.defaultScopeId;
         if (reqScope) {
           if (dto.scopes.some((s) => s.id === reqScope)) {
+            resolvedScopeId = reqScope;
             setUnavailableScopeTarget(null);
             setScopeId(reqScope);
             const reqDiag = requestedDiagRef.current;
@@ -531,15 +675,40 @@ export function ProjectApp({
             requestedDiagRef.current = null;
           } else {
             setUnavailableScopeTarget(reqScope);
+            setUnavailableAnchor(null);
             setFocusedDiagLaunchId(null);
             requestedDiagRef.current = null;
+            return;
           }
         } else {
           setUnavailableScopeTarget(null);
-          setScopeId((prev) =>
-            prev && dto.scopes.some((s) => s.id === prev) ? prev : dto.defaultScopeId,
-          );
+          setScopeId((prev) => {
+            resolvedScopeId = prev && dto.scopes.some((s) => s.id === prev) ? prev : dto.defaultScopeId;
+            return resolvedScopeId;
+          });
         }
+
+        const reqAnchor = requestedAnchorRef.current;
+        if (reqAnchor !== null) {
+          const check = validateRequestedAnchor({
+            requestedAnchorId: reqAnchor,
+            activeScopeId: resolvedScopeId,
+            launches: dto.launches,
+            scopes: dto.scopes,
+          });
+          setUnavailableAnchor(check.unavailable);
+          setAnchorLaunchId(check.validLaunch ? check.validLaunch.launchId : reqAnchor);
+        } else {
+          setUnavailableAnchor(null);
+        }
+
+        // Normalize symbolic defect URL params (e.g. TO_INVESTIGATE) to project subtype locators cleanly
+        setFailuresLocal((prev) => {
+          if (prev.defect.length === 0) return prev;
+          const resolved = resolveDefectFiltersForOverview(prev.defect, dto.defectSubtypes);
+          const same = resolved.length === prev.defect.length && resolved.every((v, i) => v === prev.defect[i]);
+          return same ? prev : { ...prev, defect: resolved };
+        });
       } catch (err) {
         if (epoch !== epochRef.current || isAbortError(err)) return;
         if (handleFatalAuthOrForbidden(err)) return;
@@ -638,12 +807,15 @@ export function ProjectApp({
   }, [scopeCohort.qualifiedAsc, currentRun, activeScope?.heterogeneous]);
 
   const anchorRun = useMemo(() => {
+    if (unavailableAnchor) return null;
     if (anchorLaunchId !== null) {
       const hit = scopeCohort.qualifiedAsc.find((r) => r.launchId === anchorLaunchId);
       if (hit) return hit;
+      // Never silently substitute currentRun while an explicit anchor target was requested
+      if (requestedAnchorRef.current === anchorLaunchId) return null;
     }
     return currentRun;
-  }, [anchorLaunchId, scopeCohort.qualifiedAsc, currentRun]);
+  }, [unavailableAnchor, anchorLaunchId, scopeCohort.qualifiedAsc, currentRun]);
 
   // Chronologically immediately preceding qualified launch before anchorRun (UX-03 / ST-01)
   const anchorBaseline = useMemo(() => {
@@ -681,9 +853,9 @@ export function ProjectApp({
     });
   }, [overview, currentRun, currentBaseline]);
 
-  // Sync non-sensitive analytical context to hash URL for reload preservation (FR-07 / UX-13 / PL-01)
+  // Sync non-sensitive analytical context to hash URL for reload preservation (FR-07 / UX-13 / PL-01 / Round 2 UX 3)
   useEffect(() => {
-    if (!activeProject || !overview || !activeScope || unavailableScopeTarget) return;
+    if (!activeProject || !overview || !activeScope || unavailableScopeTarget || unavailableAnchor) return;
     // Do not clobber an external hash navigation (project or mode change) before route-sync settles (UX-13)
     const routeProj = sanitizeProjectSlug(routeProject);
     if ((routeProj && routeProj !== activeProject) || routeMode !== lastAppliedRouteRef.current.mode) return;
@@ -695,10 +867,11 @@ export function ProjectApp({
       shared,
       compareBaseId: mode === 'compare' ? compareState.baseId : null,
       compareCandId: mode === 'compare' ? compareState.candId : null,
+      failuresDefect: mode === 'failures' ? failuresLocal.defect : undefined,
     });
     const targetHash = projectHref(activeProject, mode, params);
     if (window.location.hash !== targetHash) {
-      window.history.replaceState(null, '', targetHash);
+      window.history.replaceState(window.history.state, '', targetHash);
     }
   }, [
     activeProject,
@@ -714,7 +887,9 @@ export function ProjectApp({
     shared,
     compareState.baseId,
     compareState.candId,
+    failuresLocal.defect,
     unavailableScopeTarget,
+    unavailableAnchor,
   ]);
 
   // ---- LAYER 2: Fetch Launch Analysis for selected anchorRun ----
@@ -805,6 +980,7 @@ export function ProjectApp({
       const ctrl = new AbortController();
       evAbortRef.current = ctrl;
       const epoch = epochRef.current;
+      const reqSeq = ++evidenceReqSeqRef.current;
 
       setEvidenceLoading(true);
       setEvidenceError(null);
@@ -814,14 +990,25 @@ export function ProjectApp({
           baselineId: target.baselineId,
           signal: ctrl.signal,
         });
-        if (epoch !== epochRef.current || ctrl.signal.aborted) return;
+        // Reject stale, aborted, out-of-order, or identity-mismatched responses during rapid J/K switching (UX 2)
+        if (
+          epoch !== epochRef.current ||
+          reqSeq !== evidenceReqSeqRef.current ||
+          ctrl.signal.aborted ||
+          dto.launchId !== target.launchId ||
+          dto.item.itemId !== target.itemId
+        ) {
+          return;
+        }
         setEvidenceDto(dto);
       } catch (err) {
-        if (epoch !== epochRef.current || isAbortError(err)) return;
+        if (epoch !== epochRef.current || reqSeq !== evidenceReqSeqRef.current || isAbortError(err)) return;
         if (handleFatalAuthOrForbidden(err)) return;
         setEvidenceError(err instanceof Error ? err.message : String(err));
       } finally {
-        if (epoch === epochRef.current && evAbortRef.current === ctrl) setEvidenceLoading(false);
+        if (epoch === epochRef.current && reqSeq === evidenceReqSeqRef.current && evAbortRef.current === ctrl) {
+          setEvidenceLoading(false);
+        }
       }
     },
     [activeProject, api, handleFatalAuthOrForbidden],
@@ -1010,32 +1197,72 @@ export function ProjectApp({
   );
 
   const handleOpenCase = useCallback(
-    (item: EnrichedLeafItem, launchId: number, specificItemId?: number) => {
+    (
+      item: EnrichedLeafItem,
+      launchId: number,
+      specificItemId?: number,
+      navContext?: { navList: CaseNavEntry[]; rowDomId?: string },
+    ) => {
+      setInspectorNavList(navContext?.navList ?? []);
       setInspectorTarget({
         kind: 'case',
         launchId,
         itemId: specificItemId ?? item.itemId,
         baselineId: launchId === analysis?.launch.launchId ? analysis?.baseline?.launchId ?? null : undefined,
+        rowDomId: navContext?.rowDomId,
       });
     },
     [analysis],
   );
 
-  const handleOpenDiffCase = useCallback((row: CompareDiffRow, baseLaunchId: number, candLaunchId: number) => {
-    const inspectItem = row.candItems[0] ?? row.baseItems[0];
-    if (!inspectItem) return;
-    const inspectLaunch = row.candItems.length > 0 ? candLaunchId : baseLaunchId;
+  const handleOpenDiffCase = useCallback(
+    (
+      row: CompareDiffRow,
+      baseLaunchId: number,
+      candLaunchId: number,
+      navContext?: { navList: CaseNavEntry[]; rowDomId?: string },
+    ) => {
+      const inspectItem = row.candItems[0] ?? row.baseItems[0];
+      if (!inspectItem) return;
+      const inspectLaunch = row.candItems.length > 0 ? candLaunchId : baseLaunchId;
+      setInspectorNavList(navContext?.navList ?? []);
+      setInspectorTarget({
+        kind: 'case',
+        launchId: inspectLaunch,
+        itemId: inspectItem.itemId,
+        baselineId: inspectLaunch === candLaunchId ? baseLaunchId : null,
+        rowDomId: navContext?.rowDomId,
+      });
+    },
+    [],
+  );
+
+  const handleOpenCaseById = useCallback(
+    (launchId: number, itemId: number, navContext?: { navList: CaseNavEntry[]; rowDomId?: string }) => {
+      setInspectorNavList(navContext?.navList ?? []);
+      setInspectorTarget({ kind: 'case', launchId, itemId, rowDomId: navContext?.rowDomId });
+    },
+    [],
+  );
+
+  const handleNavigateCase = useCallback((entry: CaseNavEntry) => {
     setInspectorTarget({
       kind: 'case',
-      launchId: inspectLaunch,
-      itemId: inspectItem.itemId,
-      baselineId: inspectLaunch === candLaunchId ? baseLaunchId : null,
+      launchId: entry.launchId,
+      itemId: entry.itemId,
+      baselineId: entry.baselineId,
+      rowDomId: entry.rowDomId,
     });
   }, []);
 
-  const handleOpenCaseById = useCallback((launchId: number, itemId: number) => {
-    setInspectorTarget({ kind: 'case', launchId, itemId });
-  }, []);
+  useEffect(() => {
+    bindCurrentRoutePortfolioReturn(window.location.hash, activeProject);
+  }, [routeProject, routeMode, routeParams, activeProject]);
+
+  const activeCaseKey =
+    inspectorTarget?.kind === 'case' ? `${inspectorTarget.launchId}:${inspectorTarget.itemId}` : null;
+  const activePortfolioReturn = getActivePortfolioReturn({ project: activeProject });
+  const portfolioReturnHref = activePortfolioReturn?.hash ?? '#/';
 
   const dimensions = effectiveAnalysis?.dimensions ?? compareDto?.dimensions ?? stabilityDto?.dimensions ?? [];
   const hasLayerDim = dimensions.some((d) => d.key === 'layer');
@@ -1074,7 +1301,9 @@ export function ProjectApp({
         onScopeChange={(nextScope) => {
           requestedScopeRef.current = '';
           requestedDiagRef.current = null;
+          requestedAnchorRef.current = null;
           setUnavailableScopeTarget(null);
+          setUnavailableAnchor(null);
           setFocusedDiagLaunchId(null);
           setScopeId(nextScope);
           setAnchorLaunchId(null);
@@ -1097,7 +1326,11 @@ export function ProjectApp({
         onClearShared={handleClearShared}
         anchorLaunchId={anchorRun?.launchId ?? null}
         currentLaunchId={currentRun?.launchId ?? null}
-        onClearAnchor={() => setAnchorLaunchId(null)}
+        onClearAnchor={() => {
+          requestedAnchorRef.current = null;
+          setUnavailableAnchor(null);
+          setAnchorLaunchId(null);
+        }}
         brushRange={brushRange}
         onClearBrush={() => setBrushRange(null)}
         failuresLocal={failuresLocal}
@@ -1160,7 +1393,16 @@ export function ProjectApp({
                 <span className="pj-eyebrow muted">{t('pj.scope.unavailableEyebrow')}</span>
                 <h2>{t('pj.scope.unavailableTitle', { target: unavailableScopeTarget.replace(/^stream:/, '') })}</h2>
               </div>
-              <a className="btn btn--sm" href="#/">
+              <a
+                className="btn btn--sm"
+                href={portfolioReturnHref}
+                onClick={(e) => {
+                  if (!shouldCaptureNavigationClick(e)) return;
+                  if (activePortfolioReturn) {
+                    armPortfolioReturnRestore({ navId: activePortfolioReturn.navId, project: activeProject });
+                  }
+                }}
+              >
                 {t('pj.nav.backPortfolio')}
               </a>
             </div>
@@ -1198,6 +1440,110 @@ export function ProjectApp({
                   </div>
                 </div>
               )}
+            </div>
+          </section>
+        ) : unavailableAnchor && overview && activeScope ? (
+          <section className="pj-panel pj-unavailable-scope" role="alert" data-testid="unavailable-anchor-banner">
+            <div className="pj-panel-head">
+              <div>
+                <span className="pj-eyebrow muted">{t('pj.anchor.unavailableEyebrow')}</span>
+                <h2>{t('pj.anchor.unavailableTitle', { id: unavailableAnchor.requestedId })}</h2>
+              </div>
+              <a
+                className="btn btn--sm"
+                href={portfolioReturnHref}
+                onClick={(e) => {
+                  if (!shouldCaptureNavigationClick(e)) return;
+                  if (activePortfolioReturn) {
+                    armPortfolioReturnRestore({ navId: activePortfolioReturn.navId, project: activeProject });
+                  }
+                }}
+              >
+                {t('pj.nav.backPortfolio')}
+              </a>
+            </div>
+            <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <p className="pj-muted" style={{ fontSize: 13 }}>
+                {unavailableAnchor.reason === 'wrong_scope'
+                  ? t('pj.anchor.unavailableWrongScope', {
+                      id: unavailableAnchor.requestedId,
+                      requestedScope: activeScope.label,
+                      actualScope: unavailableAnchor.actualScopeLabel ?? '—',
+                    })
+                  : unavailableAnchor.reason === 'not_qualified'
+                    ? t('pj.anchor.unavailableNotQualified', {
+                        id: unavailableAnchor.requestedId,
+                        status: unavailableAnchor.launchStatus ?? '—',
+                      })
+                    : t('pj.anchor.unavailableNotFound', {
+                        id: unavailableAnchor.requestedId,
+                        scope: activeScope.label,
+                        project: overview.project,
+                      })}
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {unavailableAnchor.reason === 'not_qualified' && unavailableAnchor.diagnosticLaunch && (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--primary"
+                    onClick={() => setInspectorTarget({ kind: 'diagnostic', launch: unavailableAnchor.diagnosticLaunch! })}
+                  >
+                    {t('pj.anchor.inspectDiagnostic', { id: unavailableAnchor.requestedId })}
+                  </button>
+                )}
+                {unavailableAnchor.reason === 'wrong_scope' && unavailableAnchor.actualScopeId && (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--primary"
+                    onClick={() => {
+                      const nextSc = unavailableAnchor.actualScopeId!;
+                      const reqId = unavailableAnchor.requestedId;
+                      requestedScopeRef.current = nextSc;
+                      requestedAnchorRef.current = reqId;
+                      setScopeId(nextSc);
+                      const recheck = validateRequestedAnchor({
+                        requestedAnchorId: reqId,
+                        activeScopeId: nextSc,
+                        launches: overview.launches,
+                        scopes: overview.scopes,
+                      });
+                      setUnavailableAnchor(recheck.unavailable);
+                      setAnchorLaunchId(recheck.validLaunch ? recheck.validLaunch.launchId : reqId);
+                    }}
+                  >
+                    {t('pj.anchor.openInActualScope', {
+                      scope: unavailableAnchor.actualScopeLabel ?? unavailableAnchor.actualScopeId,
+                    })}
+                  </button>
+                )}
+                {currentRun && (
+                  <button
+                    type="button"
+                    className="btn btn--sm"
+                    data-testid="unavailable-anchor-open-latest"
+                    onClick={() => {
+                      requestedAnchorRef.current = null;
+                      setUnavailableAnchor(null);
+                      setAnchorLaunchId(null);
+                    }}
+                  >
+                    {t('pj.anchor.openLatestQualified', { id: currentRun.launchId })}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  data-testid="unavailable-anchor-open-overview"
+                  onClick={() => {
+                    requestedAnchorRef.current = null;
+                    setUnavailableAnchor(null);
+                    setAnchorLaunchId(null);
+                    setMode('overview');
+                  }}
+                >
+                  {t('pj.mode.overview')}
+                </button>
+              </div>
             </div>
           </section>
         ) : !overview || !activeScope ? (
@@ -1250,6 +1596,7 @@ export function ProjectApp({
                 }}
                 onJumpStability={() => setMode('stability')}
                 onOpenCase={handleOpenCase}
+                activeCaseKey={activeCaseKey}
                 onOpenDiagnostic={(launch) => setInspectorTarget({ kind: 'diagnostic', launch })}
                 onOpenGap={(gap: ReportingGapInfo) => setInspectorTarget({ kind: 'gap', gap })}
                 focusedDiagnosticLaunch={
@@ -1288,8 +1635,13 @@ export function ProjectApp({
                 local={failuresLocal}
                 onLocalChange={setFailuresLocal}
                 onToggleSharedAttr={handleToggleSharedAttr}
-                onClearAnchor={() => setAnchorLaunchId(null)}
+                onClearAnchor={() => {
+                  requestedAnchorRef.current = null;
+                  setUnavailableAnchor(null);
+                  setAnchorLaunchId(null);
+                }}
                 onOpenCase={handleOpenCase}
+                activeCaseKey={activeCaseKey}
                 viewPrefs={viewPrefs}
                 crossLaunchSearchEnabled={crossLaunchSearchEnabled}
                 onOpenCrossLaunchSearch={crossLaunchSearchEnabled ? handleOpenCrossLaunchSearch : undefined}
@@ -1311,6 +1663,7 @@ export function ProjectApp({
                 groupBy={groupBy || analysis?.defaultGroupBy || '__SUITE__'}
                 shared={shared}
                 onOpenDiffCase={handleOpenDiffCase}
+                activeCaseKey={activeCaseKey}
               />
             )}
 
@@ -1333,6 +1686,7 @@ export function ProjectApp({
                 shared={shared}
                 onSelectAnchor={setAnchorLaunchId}
                 onOpenCaseById={handleOpenCaseById}
+                activeCaseKey={activeCaseKey}
                 onOpenDiagnostic={(launch) => setInspectorTarget({ kind: 'diagnostic', launch })}
                 onOpenGap={(gap) => setInspectorTarget({ kind: 'gap', gap })}
               />
@@ -1350,6 +1704,8 @@ export function ProjectApp({
                 if (inspectorTarget?.kind === 'case') void loadEvidence(inspectorTarget);
               }}
               onComparePair={handleComparePair}
+              navList={inspectorNavList}
+              onNavigateCase={handleNavigateCase}
             />
           </ErrorBoundary>
         )}

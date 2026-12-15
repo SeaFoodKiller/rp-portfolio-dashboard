@@ -337,18 +337,30 @@ export function fmtSignedDurationMs(ms: number | null | undefined): string {
   return `${sign}${Math.abs(sec).toFixed(1)}s`;
 }
 
-export function fmtShortDate(iso: string | null | undefined, localeFormat = 'en-GB'): string {
+export function fmtShortDate(
+  iso: string | null | undefined,
+  localeFormat = 'en-GB',
+  timeZone?: string,
+): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
   try {
-    return new Intl.DateTimeFormat(localeFormat, { day: 'numeric', month: 'short' }).format(d);
+    return new Intl.DateTimeFormat(localeFormat, {
+      day: 'numeric',
+      month: 'short',
+      ...(timeZone ? { timeZone } : {}),
+    }).format(d);
   } catch {
     return iso.slice(5, 10);
   }
 }
 
-export function fmtShortDateTime(iso: string | null | undefined, localeFormat = 'en-GB'): string {
+export function fmtShortDateTime(
+  iso: string | null | undefined,
+  localeFormat = 'en-GB',
+  timeZone?: string,
+): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -359,6 +371,7 @@ export function fmtShortDateTime(iso: string | null | undefined, localeFormat = 
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
+      ...(timeZone ? { timeZone } : {}),
     }).format(d);
   } catch {
     return iso.slice(0, 16).replace('T', ' ');
@@ -378,7 +391,7 @@ export function fmtCount(n: number): string {
   return formatInt(n);
 }
 
-/** Serialize non-sensitive analytical context into hash query params (FR-07). */
+/** Serialize non-sensitive analytical context into hash query params (FR-07 / Round 2 UX 3). */
 export function serializeContextParams(ctx: {
   scopeId: string;
   windowOpt: WindowOption;
@@ -387,6 +400,7 @@ export function serializeContextParams(ctx: {
   shared: SharedFilters;
   compareBaseId: number | null;
   compareCandId: number | null;
+  failuresDefect?: string[];
 }): Record<string, string> {
   const out: Record<string, string> = {};
   if (ctx.scopeId) out.scope = ctx.scopeId;
@@ -399,9 +413,122 @@ export function serializeContextParams(ctx: {
     for (const v of vals) attrPairs.push(`${k}=${v}`);
   }
   if (attrPairs.length > 0) out.f = attrPairs.join('|');
+  if (ctx.failuresDefect && ctx.failuresDefect.length > 0) {
+    out.defect = ctx.failuresDefect.join(',');
+  }
   if (ctx.compareBaseId) out.base = String(ctx.compareBaseId);
   if (ctx.compareCandId) out.cand = String(ctx.compareCandId);
   return out;
+}
+
+const DEFECT_PARAM_ALIASES: Record<string, string> = {
+  ti: 'TO_INVESTIGATE',
+  to_investigate: 'TO_INVESTIGATE',
+  pb: 'PRODUCT_BUG',
+  product_bug: 'PRODUCT_BUG',
+  ab: 'AUTOMATION_BUG',
+  automation_bug: 'AUTOMATION_BUG',
+  si: 'SYSTEM_ISSUE',
+  system_issue: 'SYSTEM_ISSUE',
+  nd: 'NO_DEFECT',
+  no_defect: 'NO_DEFECT',
+};
+
+/** Parses `defect` URL query parameter into canonical defect typeRef/locator keys (UX 3). */
+export function parseDefectParam(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  const out: string[] = [];
+  for (const token of raw.split(',')) {
+    const trimmed = token.trim();
+    if (!trimmed) continue;
+    const normalized = DEFECT_PARAM_ALIASES[trimmed.toLowerCase()] ?? trimmed;
+    if (!out.includes(normalized)) out.push(normalized);
+  }
+  return out;
+}
+
+/**
+ * Resolves symbolic defect typeRef keys (such as `TO_INVESTIGATE`) to concrete project subtype
+ * locators once `overview.defectSubtypes` is loaded, keeping the symbolic key as fallback if
+ * subtypes are absent.
+ */
+export function resolveDefectFiltersForOverview(
+  defectKeys: readonly string[],
+  defectSubtypes: Record<string, { locator: string; typeRef: string }> | null | undefined,
+): string[] {
+  if (defectKeys.length === 0) return [];
+  const subtypes = defectSubtypes ? Object.values(defectSubtypes) : [];
+  const out: string[] = [];
+  for (const key of defectKeys) {
+    const matchingLocators = subtypes.filter((s) => s.typeRef === key).map((s) => s.locator);
+    if (matchingLocators.length > 0) {
+      for (const loc of matchingLocators) {
+        if (!out.includes(loc)) out.push(loc);
+      }
+    } else if (!out.includes(key)) {
+      out.push(key);
+    }
+  }
+  return out;
+}
+
+export interface UnavailableAnchorInfo {
+  requestedId: number;
+  reason: 'not_found' | 'wrong_scope' | 'not_qualified';
+  actualScopeId?: string;
+  actualScopeLabel?: string;
+  launchStatus?: string;
+  diagnosticLaunch?: ProjectLaunchSummary;
+}
+
+/**
+ * Validates an explicitly requested `anchor` launch ID against the live overview and active scope.
+ * Never silently substitutes another run when an explicit target launch is unavailable (UX 3).
+ */
+export function validateRequestedAnchor(params: {
+  requestedAnchorId: number | null;
+  activeScopeId: string;
+  launches: readonly ProjectLaunchSummary[];
+  scopes: ReadonlyArray<{ id: string; label: string }>;
+}): { validLaunch: ProjectLaunchSummary | null; unavailable: UnavailableAnchorInfo | null } {
+  const { requestedAnchorId, activeScopeId, launches, scopes } = params;
+  if (requestedAnchorId === null) {
+    return { validLaunch: null, unavailable: null };
+  }
+  const inScopeQualified = launches.find(
+    (l) => l.launchId === requestedAnchorId && l.qualified && matchesScope(l, activeScopeId),
+  );
+  if (inScopeQualified) {
+    return { validLaunch: inScopeQualified, unavailable: null };
+  }
+  const anyHit = launches.find((l) => l.launchId === requestedAnchorId);
+  if (!anyHit) {
+    return {
+      validLaunch: null,
+      unavailable: { requestedId: requestedAnchorId, reason: 'not_found' },
+    };
+  }
+  if (!matchesScope(anyHit, activeScopeId)) {
+    const scopeLabel = scopes.find((s) => s.id === anyHit.scopeId)?.label ?? anyHit.scopeId;
+    return {
+      validLaunch: null,
+      unavailable: {
+        requestedId: requestedAnchorId,
+        reason: 'wrong_scope',
+        actualScopeId: anyHit.scopeId,
+        actualScopeLabel: scopeLabel,
+      },
+    };
+  }
+  return {
+    validLaunch: null,
+    unavailable: {
+      requestedId: requestedAnchorId,
+      reason: 'not_qualified',
+      launchStatus: anyHit.status,
+      diagnosticLaunch: anyHit,
+    },
+  };
 }
 
 export function parseSharedFromParams(params: URLSearchParams): SharedFilters {

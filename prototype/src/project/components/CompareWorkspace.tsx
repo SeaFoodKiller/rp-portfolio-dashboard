@@ -47,6 +47,7 @@ import {
   type SharedFilters,
 } from '../state';
 import { TablePagination } from './TablePagination';
+import type { CaseNavEntry } from './EvidenceInspector';
 
 export interface CompareWorkspaceProps {
   overview: ProjectOverviewDto;
@@ -61,7 +62,105 @@ export interface CompareWorkspaceProps {
   onRetry: () => void;
   groupBy: string;
   shared: SharedFilters;
-  onOpenDiffCase: (row: CompareDiffRow, baseLaunchId: number, candLaunchId: number) => void;
+  onOpenDiffCase: (
+    row: CompareDiffRow,
+    baseLaunchId: number,
+    candLaunchId: number,
+    navContext?: { navList: CaseNavEntry[]; rowDomId?: string },
+  ) => void;
+  activeCaseKey?: string | null;
+}
+
+export interface CompareExceptionCounts {
+  interrupted_outcome: number;
+  candidate_only: number;
+  baseline_only: number;
+  unobserved_incomplete: number;
+  missing_identity: number;
+  ambiguous: number;
+}
+
+export function computeCompareScopedStats(
+  compareDto: CompareDto | null,
+  shared: SharedFilters,
+  compareState: CompareLocalState,
+  groupBy: string,
+  tFn: typeof t = t,
+) {
+  const allRows = compareDto?.rows ?? [];
+  const scopedRows = allRows.filter((r) => matchesSharedFilters(r, shared));
+  const hiddenByShared = allRows.length - scopedRows.length;
+
+  const matrix: TransitionMatrix3x3 = {
+    PASSED: { PASSED: 0, FAILED: 0, SKIPPED: 0 },
+    FAILED: { PASSED: 0, FAILED: 0, SKIPPED: 0 },
+    SKIPPED: { PASSED: 0, FAILED: 0, SKIPPED: 0 },
+  };
+  let scopedUniqueMatched = 0;
+  const exc: CompareExceptionCounts = {
+    interrupted_outcome: 0,
+    candidate_only: 0,
+    baseline_only: 0,
+    unobserved_incomplete: 0,
+    missing_identity: 0,
+    ambiguous: 0,
+  };
+  let changesCount = 0;
+  let unchangedCount = 0;
+
+  for (const r of scopedRows) {
+    if (r.isUniqueMatch && r.transitionKey) {
+      scopedUniqueMatched += 1;
+      const [bSt, cSt] = r.transitionKey.split('->') as [
+        'PASSED' | 'FAILED' | 'SKIPPED',
+        'PASSED' | 'FAILED' | 'SKIPPED',
+      ];
+      if (matrix[bSt]?.[cSt] !== undefined) matrix[bSt][cSt] += 1;
+    } else if (r.category in exc) {
+      exc[r.category as keyof CompareExceptionCounts] += 1;
+    }
+    if (r.category === 'unchanged_passed' || r.category === 'unchanged_skipped') unchangedCount += 1;
+    else changesCount += 1;
+  }
+
+  const hasMatrixOrExc = Boolean(compareState.matrixCell || compareState.exceptionFilter);
+  const visibleRows = scopedRows.filter((r) => {
+    if (compareState.matrixCell) return r.isUniqueMatch && r.transitionKey === compareState.matrixCell;
+    if (compareState.exceptionFilter) return !r.isUniqueMatch && r.category === compareState.exceptionFilter;
+    if (compareState.viewFilter === 'changes') {
+      return r.category !== 'unchanged_passed' && r.category !== 'unchanged_skipped';
+    }
+    if (compareState.viewFilter === 'unchanged') {
+      return r.category === 'unchanged_passed' || r.category === 'unchanged_skipped';
+    }
+    return true;
+  });
+
+  const grouped = new Map<string, CompareDiffRow[]>();
+  for (const r of visibleRows) {
+    const gKey =
+      compareState.diffGroupBy === 'attribute'
+        ? groupBy === '__SUITE__'
+          ? r.suitePath || tFn('pj.unattributed')
+          : r.attributes[groupBy]?.[0] || tFn('pj.unattributed')
+        : formatCompareCategory(r.category, r.categoryLabel, tFn);
+    const arr = grouped.get(gKey) ?? [];
+    arr.push(r);
+    grouped.set(gKey, arr);
+  }
+
+  return {
+    scopedRows,
+    hiddenByShared,
+    matrix,
+    scopedUniqueMatched,
+    exc,
+    changesCount,
+    unchangedCount,
+    hasMatrixOrExc,
+    visibleRows,
+    grouped,
+  };
 }
 
 export function CompareWorkspace(props: CompareWorkspaceProps) {
@@ -79,6 +178,7 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
     groupBy,
     shared,
     onOpenDiffCase,
+    activeCaseKey = null,
   } = props;
 
   const { locale } = useI18n();
@@ -165,78 +265,10 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
   };
 
   // Apply shared metadata filters to Compare rows, recomputing 3x3 matrix & exception counts so matrix & table reconcile 100%!
-  const scopedStats = useMemo(() => {
-    const allRows = compareDto?.rows ?? [];
-    const scopedRows = allRows.filter((r) => matchesSharedFilters(r, shared));
-    const hiddenByShared = allRows.length - scopedRows.length;
-
-    const matrix: TransitionMatrix3x3 = {
-      PASSED: { PASSED: 0, FAILED: 0, SKIPPED: 0 },
-      FAILED: { PASSED: 0, FAILED: 0, SKIPPED: 0 },
-      SKIPPED: { PASSED: 0, FAILED: 0, SKIPPED: 0 },
-    };
-    let scopedUniqueMatched = 0;
-    const exc = {
-      candidate_only: 0,
-      baseline_only: 0,
-      unobserved_incomplete: 0,
-      missing_identity: 0,
-      ambiguous: 0,
-    };
-    let changesCount = 0;
-    let unchangedCount = 0;
-
-    for (const r of scopedRows) {
-      if (r.isUniqueMatch && r.transitionKey) {
-        scopedUniqueMatched += 1;
-        const [bSt, cSt] = r.transitionKey.split('->') as ['PASSED' | 'FAILED' | 'SKIPPED', 'PASSED' | 'FAILED' | 'SKIPPED'];
-        if (matrix[bSt]?.[cSt] !== undefined) matrix[bSt][cSt] += 1;
-      } else if (r.category in exc) {
-        exc[r.category as keyof typeof exc] += 1;
-      }
-      if (r.category === 'unchanged_passed' || r.category === 'unchanged_skipped') unchangedCount += 1;
-      else changesCount += 1;
-    }
-
-    const hasMatrixOrExc = Boolean(compareState.matrixCell || compareState.exceptionFilter);
-    const visibleRows = scopedRows.filter((r) => {
-      if (compareState.matrixCell) return r.isUniqueMatch && r.transitionKey === compareState.matrixCell;
-      if (compareState.exceptionFilter) return !r.isUniqueMatch && r.category === compareState.exceptionFilter;
-      if (compareState.viewFilter === 'changes') {
-        return r.category !== 'unchanged_passed' && r.category !== 'unchanged_skipped';
-      }
-      if (compareState.viewFilter === 'unchanged') {
-        return r.category === 'unchanged_passed' || r.category === 'unchanged_skipped';
-      }
-      return true;
-    });
-
-    const grouped = new Map<string, CompareDiffRow[]>();
-    for (const r of visibleRows) {
-      const gKey =
-        compareState.diffGroupBy === 'attribute'
-          ? groupBy === '__SUITE__'
-            ? r.suitePath || t('pj.unattributed')
-            : r.attributes[groupBy]?.[0] || t('pj.unattributed')
-          : formatCompareCategory(r.category, r.categoryLabel, t);
-      const arr = grouped.get(gKey) ?? [];
-      arr.push(r);
-      grouped.set(gKey, arr);
-    }
-
-    return {
-      scopedRows,
-      hiddenByShared,
-      matrix,
-      scopedUniqueMatched,
-      exc,
-      changesCount,
-      unchangedCount,
-      hasMatrixOrExc,
-      visibleRows,
-      grouped,
-    };
-  }, [compareDto, shared, compareState, groupBy, locale]);
+  const scopedStats = useMemo(
+    () => computeCompareScopedStats(compareDto, shared, compareState, groupBy, t),
+    [compareDto, shared, compareState, groupBy, locale],
+  );
 
   const [diffPage, setDiffPage] = useState(1);
   const [diffPageSize, setDiffPageSize] = useState<PageSizeOption>(50);
@@ -263,8 +295,41 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
         pageGroups.push({ gName: entry.gName, groupTotal: entry.groupTotal, rows: [entry.row] });
       }
     }
-    return { ...slice, pageGroups };
+    return { ...slice, flat, pageGroups };
   }, [scopedStats.grouped, diffPage, diffPageSize]);
+
+  const diffNavList = useMemo<CaseNavEntry[]>(() => {
+    if (!compareDto) return [];
+    const baseId = compareDto.baseline.launchId;
+    const candId = compareDto.candidate.launchId;
+    const out: CaseNavEntry[] = [];
+    for (const { row } of pagedDiff.flat) {
+      const inspectItem = row.candItems[0] ?? row.baseItems[0];
+      if (!inspectItem) continue;
+      const inspectLaunch = row.candItems.length > 0 ? candId : baseId;
+      out.push({
+        launchId: inspectLaunch,
+        itemId: inspectItem.itemId,
+        baselineId: inspectLaunch === candId ? baseId : null,
+        rowDomId: `pj-case-row-cp-${inspectLaunch}-${inspectItem.itemId}`,
+        label: row.displayName,
+      });
+    }
+    return out;
+  }, [compareDto, pagedDiff.flat]);
+
+  useEffect(() => {
+    if (!activeCaseKey || !compareDto) return;
+    const idx = pagedDiff.flat.findIndex(({ row }) => {
+      const it = row.candItems[0] ?? row.baseItems[0];
+      if (!it) return false;
+      const lid = row.candItems.length > 0 ? compareDto.candidate.launchId : compareDto.baseline.launchId;
+      return `${lid}:${it.itemId}` === activeCaseKey;
+    });
+    if (idx < 0) return;
+    const targetPage = Math.floor(idx / diffPageSize) + 1;
+    if (targetPage !== diffPage) setDiffPage(targetPage);
+  }, [activeCaseKey, compareDto, pagedDiff.flat, diffPageSize, diffPage]);
 
   // FR-04: Detect when manually selected Baseline/Candidate scope differs from active Context Ribbon scope.
   const comparisonScopeMismatch = useMemo(() => {
@@ -386,7 +451,7 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
   };
 
   const renderExcRow = (
-    catKey: 'candidate_only' | 'baseline_only' | 'unobserved_incomplete' | 'missing_identity' | 'ambiguous',
+    catKey: keyof CompareExceptionCounts,
     markCls: string,
     label: string,
     count: number,
@@ -396,6 +461,7 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
       <button
         type="button"
         className={`pj-exc-row${count === 0 && !active ? ' zero' : ''}`}
+        data-exc-category={catKey}
         aria-pressed={active}
         disabled={count === 0 && !active}
         onClick={() =>
@@ -740,6 +806,17 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
                 </div>
 
                 <div className="pj-exc-list">
+                  {((compareDto.confidence.interruptedOutcomeCount ?? 0) > 0 ||
+                    scopedStats.exc.interrupted_outcome > 0 ||
+                    compareDto.eligibility.isIncompleteCandidate ||
+                    compareDto.eligibility.isIncompleteBaseline ||
+                    compareState.exceptionFilter === 'interrupted_outcome') &&
+                    renderExcRow(
+                      'interrupted_outcome',
+                      'interrupted',
+                      t('pj.cp.exc.interrupted_outcome'),
+                      scopedStats.exc.interrupted_outcome,
+                    )}
                   {renderExcRow('candidate_only', 'counted', t('pj.cp.exc.candidate_only'), scopedStats.exc.candidate_only)}
                   {compareDto.eligibility.isIncompleteCandidate
                     ? renderExcRow(
@@ -861,16 +938,31 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
                           const candMissingLbl =
                             r.category === 'unobserved_incomplete' ? t('pj.cp.notObserved') : t('pj.cp.absent');
 
+                          const inspectItem = r.candItems[0] ?? r.baseItems[0];
+                          const inspectLaunch = r.candItems.length > 0 ? compareDto.candidate.launchId : compareDto.baseline.launchId;
+                          const rowDomId = inspectItem ? `pj-case-row-cp-${inspectLaunch}-${inspectItem.itemId}` : undefined;
+                          const isInspecting = Boolean(inspectItem && activeCaseKey === `${inspectLaunch}:${inspectItem.itemId}`);
+
                           return (
                             <tr
                               key={r.rowId}
-                              className="clickable"
+                              className={`clickable${isInspecting ? ' is-inspecting' : ''}`}
+                              id={rowDomId}
+                              data-case-row-key={inspectItem ? `${inspectLaunch}:${inspectItem.itemId}` : undefined}
                               tabIndex={0}
-                              onClick={() => onOpenDiffCase(r, compareDto.baseline.launchId, compareDto.candidate.launchId)}
+                              onClick={() =>
+                                onOpenDiffCase(r, compareDto.baseline.launchId, compareDto.candidate.launchId, {
+                                  navList: diffNavList,
+                                  rowDomId,
+                                })
+                              }
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter' || e.key === ' ') {
                                   e.preventDefault();
-                                  onOpenDiffCase(r, compareDto.baseline.launchId, compareDto.candidate.launchId);
+                                  onOpenDiffCase(r, compareDto.baseline.launchId, compareDto.candidate.launchId, {
+                                    navList: diffNavList,
+                                    rowDomId,
+                                  });
                                 }
                               }}
                             >
@@ -889,6 +981,9 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
                                   )}
                                   {r.category === 'candidate_only' && (
                                     <span className="pj-pill candidate_only">{t('pj.lc.candidate_only')}</span>
+                                  )}
+                                  {r.category === 'interrupted_outcome' && (
+                                    <span className="pj-pill interrupted">{t('pj.cp.badgeInterrupted')}</span>
                                   )}
                                   {r.category === 'unobserved_incomplete' && (
                                     <span className="pj-pill unobserved">{t('pj.cp.notObserved')}</span>

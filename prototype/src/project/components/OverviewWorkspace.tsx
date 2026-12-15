@@ -39,7 +39,9 @@ import {
   type ViewPreferences,
   type WindowOption,
 } from '../state';
+import { buildDiagnosticTrack } from '../diagnosticTrack';
 import { TablePagination } from './TablePagination';
+import type { CaseNavEntry } from './EvidenceInspector';
 
 export interface OverviewWorkspaceProps {
   overview: ProjectOverviewDto;
@@ -72,7 +74,13 @@ export interface OverviewWorkspaceProps {
   onComparePair: (baseId: number, candId: number) => void;
   onJumpFailures: (useCurrent: boolean) => void;
   onJumpStability: () => void;
-  onOpenCase: (item: EnrichedLeafItem, launchId: number) => void;
+  onOpenCase: (
+    item: EnrichedLeafItem,
+    launchId: number,
+    specificItemId?: number,
+    navContext?: { navList: CaseNavEntry[]; rowDomId?: string },
+  ) => void;
+  activeCaseKey?: string | null;
   onOpenDiagnostic: (launch: ProjectLaunchSummary) => void;
   onOpenGap: (gap: ReportingGapInfo) => void;
   focusedDiagnosticLaunch?: ProjectLaunchSummary | null;
@@ -128,6 +136,7 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
     onJumpFailures,
     onJumpStability,
     onOpenCase,
+    activeCaseKey = null,
     onOpenDiagnostic,
     onOpenGap,
     focusedDiagnosticLaunch,
@@ -194,6 +203,7 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
   } | null>(null);
   const [hoveredSlotIdx, setHoveredSlotIdx] = useState<number | null>(null);
   const [hoveredDiagKey, setHoveredDiagKey] = useState<string | null>(null);
+  const [expandedGapGroupKey, setExpandedGapGroupKey] = useState<string | null>(null);
   const [dragStartIdx, setDragStartIdx] = useState<number | null>(null);
   const [dragEndIdx, setDragEndIdx] = useState<number | null>(null);
   const svgWrapRef = useRef<HTMLDivElement>(null);
@@ -203,6 +213,7 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
     setHoverTip(null);
     setHoveredSlotIdx(null);
     setHoveredDiagKey(null);
+    setExpandedGapGroupKey(null);
   }, [overview.project, scope.id, windowOpt, brushRange?.[0], brushRange?.[1]]);
 
   const isHistoricalAnchor = Boolean(anchorRun && currentRun && anchorRun.launchId !== currentRun.launchId);
@@ -404,7 +415,7 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
 
   // ---- Adaptive Timeline geometry calculation (ST-01: clean for 0, 1, 2, 10-30, and 100-400 runs) ----
   const W = 1120;
-  const H = 208;
+  const H = 176;
   const padL = 48;
   const padR = 60;
   const padT = 24;
@@ -532,72 +543,34 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
     if (firstActive !== -1) activeSlotRange = { firstActive, lastActive };
   }
 
-  // Diagnostic track markers with non-overlapping collision spacing
+  // Diagnostic track model: chronological rail dots + consecutive missing-date grouping (Defect 3: F1/J1)
   const xForTs = (ts: number) => {
     if (nSlots === 0) return padL + plotW * 0.5;
     let bestIdx = 0;
     for (let i = 0; i < timelineSlots.length; i += 1) {
       if (timelineSlots[i].ts <= ts) bestIdx = i;
     }
+    if (timelineSlots[bestIdx]?.ts === ts) return xAt(bestIdx);
     return bestIdx < timelineSlots.length - 1 ? (xAt(bestIdx) + xAt(bestIdx + 1)) / 2 : xAt(bestIdx);
   };
 
-  const diagMarkers: Array<{
-    key: string;
-    trueX: number;
-    cx: number;
-    pw: number;
-    kind: 'gap' | 'interrupted' | 'adhoc' | 'debug' | 'excluded';
-    label: string;
-    onClick: () => void;
-  }> = [];
-
-  for (const g of slicedGaps) {
-    const gx = xForTs(Date.parse(g.expectedAt) || 0);
-    const lbl = `${t('pj.tl.gapShort')} · ${fmtShortDate(g.date, dateFmt)}`;
-    diagMarkers.push({
-      key: g.gapId,
-      trueX: gx,
-      cx: gx,
-      pw: Math.max(108, lbl.length * 7 + 22),
-      kind: 'gap',
-      label: lbl,
-      onClick: () => onOpenGap(g),
-    });
-  }
-  for (const d of slicedDiagnostics) {
-    const dx = xForTs(Date.parse(d.endTime ?? d.startTime) || 0);
-    const kind = d.diagnosticKind ?? 'excluded';
-    const lbl =
-      kind === 'interrupted'
-        ? `${t('pj.diag.interrupted')} #${d.launchId} (${d.counts.total})`
-        : kind === 'debug'
-          ? `${t('pj.diag.debug')} #${d.launchId}`
-          : `${t('pj.diag.adhoc')} #${d.launchId}`;
-    diagMarkers.push({
-      key: `diag:${d.launchId}`,
-      trueX: dx,
-      cx: dx,
-      pw: Math.max(kind === 'interrupted' ? 168 : 116, lbl.length * 7 + 20),
-      kind,
-      label: lbl,
-      onClick: () => onOpenDiagnostic(d),
-    });
-  }
-  diagMarkers.sort((a, b) => a.trueX - b.trueX);
-  for (const m of diagMarkers) m.cx = Math.max(padL + m.pw / 2, Math.min(W - padR - m.pw / 2, m.trueX));
-  for (let i = diagMarkers.length - 2; i >= 0; i -= 1) {
-    const cur = diagMarkers[i];
-    const nxt = diagMarkers[i + 1];
-    const maxR = nxt.cx - nxt.pw / 2 - 12;
-    if (cur.cx + cur.pw / 2 > maxR) cur.cx = Math.max(padL + cur.pw / 2, maxR - cur.pw / 2);
-  }
-  for (let i = 1; i < diagMarkers.length; i += 1) {
-    const prev = diagMarkers[i - 1];
-    const cur = diagMarkers[i];
-    const minL = prev.cx + prev.pw / 2 + 12;
-    if (cur.cx - cur.pw / 2 < minL) cur.cx = Math.min(W - padR - cur.pw / 2, minL + cur.pw / 2);
-  }
+  const diagTrack = buildDiagnosticTrack({
+    gaps: slicedGaps,
+    diagnostics: slicedDiagnostics,
+    xForTs,
+  });
+  const activeDiagKey =
+    hoveredDiagKey ?? (focusedDiagnosticLaunch ? `diag:${focusedDiagnosticLaunch.launchId}` : null);
+  const expandedGapGroup =
+    expandedGapGroupKey
+      ? diagTrack.items.find(
+          (item): item is Extract<(typeof diagTrack.items)[number], { kind: 'gap-group' }> =>
+            item.kind === 'gap-group' && item.key === expandedGapGroupKey,
+        ) ?? null
+      : null;
+  const slotStep = nSlots > 1 ? (plotW - innerPadX * 2) / (nSlots - 1) : plotW;
+  const gapBandW = Math.min(32, Math.max(10, slotStep * 0.72));
+  const showGapBandText = slotStep >= 36;
 
   // Brush overlay box
   let brushBox: { x: number; w: number } | null = null;
@@ -907,7 +880,7 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
               </strong>
               {interruptedInWin.length > 0 ? (
                 <span className="pj-sig-unit num">
-                  #{interruptedInWin[0].launchId} ({fmtCount(interruptedInWin[0].counts.total)} {t('pj.ov.ranUnit')})
+                  #{interruptedInWin[interruptedInWin.length - 1].launchId} ({fmtCount(interruptedInWin[interruptedInWin.length - 1].counts.total)} {t('pj.ov.ranUnit')})
                 </span>
               ) : (
                 <span className="pj-sig-unit">{t('pj.ov.allCompleted')}</span>
@@ -933,9 +906,9 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
             <button
               type="button"
               className="pj-sig-action"
-              onClick={() => onOpenDiagnostic(interruptedInWin[0])}
+              onClick={() => onOpenDiagnostic(interruptedInWin[interruptedInWin.length - 1])}
             >
-              <span>{t('pj.ov.inspectInterrupted', { id: interruptedInWin[0].launchId })}</span>
+              <span>{t('pj.ov.inspectInterrupted', { id: interruptedInWin[interruptedInWin.length - 1].launchId })}</span>
             </button>
           ) : (
             <button type="button" className="pj-sig-action" onClick={onJumpStability}>
@@ -1277,17 +1250,19 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
                   return (
                     <g key={sl.gap.gapId} pointerEvents="none" opacity={gapMuted ? 0.28 : 1}>
                       <rect
-                        x={xAt(i) - 16}
+                        x={xAt(i) - gapBandW / 2}
                         y={padT}
-                        width={32}
+                        width={gapBandW}
                         height={upperB - padT}
                         fill="var(--attention-bg)"
                         opacity="0.65"
                         rx="3"
                       />
-                      <text x={xAt(i)} y={padT + 13} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--attention)">
-                        {t('pj.tl.gapBand')}
-                      </text>
+                      {showGapBandText && (
+                        <text x={xAt(i)} y={padT + 13} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--attention)">
+                          {t('pj.tl.gapBand')}
+                        </text>
+                      )}
                     </g>
                   );
                 })}
@@ -1593,116 +1568,212 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
                   );
                 })}
 
-                {/* Diagnostic Firewall Track (PL-07 / VC-05: clean chronological dots + orthogonal active L-connector, zero diagonal wire tangle) */}
+                {/* Diagnostic Firewall Track rail (chronological dots aligned to timeline; chips render below in a wrapping HTML tray to guarantee zero overlap/clipping) */}
                 <line x1={padL} y1={158} x2={W - padR} y2={158} stroke="var(--line-2)" strokeWidth="1" strokeDasharray="4 3" />
-                <text x={padL} y={170} fontSize="9.5" fontWeight="600" letterSpacing="0.03em" fill="var(--ink-3)">
+                <text x={padL} y={171} fontSize="9.5" fontWeight="600" letterSpacing="0.03em" fill="var(--ink-3)">
                   {t('pj.tl.diagFirewall')}
                 </text>
 
-                {diagMarkers.length > 0 ? (
+                {diagTrack.items.map((item) => {
+                  if (item.kind !== 'gap-group') return null;
+                  const isActiveGroup =
+                    activeDiagKey === item.key ||
+                    expandedGapGroupKey === item.key ||
+                    (activeDiagKey !== null && item.dotKeys.includes(activeDiagKey));
+                  if (!isActiveGroup) return null;
+                  return (
+                    <line
+                      key={`${item.key}:span`}
+                      x1={item.minX}
+                      y1={158}
+                      x2={item.maxX}
+                      y2={158}
+                      stroke="var(--attention)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      opacity="0.55"
+                      pointerEvents="none"
+                    />
+                  );
+                })}
+
+                {diagTrack.anchorDots.map((dot) => {
+                  const stroke =
+                    dot.kind === 'interrupted'
+                      ? 'var(--critical)'
+                      : dot.kind === 'gap'
+                        ? 'var(--attention)'
+                        : 'var(--ink-3)';
+                  const isActive =
+                    activeDiagKey === dot.key ||
+                    activeDiagKey === dot.groupKey ||
+                    expandedGapGroupKey === dot.groupKey;
+                  return (
+                    <g key={`${dot.key}:dot`} pointerEvents="none">
+                      <line
+                        x1={dot.trueX}
+                        y1={isActive ? 152 : 155}
+                        x2={dot.trueX}
+                        y2={isActive ? 166 : 161}
+                        stroke={stroke}
+                        strokeWidth={isActive ? '1.8' : '1.1'}
+                        opacity={isActive ? 1 : 0.65}
+                      />
+                      <circle
+                        cx={dot.trueX}
+                        cy={158}
+                        r={isActive ? 4.2 : 2.8}
+                        fill={stroke}
+                        stroke={isActive ? 'var(--surface)' : 'none'}
+                        strokeWidth={isActive ? 1.5 : 0}
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* Non-overlapping Diagnostic Firewall interactive chip tray (Defect 3: F1/J1) */}
+              <div
+                className="pj-diag-tray"
+                data-testid="diag-track-tray"
+                role="region"
+                aria-label={t('pj.tl.diagTrayAria')}
+              >
+                {diagTrack.items.length > 0 ? (
                   <>
-                    {/* Chronological timeline anchor dots on firewall line */}
-                    {diagMarkers.map((m) => {
-                      const stroke =
-                        m.kind === 'interrupted'
-                          ? 'var(--critical)'
-                          : m.kind === 'gap'
-                            ? 'var(--attention)'
-                            : 'var(--ink-3)';
-                      const activeKey =
-                        hoveredDiagKey ?? (focusedDiagnosticLaunch ? `diag:${focusedDiagnosticLaunch.launchId}` : null);
-                      const isActive = activeKey === m.key;
-                      return (
-                        <g key={`${m.key}:dot`} pointerEvents="none">
-                          {isActive && (
-                            <path
-                              d={`M ${m.trueX.toFixed(1)},158 V 167 H ${m.cx.toFixed(1)} V 177`}
-                              fill="none"
-                              stroke={stroke}
-                              strokeWidth="1.4"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          )}
-                          <line
-                            x1={m.trueX}
-                            y1={155}
-                            x2={m.trueX}
-                            y2={161}
-                            stroke={stroke}
-                            strokeWidth={isActive ? '1.6' : '1.1'}
-                            opacity={isActive ? 1 : 0.6}
-                          />
-                          <circle
-                            cx={m.trueX}
-                            cy={158}
-                            r={isActive ? 4 : 2.8}
-                            fill={stroke}
-                            stroke={isActive ? 'var(--surface)' : 'none'}
-                            strokeWidth={isActive ? 1.5 : 0}
-                          />
-                        </g>
-                      );
-                    })}
-                    {/* Interactive horizontal pill row */}
-                    {diagMarkers.map((m) => {
-                      const fill =
-                        m.kind === 'interrupted'
-                          ? 'url(#pj-pat-rose)'
-                          : m.kind === 'gap'
-                            ? 'var(--attention-bg)'
-                            : 'url(#pj-pat-gray)';
-                      const stroke =
-                        m.kind === 'interrupted'
-                          ? 'var(--critical)'
-                          : m.kind === 'gap'
-                            ? 'var(--attention)'
-                            : 'var(--ink-3)';
-                      const activeKey =
-                        hoveredDiagKey ?? (focusedDiagnosticLaunch ? `diag:${focusedDiagnosticLaunch.launchId}` : null);
-                      const isActive = activeKey === m.key;
-                      return (
-                        <g
-                          key={m.key}
-                          className="pj-tl-hit"
-                          role="button"
-                          tabIndex={0}
-                          aria-label={m.label}
-                          onMouseEnter={() => setHoveredDiagKey(m.key)}
-                          onMouseLeave={() => setHoveredDiagKey((prev) => (prev === m.key ? null : prev))}
-                          onFocus={() => setHoveredDiagKey(m.key)}
-                          onBlur={() => setHoveredDiagKey((prev) => (prev === m.key ? null : prev))}
-                          onClick={m.onClick}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              m.onClick();
-                            }
-                          }}
+                    <div className="pj-diag-chips">
+                      {diagTrack.items.map((item) => {
+                        if (item.kind === 'gap-group') {
+                          const fromLbl = fmtShortDate(item.startDate, dateFmt);
+                          const toLbl = fmtShortDate(item.endDate, dateFmt);
+                          const isExpanded = expandedGapGroupKey === item.key;
+                          const isActive = activeDiagKey === item.key || isExpanded;
+                          return (
+                            <button
+                              key={item.key}
+                              type="button"
+                              className={`pj-diag-chip gap gap-group${isActive ? ' is-active' : ''}`}
+                              data-testid="diag-gap-group-chip"
+                              aria-expanded={isExpanded}
+                              aria-label={t('pj.tl.gapGroupExpandAria', {
+                                count: item.gaps.length,
+                                from: fromLbl,
+                                to: toLbl,
+                              })}
+                              onMouseEnter={() => setHoveredDiagKey(item.key)}
+                              onMouseLeave={() => setHoveredDiagKey((prev) => (prev === item.key ? null : prev))}
+                              onFocus={() => setHoveredDiagKey(item.key)}
+                              onBlur={() => setHoveredDiagKey((prev) => (prev === item.key ? null : prev))}
+                              onClick={() =>
+                                setExpandedGapGroupKey((prev) => (prev === item.key ? null : item.key))
+                              }
+                            >
+                              <i className="pj-diag-dot gap" aria-hidden="true" />
+                              <span>
+                                {t('pj.tl.gapGroupLabel', {
+                                  from: fromLbl,
+                                  to: toLbl,
+                                  count: item.gaps.length,
+                                })}
+                              </span>
+                              <Icon
+                                name="chevron"
+                                size={11}
+                                className={isExpanded ? 'pj-diag-chev is-open' : 'pj-diag-chev'}
+                              />
+                            </button>
+                          );
+                        }
+
+                        if (item.kind === 'gap') {
+                          const lbl = `${t('pj.tl.gapShort')} · ${fmtShortDate(item.gap.date, dateFmt)}`;
+                          const isActive = activeDiagKey === item.key;
+                          return (
+                            <button
+                              key={item.key}
+                              type="button"
+                              className={`pj-diag-chip gap${isActive ? ' is-active' : ''}`}
+                              data-diag-key={item.key}
+                              onMouseEnter={() => setHoveredDiagKey(item.key)}
+                              onMouseLeave={() => setHoveredDiagKey((prev) => (prev === item.key ? null : prev))}
+                              onFocus={() => setHoveredDiagKey(item.key)}
+                              onBlur={() => setHoveredDiagKey((prev) => (prev === item.key ? null : prev))}
+                              onClick={() => onOpenGap(item.gap)}
+                            >
+                              <i className="pj-diag-dot gap" aria-hidden="true" />
+                              <span>{lbl}</span>
+                            </button>
+                          );
+                        }
+
+                        const d = item.launch;
+                        const lbl =
+                          item.diagKind === 'interrupted'
+                            ? `${t('pj.diag.interrupted')} #${d.launchId} (${fmtCount(d.counts.total)})`
+                            : item.diagKind === 'debug'
+                              ? `${t('pj.diag.debug')} #${d.launchId}`
+                              : `${t('pj.diag.adhoc')} #${d.launchId}`;
+                        const isActive = activeDiagKey === item.key;
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            className={`pj-diag-chip ${item.diagKind}${isActive ? ' is-active' : ''}`}
+                            data-diag-key={item.key}
+                            onMouseEnter={() => setHoveredDiagKey(item.key)}
+                            onMouseLeave={() => setHoveredDiagKey((prev) => (prev === item.key ? null : prev))}
+                            onFocus={() => setHoveredDiagKey(item.key)}
+                            onBlur={() => setHoveredDiagKey((prev) => (prev === item.key ? null : prev))}
+                            onClick={() => onOpenDiagnostic(d)}
+                          >
+                            <i className={`pj-diag-dot ${item.diagKind}`} aria-hidden="true" />
+                            <span>{lbl}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {expandedGapGroup && (
+                      <div
+                        className="pj-diag-group-panel"
+                        data-testid="diag-gap-group-panel"
+                        role="group"
+                        aria-label={t('pj.tl.gapGroupListAria', {
+                          from: fmtShortDate(expandedGapGroup.startDate, dateFmt),
+                          to: fmtShortDate(expandedGapGroup.endDate, dateFmt),
+                        })}
+                      >
+                        <div className="pj-diag-group-dates">
+                          {expandedGapGroup.gaps.map((g) => (
+                            <button
+                              key={g.gapId}
+                              type="button"
+                              className={`pj-diag-date-btn${activeDiagKey === g.gapId ? ' is-active' : ''}`}
+                              data-gap-date={g.date}
+                              onMouseEnter={() => setHoveredDiagKey(g.gapId)}
+                              onMouseLeave={() => setHoveredDiagKey((prev) => (prev === g.gapId ? null : prev))}
+                              onFocus={() => setHoveredDiagKey(g.gapId)}
+                              onBlur={() => setHoveredDiagKey((prev) => (prev === g.gapId ? null : prev))}
+                              onClick={() => onOpenGap(g)}
+                            >
+                              {t('pj.tl.gapShort')} · {fmtShortDate(g.date, dateFmt)}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          className="text-button pj-diag-group-close"
+                          onClick={() => setExpandedGapGroupKey(null)}
                         >
-                          <rect
-                            x={m.cx - m.pw / 2}
-                            y={177}
-                            width={m.pw}
-                            height={22}
-                            rx="5"
-                            fill={fill}
-                            stroke={stroke}
-                            strokeWidth={isActive ? 1.6 : 1}
-                          />
-                          <text x={m.cx} y={191.5} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--ink)">
-                            {m.label}
-                          </text>
-                        </g>
-                      );
-                    })}
+                          {t('cx.closeBtn')}
+                        </button>
+                      </div>
+                    )}
                   </>
                 ) : (
-                  <text x={padL} y={191} fontSize="11" fill="var(--ink-3)">
-                    {t('pj.tl.noDiagnostics')}
-                  </text>
+                  <p className="pj-diag-empty">{t('pj.tl.noDiagnostics')}</p>
                 )}
-              </svg>
+              </div>
 
               {hoverTip && (
                 <div
@@ -2324,18 +2395,36 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
                   <div key={i} className="pj-skel pj-skel-row" />
                 ))}
               </div>
-            ) : activeFeedList.length > 0 ? (
-              activeFeedList.slice(0, 40).map((it) => (
+            ) : activeFeedList.length > 0 ? (() => {
+              const shownFeed = activeFeedList.slice(0, 40);
+              const feedNavList: CaseNavEntry[] = anchorRun
+                ? shownFeed.map((row) => ({
+                    launchId: anchorRun.launchId,
+                    itemId: row.itemId,
+                    baselineId: analysis?.baseline?.launchId ?? null,
+                    rowDomId: `pj-case-row-ov-${anchorRun.launchId}-${row.itemId}`,
+                    label: row.displayName,
+                  }))
+                : [];
+              return shownFeed.map((it) => {
+                const rowDomId = anchorRun ? `pj-case-row-ov-${anchorRun.launchId}-${it.itemId}` : undefined;
+                const isInspecting = Boolean(anchorRun && activeCaseKey === `${anchorRun.launchId}:${it.itemId}`);
+                return (
                 <article
                   key={it.itemId}
-                  className="pj-feed-item"
+                  id={rowDomId}
+                  data-case-row-key={anchorRun ? `${anchorRun.launchId}:${it.itemId}` : undefined}
+                  className={`pj-feed-item${isInspecting ? ' is-inspecting' : ''}`}
                   role="button"
                   tabIndex={0}
-                  onClick={() => anchorRun && onOpenCase(it, anchorRun.launchId)}
+                  onClick={() =>
+                    anchorRun &&
+                    onOpenCase(it, anchorRun.launchId, undefined, { navList: feedNavList, rowDomId })
+                  }
                   onKeyDown={(e) => {
                     if ((e.key === 'Enter' || e.key === ' ') && anchorRun) {
                       e.preventDefault();
-                      onOpenCase(it, anchorRun.launchId);
+                      onOpenCase(it, anchorRun.launchId, undefined, { navList: feedNavList, rowDomId });
                     }
                   }}
                 >
@@ -2370,8 +2459,9 @@ export function OverviewWorkspace(props: OverviewWorkspaceProps) {
                       )}
                   </div>
                 </article>
-              ))
-            ) : (
+                );
+              });
+            })() : (
               <div style={{ padding: 20, color: 'var(--ink-2)', fontSize: 12 }} data-testid="feed-empty-state">
                 {hasBaseline && allFeedBucketsEmpty && anchorRun && analysis?.baseline
                   ? t('pj.feed.allBucketsEmpty', {
