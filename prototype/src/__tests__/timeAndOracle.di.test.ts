@@ -1,6 +1,5 @@
 /**
- * Quality Intelligence Suite 0.6.2 Branch — Independent Timezone/DST Oracle, Trilingual Craft Parity,
- * and Production Zero-Hardcoded-Sample-ID / R6-Exclusion Integrity Tests.
+ * Quality Intelligence Suite 0.6.2 Branch — Independent Timezone/DST Oracle & Trilingual Craft Parity Tests.
  *
  * Covers:
  * - CQ-T-040 (BL062-D2, CQ-DI-03, FX-11): UTC, Asia/Shanghai, Asia/Kolkata, America/New_York,
@@ -8,13 +7,10 @@
  *   hour (2026-11-01), event-vs-launch-time separation, and verbatim display === clipboard copy.
  * - CQ-T-045 (CQ-SH-02, CQ-PA-05, FX-15): Complete en / zh-CN / zh-TW coverage and placeholder parity
  *   for all Portfolio A/B (`pf.brief.*`, `pf.cmp.*`) and Project A/B (`pj.case.*`, `pj.dual.*`) keys.
- * - CQ-T-051 / CQ-T-055 (CQ-SH-05, CQ-RG-02): Frozen-clock determinism, static scan proving zero
- *   hardcoded sample run/item IDs or prototype assertions in production source (`bff/src`, `prototype/src`),
- *   and Overview R6 exclusion check.
+ *
+ * Note: The Node filesystem static scan (`CQ-T-051 / CQ-T-055`) lives in `bff/src/__tests__/qiCraft.di.test.ts`
+ * so `prototype` keeps zero `node:*` / `@types/node` imports in isolated browser builds.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse, TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
 import en from '../i18n/locales/en.json';
@@ -26,23 +22,7 @@ import {
   formatViewerTimeZoneBadge,
 } from '../project/searchLogic';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-
-function collectProdFiles(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
-    if (entry === '__tests__' || entry === 'node_modules' || entry === 'dist') continue;
-    const full = join(dir, entry);
-    const st = statSync(full);
-    if (st.isDirectory()) {
-      collectProdFiles(full, out);
-    } else if (/\.(ts|tsx)$/.test(entry) && !entry.includes('.test.') && entry !== 'demo.ts') {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
-describe('QI Craft Independent Timezone/DST, i18n Craft Parity & Oracle Integrity (CQ-T-040, CQ-T-045, CQ-T-051)', () => {
+describe('QI Craft Independent Timezone/DST & i18n Craft Parity (CQ-T-040, CQ-T-045)', () => {
   it('CQ-T-040 (BL062-D2, FX-11): formats fixed instants across UTC/Shanghai/Kolkata/New_York, midnight rollovers, and DST spring-forward & fall-back ambiguous hours without hardcoded +8h', () => {
     const baseInstant = '2026-12-13T15:25:40.000Z';
 
@@ -162,42 +142,5 @@ describe('QI Craft Independent Timezone/DST, i18n Craft Parity & Oracle Integrit
       expect(cnMap[k]).not.toMatch(/线上数据|实时数据|确认同一根因/);
       expect(twMap[k]).not.toMatch(/線上數據|實時數據|確認同一根因/);
     }
-  });
-
-  it('CQ-T-051 / CQ-T-055 (CQ-SH-05, CQ-RG-02): verifies zero hardcoded sample run/item IDs or prototype assertions in production source and confirms Overview R6 exclusion', () => {
-    const prodFiles = [
-      ...collectProdFiles(join(REPO_ROOT, 'bff/src')),
-      ...collectProdFiles(join(REPO_ROOT, 'prototype/src')),
-    ];
-    expect(prodFiles.length).toBeGreaterThan(20);
-
-    const forbiddenLiterals = [
-      '597579',
-      '597588',
-      '23740',
-      '23764',
-      '23772',
-      '23773',
-      '23779',
-      '23780',
-      'expected reconciled delta <= 0.0001, observed 0.0184',
-    ];
-
-    const hits: string[] = [];
-    for (const file of prodFiles) {
-      const content = readFileSync(file, 'utf8');
-      for (const lit of forbiddenLiterals) {
-        if (content.includes(lit)) {
-          hits.push(`${relative(REPO_ROOT, file)} contains "${lit}"`);
-        }
-      }
-    }
-    expect(hits).toEqual([]);
-
-    // Confirm OverviewWorkspace.tsx retains existing dual-track trend & diagnostic tray without R6 replacement
-    const ovSrc = readFileSync(join(REPO_ROOT, 'prototype/src/project/components/OverviewWorkspace.tsx'), 'utf8');
-    expect(ovSrc).toContain('diag-track-tray');
-    expect(ovSrc).toContain('buildDiagnosticTrack');
-    expect(ovSrc).not.toContain('R6');
   });
 });

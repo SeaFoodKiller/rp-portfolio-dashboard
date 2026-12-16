@@ -11,14 +11,18 @@
  * - CQ-T-032 / CQ-T-044 (FX-13, UJ-ACCESS-01): Dual-case independent evidence fetch isolation,
  *   read-only GET-only upstream enforcement, zero token leakage, cross-viewer cache isolation,
  *   and immediate 403 fail-closed eviction on revocation.
+ * - CQ-T-051 / CQ-T-055 (CQ-SH-05, CQ-RG-02): Static scan proving zero hardcoded sample run/item
+ *   IDs or prototype assertions in production source (`bff/src`, `prototype/src`), and Overview R6
+ *   exclusion check.
  *
  * All expected values are derived independently from `fixtures/reference_oracles.json` and
  * `requirements_catalog.json` — never from production functions.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { PortfolioConfig } from '../config';
 import { evaluateComparisonEligibility, reconcileLaunchPair } from '../project/reconcile';
@@ -288,7 +292,23 @@ afterEach(async () => {
   }
 });
 
-describe('QI Craft Independent BFF Decision Integrity (CQ-T-032, CQ-T-036, CQ-T-038, CQ-T-039, CQ-T-044)', () => {
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+function collectProdFiles(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    if (entry === '__tests__' || entry === 'node_modules' || entry === 'dist') continue;
+    const full = join(dir, entry);
+    const st = statSync(full);
+    if (st.isDirectory()) {
+      collectProdFiles(full, out);
+    } else if (/\.(ts|tsx)$/.test(entry) && !entry.includes('.test.') && entry !== 'demo.ts') {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+describe('QI Craft Independent BFF Decision Integrity (CQ-T-032, CQ-T-036, CQ-T-038, CQ-T-039, CQ-T-044, CQ-T-051, CQ-T-055)', () => {
   it('CQ-T-038 / CQ-T-039 (BL062-D1, FX-10): reconciles RP native failed=4 (2 actual FAILED + 2 INTERRUPTED folded), separates exactMatchedObservedCount=12 from 3x3 matrix=10, and withholds official delta & duration improvement', async () => {
     const rp = new MiniFakeRpServer();
     await rp.start();
@@ -779,5 +799,42 @@ describe('QI Craft Independent BFF Decision Integrity (CQ-T-032, CQ-T-036, CQ-T-
     const allLogs = logEntries.join('\n');
     expect(allLogs).not.toContain(secretTokenA);
     expect(allLogs).not.toContain(secretTokenB);
+  });
+
+  it('CQ-T-051 / CQ-T-055 (CQ-SH-05, CQ-RG-02): verifies zero hardcoded sample run/item IDs or prototype assertions in production source and confirms Overview R6 exclusion', () => {
+    const prodFiles = [
+      ...collectProdFiles(join(REPO_ROOT, 'bff/src')),
+      ...collectProdFiles(join(REPO_ROOT, 'prototype/src')),
+    ];
+    expect(prodFiles.length).toBeGreaterThan(20);
+
+    const forbiddenLiterals = [
+      '597579',
+      '597588',
+      '23740',
+      '23764',
+      '23772',
+      '23773',
+      '23779',
+      '23780',
+      'expected reconciled delta <= 0.0001, observed 0.0184',
+    ];
+
+    const hits: string[] = [];
+    for (const file of prodFiles) {
+      const content = readFileSync(file, 'utf8');
+      for (const lit of forbiddenLiterals) {
+        if (content.includes(lit)) {
+          hits.push(`${relative(REPO_ROOT, file)} contains "${lit}"`);
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+
+    // Confirm OverviewWorkspace.tsx retains existing dual-track trend & diagnostic tray without R6 replacement
+    const ovSrc = readFileSync(join(REPO_ROOT, 'prototype/src/project/components/OverviewWorkspace.tsx'), 'utf8');
+    expect(ovSrc).toContain('diag-track-tray');
+    expect(ovSrc).toContain('buildDiagnosticTrack');
+    expect(ovSrc).not.toContain('R6');
   });
 });
