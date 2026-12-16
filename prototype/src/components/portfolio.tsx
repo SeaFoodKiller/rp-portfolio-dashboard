@@ -789,6 +789,8 @@ export function ProjectTable({
     );
   }
 
+  const sharedAxisMaxPp = computeChangeAxisMaxPp(projects.flatMap((p) => p.ranked));
+
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={t('ptable.caption')}>
       <table className="dtable">
@@ -965,19 +967,17 @@ export function ProjectTable({
                     </div>
                   </td>
                 </tr>
-                {isOpen && (() => {
-                  const childAxisMaxPp = computeChangeAxisMaxPp(p.ranked);
-                  return p.ranked.map((s) => (
+                {isOpen &&
+                  p.ranked.map((s) => (
                     <StreamTableRow
                       key={s.key}
                       s={s}
                       snapshot={snapshot}
                       now={now}
                       child
-                      axisMaxPp={childAxisMaxPp}
+                      axisMaxPp={sharedAxisMaxPp}
                     />
-                  ));
-                })()}
+                  ))}
               </Fragment>
             );
           })}
@@ -1145,7 +1145,11 @@ function SecondaryExecutionFollowUp({
   const ev = evidenceFor(stream, snapshot);
   const compareHref =
     sig.execution === 'interrupted' && l
-      ? projectHref(stream.config.project, 'compare', { scope: `stream:${stream.config.id}`, anchor: String(l.launchId) })
+      ? projectHref(stream.config.project, 'compare', {
+          scope: `stream:${stream.config.id}`,
+          cand: String(l.launchId),
+          ...(stream.previous ? { base: String(stream.previous.launchId) } : {}),
+        })
       : null;
   const detailHref = streamHref(stream.config.project, stream.config.id);
   const ctaId = `portfolio-brief-exec-${stream.key}`;
@@ -1287,7 +1291,8 @@ export function PortfolioActionBrief({
     leadStream && signalsOf(leadStream).execution === 'interrupted' && leadStream.latest
       ? projectHref(leadStream.config.project, 'compare', {
           scope: `stream:${leadStream.config.id}`,
-          anchor: String(leadStream.latest.launchId),
+          cand: String(leadStream.latest.launchId),
+          ...(leadStream.previous ? { base: String(leadStream.previous.launchId) } : {}),
         })
       : null;
 

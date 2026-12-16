@@ -534,7 +534,7 @@
   "pf.brief.inspectInterrupted": "查看中断诊断",
   "pf.brief.secondaryExecLabel": "执行缺口跟进",
   "pf.brief.streamsWithFailures": "{n} 条流有失败",
-  "pf.brief.tiedBanner": "另有 {n} 个同级优先级项目，全部列于下方",
+  "pf.brief.tiedBanner": "共有 {n} 个同级优先级项目，全部列于下方",
   "pf.brief.viewNotCounted": "查看 {n} 条未计入",
   "pf.brief.viewRunBasis": "查看运行依据",
   "pf.brief.vsBaseline": "较 #{id}",

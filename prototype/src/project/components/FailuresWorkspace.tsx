@@ -1421,41 +1421,46 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={9} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-2)' }}>
-                        <div className="pj-zero-match-box" data-testid="failures-zero-match-banner">
-                          <div style={{ fontWeight: 560, color: 'var(--ink)' }}>{t('pj.fl.emptyMatch')}</div>
-                          {allItems.length > 0 && (
-                            <p className="pj-zero-match-summary num">
-                              {t('pj.case.zeroMatchSummary', {
-                                runId: anchorRun.launchId,
-                                failed: failedTotal,
-                                total: allItems.length,
-                              })}
-                            </p>
-                          )}
-                          {(hasFailuresLocalFilters(local) || hasActiveSharedFilters(shared) || local.failScope !== 'failed') && (
-                            <button
-                              type="button"
-                              className="btn btn--sm btn--primary"
-                              data-testid="failures-clear-all-filters"
-                              onClick={clearFiltersHandler}
-                            >
-                              {t('pj.case.clearAllFilters')}
-                            </button>
+                      <td colSpan={9} className="pj-zero-match-cell">
+                        <div className="pj-zero-match-stack">
+                          <div className="pj-zero-match-box" data-testid="failures-zero-match-banner">
+                            {allItems.length > 0 ? (
+                              <p className="pj-zero-match-summary num">
+                                {t('pj.case.zeroMatchSummary', {
+                                  runId: anchorRun.launchId,
+                                  failed: failedTotal,
+                                  total: allItems.length,
+                                })}
+                              </p>
+                            ) : (
+                              <div className="pj-zero-match-title">{t('pj.fl.emptyMatch')}</div>
+                            )}
+                            <div className="pj-zero-match-actions">
+                              {(hasFailuresLocalFilters(local) || hasActiveSharedFilters(shared) || local.failScope !== 'failed') && (
+                                <button
+                                  type="button"
+                                  className="btn btn--sm btn--primary"
+                                  data-testid="failures-clear-all-filters"
+                                  onClick={clearFiltersHandler}
+                                >
+                                  {t('pj.case.clearAllFilters')}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          {crossLaunchSearchEnabled && onOpenCrossLaunchSearch && (
+                            <div className="pj-empty-cross-cta pj-empty-cross-cta--centered" data-testid="pj-failures-zero-match-cta">
+                              <span>{t('search.entry.zeroMatchHint')}</span>
+                              <button
+                                type="button"
+                                className="btn btn--sm"
+                                onClick={(e) => onOpenCrossLaunchSearch(shared.q, e.currentTarget)}
+                              >
+                                {t('search.entry.zeroMatchCta')}
+                              </button>
+                            </div>
                           )}
                         </div>
-                        {crossLaunchSearchEnabled && onOpenCrossLaunchSearch && (
-                          <div className="pj-empty-cross-cta" data-testid="pj-failures-zero-match-cta">
-                            <span>{t('search.entry.zeroMatchHint')}</span>
-                            <button
-                              type="button"
-                              className="btn btn--sm"
-                              onClick={(e) => onOpenCrossLaunchSearch(shared.q, e.currentTarget)}
-                            >
-                              {t('search.entry.zeroMatchCta')}
-                            </button>
-                          </div>
-                        )}
                       </td>
                     </tr>
                   )}

@@ -188,7 +188,7 @@ export function CaseInvestigationWorkspace(props: CaseInvestigationWorkspaceProp
   const status = matchedEvidence?.item.status ?? itemSnapshot?.status ?? null;
   const defect = matchedEvidence?.item.defect ?? itemSnapshot?.defect ?? null;
   const startTime = matchedEvidence?.item.startTime ?? itemSnapshot?.startTime ?? null;
-  const tzBadge = formatViewerTimeZoneBadge(timeZone);
+  const tzBadge = formatViewerTimeZoneBadge(timeZone, startTime);
 
   const primaryError = useMemo(() => {
     if (!matchedEvidence) return null;
@@ -634,7 +634,7 @@ export function CaseInvestigationWorkspace(props: CaseInvestigationWorkspaceProp
                         )
                       }
                     >
-                      {t('pj.feed.fullDiff')} →
+                      {t('pj.feed.fullDiff')}
                     </button>
                   </div>
                   <div className="pj-kv-grid">

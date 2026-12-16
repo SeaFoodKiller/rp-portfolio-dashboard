@@ -223,6 +223,10 @@ export function ProjectApp({
   const [singlePane, setSinglePane] = useState<PaneLoadState>(() => emptyPaneState());
   const [pinnedPane, setPinnedPane] = useState<PaneLoadState>(() => emptyPaneState());
   const [comparePane, setComparePane] = useState<PaneLoadState>(() => emptyPaneState());
+  const pinnedPaneRef = useRef<PaneLoadState>(pinnedPane);
+  pinnedPaneRef.current = pinnedPane;
+  const comparePaneRef = useRef<PaneLoadState>(comparePane);
+  comparePaneRef.current = comparePane;
   const [compareOrigin, setCompareOrigin] = useState<CompareOriginContext | null>(null);
   const evCacheRef = useRef<Map<string, ItemEvidenceDto>>(new Map());
   const singleAbortRef = useRef<AbortController | null>(null);
@@ -333,7 +337,7 @@ export function ProjectApp({
         setKnownProjects([]);
         setAuthError(null);
         setOverviewError(null);
-        setForbiddenError(err instanceof Error ? err.message : t('pj.auth.forbiddenBody'));
+        setForbiddenError(t('pj.auth.forbiddenBody'));
         return true;
       }
       return false;
@@ -908,9 +912,11 @@ export function ProjectApp({
       if (validBase && validCand) return prev;
       const defaultCand = currentRun?.launchId ?? overview.launches[0]?.launchId ?? null;
       const defaultBase =
-        currentBaseline?.launchId ??
-        overview.launches.find((l) => l.launchId !== defaultCand)?.launchId ??
-        null;
+        validCand && currentRun && currentRun.launchId !== validCand
+          ? currentRun.launchId
+          : currentBaseline?.launchId ??
+            overview.launches.find((l) => l.launchId !== (validCand ?? defaultCand))?.launchId ??
+            null;
       return { ...prev, baseId: validBase ?? defaultBase, candId: validCand ?? defaultCand };
     });
   }, [overview, currentRun, currentBaseline]);
@@ -1470,12 +1476,12 @@ export function ProjectApp({
         compare: prev.pinned,
       };
     });
-    // Swap pane states immediately alongside cache reuse (zero duplicate fetch when both loaded!)
-    setPinnedPane((curPinned) => {
-      setComparePane(curPinned);
-      return comparePane;
-    });
-  }, [comparePane]);
+    // Swap pane states as clean sibling updates alongside cache reuse (zero duplicate fetch when both loaded)
+    const prevPinned = pinnedPaneRef.current;
+    const prevCompare = comparePaneRef.current;
+    setPinnedPane(prevCompare);
+    setComparePane(prevPinned);
+  }, []);
 
   const handleExitDualToSingle = useCallback((target?: CaseRef) => {
     compareAbortRef.current?.abort();

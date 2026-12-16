@@ -307,7 +307,11 @@ export function StreamTableRow({
   const detailHref = streamHref(s.config.project, s.config.id);
   const interruptedCompareHref =
     sig.execution === 'interrupted' && l
-      ? projectHref(s.config.project, 'compare', { scope: `stream:${s.config.id}`, anchor: String(l.launchId) })
+      ? projectHref(s.config.project, 'compare', {
+          scope: `stream:${s.config.id}`,
+          cand: String(l.launchId),
+          ...(s.previous ? { base: String(s.previous.launchId) } : {}),
+        })
       : null;
   const changeVis = classifyStreamChangeCell(s, axisMaxPp);
 
