@@ -21,6 +21,7 @@ import type {
   StabilityDto,
 } from '../domain/projectTypes';
 import { PortfolioApiError, PortfolioAuthError, shouldClearSnapshotOnError } from '../data/api';
+import { resolvePortfolioApiBase } from '../data/apiBase';
 import {
   detectRpParentProject,
   getReturnProjectHint,
@@ -68,6 +69,14 @@ import { FailuresWorkspace } from './components/FailuresWorkspace';
 import { CompareWorkspace } from './components/CompareWorkspace';
 import { StabilityWorkspace } from './components/StabilityWorkspace';
 import { EvidenceInspector, type CaseNavEntry, type InspectorTarget } from './components/EvidenceInspector';
+import {
+  emptyPaneState,
+  makeEvidenceCacheKey,
+  type CaseRef,
+  type CompareOriginContext,
+  type FailuresViewMode,
+  type PaneLoadState,
+} from './caseWorkspaceState';
 import type { SearchApiError } from './searchApi';
 
 const ExecutionSearchModal = lazy(() => import('./components/ExecutionSearchModal'));
@@ -201,13 +210,28 @@ export function ProjectApp({
   const [compareLoading, setCompareLoading] = useState(false);
   const [compareError, setCompareError] = useState<string | null>(null);
 
-  // L2 On-demand Inspector state (with ordered case navigation list & monotonic request sequencing)
+  // L2 On-demand Inspector state (Overview / Compare / Stability drawer & Diagnostic / Gap modals)
   const [inspectorTarget, setInspectorTarget] = useState<InspectorTarget | null>(null);
   const [inspectorNavList, setInspectorNavList] = useState<CaseNavEntry[]>([]);
   const [evidenceDto, setEvidenceDto] = useState<ItemEvidenceDto | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(false);
   const [evidenceError, setEvidenceError] = useState<string | null>(null);
   const evidenceReqSeqRef = useRef(0);
+
+  // Project A (Single-Case) & Project B (Dual-Case) workspace state with strict independent per-pane isolation
+  const [failuresView, setFailuresView] = useState<FailuresViewMode>({ kind: 'list' });
+  const [singlePane, setSinglePane] = useState<PaneLoadState>(() => emptyPaneState());
+  const [pinnedPane, setPinnedPane] = useState<PaneLoadState>(() => emptyPaneState());
+  const [comparePane, setComparePane] = useState<PaneLoadState>(() => emptyPaneState());
+  const [compareOrigin, setCompareOrigin] = useState<CompareOriginContext | null>(null);
+  const evCacheRef = useRef<Map<string, ItemEvidenceDto>>(new Map());
+  const singleAbortRef = useRef<AbortController | null>(null);
+  const pinnedAbortRef = useRef<AbortController | null>(null);
+  const compareAbortRef = useRef<AbortController | null>(null);
+  const singleReqSeqRef = useRef(0);
+  const pinnedReqSeqRef = useRef(0);
+  const compareReqSeqRef = useRef(0);
+  const lastViewerLoginRef = useRef<string | null>(null);
 
   // L3 History Matrix state
   const [historyMatrix, setHistoryMatrix] = useState<HistoryMatrixDto | null>(null);
@@ -239,8 +263,39 @@ export function ProjectApp({
     l2AbortRef.current?.abort();
     cmpAbortRef.current?.abort();
     evAbortRef.current?.abort();
+    singleAbortRef.current?.abort();
+    pinnedAbortRef.current?.abort();
+    compareAbortRef.current?.abort();
     hmAbortRef.current?.abort();
     stAbortRef.current?.abort();
+  }, []);
+
+  /**
+   * Hard context purge for Project A/B + Inspector + evidence cache (CQ-JA-07, CQ-JB-04, UJ-ACCESS-01).
+   * Must run on any project/scope/anchor/mode/viewer change or 401/403 so pinned or single-case
+   * evidence NEVER leaks across contexts or sessions.
+   */
+  const purgeCaseWorkspace = useCallback((opts?: { keepOrigin?: boolean }) => {
+    evAbortRef.current?.abort();
+    singleAbortRef.current?.abort();
+    pinnedAbortRef.current?.abort();
+    compareAbortRef.current?.abort();
+    evidenceReqSeqRef.current += 1;
+    singleReqSeqRef.current += 1;
+    pinnedReqSeqRef.current += 1;
+    compareReqSeqRef.current += 1;
+    evCacheRef.current.clear();
+    setInspectorTarget(null);
+    setInspectorNavList([]);
+    setEvidenceDto(null);
+    setEvidenceError(null);
+    setFailuresView({ kind: 'list' });
+    setSinglePane(emptyPaneState());
+    setPinnedPane(emptyPaneState());
+    setComparePane(emptyPaneState());
+    if (!opts?.keepOrigin) {
+      setCompareOrigin(null);
+    }
   }, []);
 
   const wipeProtectedState = useCallback(() => {
@@ -249,19 +304,15 @@ export function ProjectApp({
     setCompareDto(null);
     setHistoryMatrix(null);
     setStabilityDto(null);
-    setEvidenceDto(null);
-    setInspectorTarget(null);
-    setInspectorNavList([]);
-    evidenceReqSeqRef.current += 1;
+    purgeCaseWorkspace();
     setAnalysisError(null);
     setCompareError(null);
     setHistoryError(null);
     setStabilityError(null);
-    setEvidenceError(null);
     setSearchModalOpen(false);
     setSearchSeedQuery('');
     setSearchModalKey((n) => n + 1);
-  }, []);
+  }, [purgeCaseWorkspace]);
 
   const handleFatalAuthOrForbidden = useCallback(
     (err: unknown): boolean => {
@@ -416,10 +467,12 @@ export function ProjectApp({
     }
 
     if (routeMode !== mode) {
+      purgeCaseWorkspace();
       setMode(routeMode);
     }
 
     if ((routeBaseParam !== prev.base || routeCandParam !== prev.cand) && (parsedBase !== null || parsedCand !== null)) {
+      setCompareOrigin(null);
       setCompareState((cur) => ({
         ...cur,
         baseId: parsedBase ?? cur.baseId,
@@ -440,6 +493,7 @@ export function ProjectApp({
 
     const effectiveNextScope = routeScopeParam || scopeId;
     if (routeScopeParam && routeScopeParam !== scopeId) {
+      purgeCaseWorkspace();
       requestedScopeRef.current = routeScopeParam;
       requestedDiagRef.current = parsedDiag;
       requestedAnchorRef.current = parsedAnchor;
@@ -477,6 +531,7 @@ export function ProjectApp({
         setAnchorLaunchId(parsedAnchor);
       }
     } else if (routeAnchorParam !== prev.anchor) {
+      purgeCaseWorkspace();
       requestedAnchorRef.current = parsedAnchor;
       if (overview && effectiveNextScope) {
         const v = validateRequestedAnchor({
@@ -507,6 +562,7 @@ export function ProjectApp({
     mode,
     scopeId,
     overview,
+    purgeCaseWorkspace,
     switchProjectSafely,
   ]);
 
@@ -537,7 +593,7 @@ export function ProjectApp({
             // ignore storage errors
           }
         }
-        const resp = await fetch('/portfolio/api/overview', { headers });
+        const resp = await fetch(`${resolvePortfolioApiBase()}/overview`, { headers });
         if (!cancelled && resp.ok) {
           const data = (await resp.json()) as { viewer?: { projects?: string[] } };
           const first = data.viewer?.projects?.[0];
@@ -653,6 +709,12 @@ export function ProjectApp({
       try {
         const dto = await api.getOverview(activeProject, { refresh, signal: ctrl.signal });
         if (epoch !== epochRef.current || ctrl.signal.aborted) return;
+        // Viewer switch detection (UJ-ACCESS-01): purge cached evidence & return state if viewer identity changed
+        if (lastViewerLoginRef.current && dto.viewer.login && lastViewerLoginRef.current !== dto.viewer.login) {
+          purgeCaseWorkspace();
+          clearPortfolioReturnState();
+        }
+        lastViewerLoginRef.current = dto.viewer.login || null;
         setOverview(dto);
         setKnownProjects(dto.viewer.assignedProjects);
         setAuthError(null);
@@ -717,7 +779,7 @@ export function ProjectApp({
         if (epoch === epochRef.current && l1AbortRef.current === ctrl) setOverviewLoading(false);
       }
     },
-    [activeProject, api, handleFatalAuthOrForbidden],
+    [activeProject, api, handleFatalAuthOrForbidden, purgeCaseWorkspace],
   );
 
   useEffect(() => {
@@ -1011,7 +1073,7 @@ export function ProjectApp({
         }
       }
     },
-    [activeProject, api, handleFatalAuthOrForbidden],
+    [activeProject, api, handleFatalAuthOrForbidden, purgeCaseWorkspace],
   );
 
   useEffect(() => {
@@ -1026,6 +1088,152 @@ export function ProjectApp({
       evAbortRef.current?.abort();
     };
   }, [inspectorTarget, loadEvidence]);
+
+  // ---- Independent Per-Pane On-Demand Evidence Loader for Project A (Single) & Project B (Pinned / Compare) ----
+  const loadPaneEvidence = useCallback(
+    async (paneKind: 'single' | 'pinned' | 'compare', target: CaseRef | null, forceRefresh = false) => {
+      const abortRef =
+        paneKind === 'single' ? singleAbortRef : paneKind === 'pinned' ? pinnedAbortRef : compareAbortRef;
+      const seqRef =
+        paneKind === 'single' ? singleReqSeqRef : paneKind === 'pinned' ? pinnedReqSeqRef : compareReqSeqRef;
+      const setPane =
+        paneKind === 'single' ? setSinglePane : paneKind === 'pinned' ? setPinnedPane : setComparePane;
+
+      abortRef.current?.abort();
+      const reqSeq = ++seqRef.current;
+
+      if (!activeProject || !target) {
+        setPane(emptyPaneState(target));
+        return;
+      }
+
+      const cacheKey = makeEvidenceCacheKey(activeProject, target.launchId, target.itemId, target.baselineId);
+      if (!forceRefresh) {
+        const cached = evCacheRef.current.get(cacheKey);
+        if (cached && cached.launchId === target.launchId && cached.item.itemId === target.itemId) {
+          setPane({
+            target,
+            evidence: cached,
+            loading: false,
+            error: null,
+            canceled: false,
+          });
+          return;
+        }
+      }
+
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      const epoch = epochRef.current;
+
+      setPane({
+        target,
+        evidence: null,
+        loading: true,
+        error: null,
+        canceled: false,
+      });
+
+      try {
+        const dto = await api.getItemEvidence(activeProject, target.itemId, target.launchId, {
+          baselineId: target.baselineId,
+          signal: ctrl.signal,
+        });
+        // Reject stale, aborted, out-of-order, or identity-mismatched responses
+        if (
+          epoch !== epochRef.current ||
+          reqSeq !== seqRef.current ||
+          ctrl.signal.aborted ||
+          dto.launchId !== target.launchId ||
+          dto.item.itemId !== target.itemId
+        ) {
+          return;
+        }
+        evCacheRef.current.set(cacheKey, dto);
+        setPane({
+          target,
+          evidence: dto,
+          loading: false,
+          error: null,
+          canceled: false,
+        });
+      } catch (err) {
+        if (epoch !== epochRef.current || reqSeq !== seqRef.current) return;
+        if (isAbortError(err)) {
+          setPane((prev) =>
+            prev.target && prev.target.launchId === target.launchId && prev.target.itemId === target.itemId
+              ? { ...prev, loading: false, canceled: true }
+              : prev,
+          );
+          return;
+        }
+        // 401 / 403 triggers immediate global purge of BOTH panes (including pinned!) & session state (CQ-JB-04)
+        if (handleFatalAuthOrForbidden(err)) return;
+        setPane({
+          target,
+          evidence: null,
+          loading: false,
+          error: err instanceof Error ? err.message : String(err),
+          canceled: false,
+        });
+      }
+    },
+    [activeProject, api, handleFatalAuthOrForbidden],
+  );
+
+  // Drive Single-Case pane fetch whenever single target changes
+  const singleTargetKey =
+    mode === 'failures' && failuresView.kind === 'single'
+      ? `${failuresView.active.launchId}:${failuresView.active.itemId}:${failuresView.active.baselineId ?? 'none'}`
+      : '';
+  const singleTargetRef = useRef<CaseRef | null>(null);
+  singleTargetRef.current = mode === 'failures' && failuresView.kind === 'single' ? failuresView.active : null;
+
+  useEffect(() => {
+    if (!singleTargetKey || !singleTargetRef.current) {
+      singleAbortRef.current?.abort();
+      return;
+    }
+    void loadPaneEvidence('single', singleTargetRef.current);
+  }, [singleTargetKey, loadPaneEvidence]);
+
+  // Drive Dual-Case Left (Pinned) pane fetch independently
+  const pinnedTargetKey =
+    mode === 'failures' && failuresView.kind === 'dual'
+      ? `${failuresView.pinned.launchId}:${failuresView.pinned.itemId}:${failuresView.pinned.baselineId ?? 'none'}`
+      : '';
+  const pinnedTargetRef = useRef<CaseRef | null>(null);
+  pinnedTargetRef.current = mode === 'failures' && failuresView.kind === 'dual' ? failuresView.pinned : null;
+
+  useEffect(() => {
+    if (!pinnedTargetKey || !pinnedTargetRef.current) {
+      pinnedAbortRef.current?.abort();
+      return;
+    }
+    void loadPaneEvidence('pinned', pinnedTargetRef.current);
+  }, [pinnedTargetKey, loadPaneEvidence]);
+
+  // Drive Dual-Case Right (Compare) pane fetch independently
+  const compareTargetKey =
+    mode === 'failures' && failuresView.kind === 'dual' && failuresView.compare
+      ? `${failuresView.compare.launchId}:${failuresView.compare.itemId}:${failuresView.compare.baselineId ?? 'none'}`
+      : '';
+  const compareTargetRef = useRef<CaseRef | null>(null);
+  compareTargetRef.current = mode === 'failures' && failuresView.kind === 'dual' ? failuresView.compare : null;
+
+  useEffect(() => {
+    if (mode !== 'failures' || failuresView.kind !== 'dual') {
+      compareAbortRef.current?.abort();
+      return;
+    }
+    if (!compareTargetKey || !compareTargetRef.current) {
+      compareAbortRef.current?.abort();
+      compareReqSeqRef.current += 1;
+      setComparePane(emptyPaneState(null));
+      return;
+    }
+    void loadPaneEvidence('compare', compareTargetRef.current);
+  }, [mode, failuresView.kind, compareTargetKey, loadPaneEvidence]);
 
   // ---- LAYER 3 On-Demand: Historical Component Matrix (ONLY when user switches to `History`) ----
   const historyTargetIds = useMemo(() => {
@@ -1139,6 +1347,7 @@ export function ProjectApp({
 
   // Interaction callbacks
   const handleRefreshAll = () => {
+    evCacheRef.current.clear();
     refreshRequestedRef.current = true;
     setRefreshTick((n) => n + 1);
   };
@@ -1168,6 +1377,7 @@ export function ProjectApp({
 
   const handleComparePair = useCallback(
     (baseId: number, candId: number, switchScopeId?: string) => {
+      purgeCaseWorkspace();
       if (switchScopeId && switchScopeId !== scopeId) {
         setScopeId(switchScopeId);
         setAnchorLaunchId(null);
@@ -1182,7 +1392,137 @@ export function ProjectApp({
       }));
       setMode('compare');
     },
-    [scopeId],
+    [scopeId, purgeCaseWorkspace],
+  );
+
+  const handleFullComparePairFromCase = useCallback(
+    (baseId: number, candId: number, originCase: CaseRef, returnMode: 'single' | 'dual') => {
+      evAbortRef.current?.abort();
+      setInspectorTarget(null);
+      setCompareOrigin({
+        baseId,
+        candId,
+        originCase,
+        returnMode,
+        pinnedCase: failuresView.kind === 'dual' ? failuresView.pinned : originCase,
+        compareCase: failuresView.kind === 'dual' ? failuresView.compare : null,
+      });
+      setCompareState((prev) => ({
+        ...prev,
+        baseId,
+        candId,
+        matrixCell: null,
+        exceptionFilter: null,
+      }));
+      setMode('compare');
+    },
+    [failuresView],
+  );
+
+  const handleReturnFromCompareToCase = useCallback(() => {
+    if (!compareOrigin) return;
+    const orig = compareOrigin;
+    setCompareOrigin(null);
+    if (orig.returnMode === 'dual' && orig.pinnedCase) {
+      setFailuresView({
+        kind: 'dual',
+        pinned: orig.pinnedCase,
+        compare: orig.compareCase ?? null,
+        returnRowDomId: orig.pinnedCase.rowDomId,
+      });
+    } else {
+      setFailuresView({
+        kind: 'single',
+        active: orig.originCase,
+        returnRowDomId: orig.originCase.rowDomId,
+      });
+    }
+    setMode('failures');
+  }, [compareOrigin]);
+
+  const handleEnterSingleCase = useCallback((target: CaseRef, returnScrollY?: number) => {
+    setInspectorTarget(null);
+    setFailuresView((prev) => ({
+      kind: 'single',
+      active: target,
+      returnRowDomId: target.rowDomId ?? (prev.kind !== 'list' ? prev.returnRowDomId : undefined),
+      returnScrollY: returnScrollY ?? (prev.kind !== 'list' ? prev.returnScrollY : undefined),
+    }));
+  }, []);
+
+  const handleEnterDualCase = useCallback((pinned: CaseRef, compare: CaseRef | null, returnScrollY?: number) => {
+    setInspectorTarget(null);
+    setFailuresView((prev) => ({
+      kind: 'dual',
+      pinned,
+      compare,
+      returnRowDomId: pinned.rowDomId ?? (prev.kind !== 'list' ? prev.returnRowDomId : undefined),
+      returnScrollY: returnScrollY ?? (prev.kind !== 'list' ? prev.returnScrollY : undefined),
+    }));
+  }, []);
+
+  const handleSwapDualSides = useCallback(() => {
+    setFailuresView((prev) => {
+      if (prev.kind !== 'dual' || !prev.compare) return prev;
+      return {
+        ...prev,
+        pinned: prev.compare,
+        compare: prev.pinned,
+      };
+    });
+    // Swap pane states immediately alongside cache reuse (zero duplicate fetch when both loaded!)
+    setPinnedPane((curPinned) => {
+      setComparePane(curPinned);
+      return comparePane;
+    });
+  }, [comparePane]);
+
+  const handleExitDualToSingle = useCallback((target?: CaseRef) => {
+    compareAbortRef.current?.abort();
+    compareReqSeqRef.current += 1;
+    setComparePane(emptyPaneState());
+    setFailuresView((prev) => {
+      if (prev.kind !== 'dual') return { kind: 'list' };
+      const chosen = target ?? prev.pinned;
+      return {
+        kind: 'single',
+        active: chosen,
+        returnRowDomId: chosen.rowDomId ?? prev.returnRowDomId,
+        returnScrollY: prev.returnScrollY,
+      };
+    });
+  }, []);
+
+  const handleBackToFailuresList = useCallback(() => {
+    singleAbortRef.current?.abort();
+    pinnedAbortRef.current?.abort();
+    compareAbortRef.current?.abort();
+    singleReqSeqRef.current += 1;
+    pinnedReqSeqRef.current += 1;
+    compareReqSeqRef.current += 1;
+    setFailuresView({ kind: 'list' });
+  }, []);
+
+  const handleClearAllFailuresFilters = useCallback(() => {
+    setShared({ attrs: {}, q: '' });
+    setFailuresLocal({ ...EMPTY_FAILURES_LOCAL, failScope: 'failed' });
+  }, []);
+
+  const handleModeChangeSafely = useCallback(
+    (nextMode: ProjectMode) => {
+      if (nextMode === mode) return;
+      purgeCaseWorkspace();
+      setMode(nextMode);
+    },
+    [mode, purgeCaseWorkspace],
+  );
+
+  const handleSelectAnchorSafely = useCallback(
+    (nextAnchor: number | null) => {
+      purgeCaseWorkspace();
+      setAnchorLaunchId(nextAnchor);
+    },
+    [purgeCaseWorkspace],
   );
 
   const handleSelectHeatmapCell = useCallback(
@@ -1260,7 +1600,13 @@ export function ProjectApp({
   }, [routeProject, routeMode, routeParams, activeProject]);
 
   const activeCaseKey =
-    inspectorTarget?.kind === 'case' ? `${inspectorTarget.launchId}:${inspectorTarget.itemId}` : null;
+    inspectorTarget?.kind === 'case'
+      ? `${inspectorTarget.launchId}:${inspectorTarget.itemId}`
+      : mode === 'failures' && failuresView.kind === 'single'
+        ? `${failuresView.active.launchId}:${failuresView.active.itemId}`
+        : mode === 'failures' && failuresView.kind === 'dual'
+          ? `${failuresView.pinned.launchId}:${failuresView.pinned.itemId}`
+          : null;
   const activePortfolioReturn = getActivePortfolioReturn({ project: activeProject });
   const portfolioReturnHref = activePortfolioReturn?.hash ?? '#/';
 
@@ -1294,11 +1640,12 @@ export function ProjectApp({
         knownProjects={knownProjects}
         overview={overview}
         mode={mode}
-        onModeChange={setMode}
+        onModeChange={handleModeChangeSafely}
         onProjectSwitch={switchProjectSafely}
         scopes={overview?.scopes ?? []}
         scopeId={activeScope?.id ?? ''}
         onScopeChange={(nextScope) => {
+          purgeCaseWorkspace();
           requestedScopeRef.current = '';
           requestedDiagRef.current = null;
           requestedAnchorRef.current = null;
@@ -1327,6 +1674,7 @@ export function ProjectApp({
         anchorLaunchId={anchorRun?.launchId ?? null}
         currentLaunchId={currentRun?.launchId ?? null}
         onClearAnchor={() => {
+          purgeCaseWorkspace();
           requestedAnchorRef.current = null;
           setUnavailableAnchor(null);
           setAnchorLaunchId(null);
@@ -1586,15 +1934,16 @@ export function ProjectApp({
                 onClearSharedDim={handleClearSharedDim}
                 brushRange={brushRange}
                 onBrushChange={setBrushRange}
-                onSelectAnchor={setAnchorLaunchId}
+                onSelectAnchor={handleSelectAnchorSafely}
                 onSelectHeatmapCell={handleSelectHeatmapCell}
                 onComparePair={handleComparePair}
                 onJumpFailures={(useCurrent) => {
+                  purgeCaseWorkspace();
                   if (useCurrent) setAnchorLaunchId(null);
                   setFailuresLocal((prev) => ({ ...prev, failScope: 'failed' }));
                   setMode('failures');
                 }}
-                onJumpStability={() => setMode('stability')}
+                onJumpStability={() => handleModeChangeSafely('stability')}
                 onOpenCase={handleOpenCase}
                 activeCaseKey={activeCaseKey}
                 onOpenDiagnostic={(launch) => setInspectorTarget({ kind: 'diagnostic', launch })}
@@ -1636,6 +1985,7 @@ export function ProjectApp({
                 onLocalChange={setFailuresLocal}
                 onToggleSharedAttr={handleToggleSharedAttr}
                 onClearAnchor={() => {
+                  purgeCaseWorkspace();
                   requestedAnchorRef.current = null;
                   setUnavailableAnchor(null);
                   setAnchorLaunchId(null);
@@ -1645,6 +1995,44 @@ export function ProjectApp({
                 viewPrefs={viewPrefs}
                 crossLaunchSearchEnabled={crossLaunchSearchEnabled}
                 onOpenCrossLaunchSearch={crossLaunchSearchEnabled ? handleOpenCrossLaunchSearch : undefined}
+                failuresView={failuresView}
+                singlePane={singlePane}
+                pinnedPane={pinnedPane}
+                comparePane={comparePane}
+                onEnterSingleCase={handleEnterSingleCase}
+                onEnterDualCase={handleEnterDualCase}
+                onUpdateDualPinned={(next) =>
+                  setFailuresView((prev) => (prev.kind === 'dual' ? { ...prev, pinned: next } : prev))
+                }
+                onUpdateDualCompare={(next) =>
+                  setFailuresView((prev) => (prev.kind === 'dual' ? { ...prev, compare: next } : prev))
+                }
+                onSwapDualSides={handleSwapDualSides}
+                onExitDualToSingle={handleExitDualToSingle}
+                onBackToFailuresList={handleBackToFailuresList}
+                onRetrySingleEvidence={() => {
+                  if (failuresView.kind === 'single') {
+                    void loadPaneEvidence('single', failuresView.active, true);
+                  }
+                }}
+                onCancelSingleEvidence={() => {
+                  singleAbortRef.current?.abort();
+                  handleBackToFailuresList();
+                }}
+                onRetryPinnedEvidence={() => {
+                  if (failuresView.kind === 'dual') {
+                    void loadPaneEvidence('pinned', failuresView.pinned, true);
+                  }
+                }}
+                onCancelPinnedEvidence={() => pinnedAbortRef.current?.abort()}
+                onRetryCompareEvidence={() => {
+                  if (failuresView.kind === 'dual' && failuresView.compare) {
+                    void loadPaneEvidence('compare', failuresView.compare, true);
+                  }
+                }}
+                onCancelCompareEvidence={() => compareAbortRef.current?.abort()}
+                onFullComparePairFromCase={handleFullComparePairFromCase}
+                onClearAllFilters={handleClearAllFailuresFilters}
               />
             )}
 
@@ -1654,7 +2042,12 @@ export function ProjectApp({
                 activeScope={activeScope}
                 scopes={overview.scopes}
                 compareState={compareState}
-                onCompareStateChange={(patch) => setCompareState((prev) => ({ ...prev, ...patch }))}
+                onCompareStateChange={(patch) => {
+                  if (patch.baseId !== undefined || patch.candId !== undefined) {
+                    setCompareOrigin(null);
+                  }
+                  setCompareState((prev) => ({ ...prev, ...patch }));
+                }}
                 onSelectPairWithScope={handleComparePair}
                 compareDto={compareDto}
                 loading={compareLoading}
@@ -1664,6 +2057,8 @@ export function ProjectApp({
                 shared={shared}
                 onOpenDiffCase={handleOpenDiffCase}
                 activeCaseKey={activeCaseKey}
+                originContext={compareOrigin}
+                onReturnToOriginCase={handleReturnFromCompareToCase}
               />
             )}
 
@@ -1684,7 +2079,7 @@ export function ProjectApp({
                 onRetry={() => void loadStability(true)}
                 groupBy={groupBy || analysis?.defaultGroupBy || '__SUITE__'}
                 shared={shared}
-                onSelectAnchor={setAnchorLaunchId}
+                onSelectAnchor={handleSelectAnchorSafely}
                 onOpenCaseById={handleOpenCaseById}
                 activeCaseKey={activeCaseKey}
                 onOpenDiagnostic={(launch) => setInspectorTarget({ kind: 'diagnostic', launch })}

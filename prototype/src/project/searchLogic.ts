@@ -1712,3 +1712,107 @@ export function formatEvidenceLogsText(
     })
     .join('\n');
 }
+
+/**
+ * Formats a concise human-readable timezone offset badge (e.g. `GMT+8`, `UTC`, `GMT-5`)
+ * for explicit timezone provenance beside displayed timestamps (CQ-DI-03 / F3).
+ */
+export function formatViewerTimeZoneBadge(
+  timeZone?: string,
+  referenceIso?: string | null,
+): string {
+  const refMs = referenceIso ? Date.parse(referenceIso) : Date.now();
+  const date = Number.isFinite(refMs) ? new Date(refMs) : new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'shortOffset',
+      ...(timeZone ? { timeZone } : {}),
+    }).formatToParts(date);
+    const tz = parts.find((p) => p.type === 'timeZoneName')?.value?.trim();
+    if (tz) return tz === 'GMT' ? 'UTC' : tz;
+  } catch {
+    // Fall back below.
+  }
+  return timeZone || 'UTC';
+}
+
+export interface ParsedErrorSummary {
+  /** Genuine error/exception type parsed from log prefix (null if not present — NEVER fabricated). */
+  errorType: string | null;
+  /** First core assertion/error line (or full single-line error message). */
+  headline: string | null;
+  /** Remaining stack/detail lines if multi-line. */
+  stackDetail: string | null;
+  /** True when the summary came from a real ERROR/FATAL log entry rather than defect comment fallback. */
+  fromLog: boolean;
+}
+
+const ERROR_TYPE_PREFIX_RE = /^([A-Z][A-Za-z0-9_$.]*(?:Error|Exception|Failure|AssertionFailed))(?::\s*|\s+-\s+|\n)(.+)$/s;
+
+/**
+ * Extracts a factual error type + headline + stack detail strictly from real item logs (or defect comment).
+ * Never fabricates an error class, assertion text, or line number when absent (CQ-T-018).
+ */
+export function parsePrimaryErrorSummary(
+  logs: ReadonlyArray<{ level?: string | null; message: string }>,
+  defectComment?: string | null,
+): ParsedErrorSummary {
+  const errLog = logs.find((l) => {
+    const lv = (l.level || '').toUpperCase();
+    return (lv === 'ERROR' || lv === 'FATAL') && l.message.trim().length > 0;
+  });
+  const raw = errLog?.message?.trim() || defectComment?.trim() || '';
+  if (!raw) {
+    return { errorType: null, headline: null, stackDetail: null, fromLog: false };
+  }
+  const lines = raw.split(/\r?\n/);
+  const firstLine = (lines[0] ?? '').trim();
+  const rest = lines.slice(1).join('\n').trim();
+  const m = ERROR_TYPE_PREFIX_RE.exec(firstLine);
+  if (m) {
+    return {
+      errorType: m[1].trim(),
+      headline: m[2].trim() || firstLine,
+      stackDetail: rest || null,
+      fromLog: Boolean(errLog),
+    };
+  }
+  return {
+    errorType: null,
+    headline: firstLine,
+    stackDetail: rest || null,
+    fromLog: Boolean(errLog),
+  };
+}
+
+export interface SplitCodeRef {
+  path: string;
+  line: string | null;
+}
+
+/**
+ * Splits a genuine trailing `:line` suffix from `codeRef` (e.g. `features/risk/var_engine.feature:90`)
+ * for visual emphasis without inventing line numbers when absent.
+ */
+export function splitCodeRefLocation(codeRef: string | null | undefined): SplitCodeRef | null {
+  if (!codeRef) return null;
+  const trimmed = codeRef.trim();
+  if (!trimmed) return null;
+  const match = /^(.+):(\d+)$/.exec(trimmed);
+  if (match) {
+    return { path: match[1], line: match[2] };
+  }
+  return { path: trimmed, line: null };
+}
+
+/**
+ * Optional decorative short numeric suffix extracted ONLY when a `testCaseId` ends in digits
+ * (strictly visual aid; full `testCaseId` + `itemId` always remains the identity key).
+ */
+export function shortTrailingNumericHint(testCaseId: string | null | undefined): string | null {
+  if (!testCaseId) return null;
+  const m = /(?:^|[-_.:/#])(\d{1,4})$/.exec(testCaseId.trim());
+  return m ? m[1] : null;
+}

@@ -48,6 +48,7 @@ import {
 } from '../state';
 import { TablePagination } from './TablePagination';
 import type { CaseNavEntry } from './EvidenceInspector';
+import type { CompareOriginContext } from '../caseWorkspaceState';
 
 export interface CompareWorkspaceProps {
   overview: ProjectOverviewDto;
@@ -69,6 +70,8 @@ export interface CompareWorkspaceProps {
     navContext?: { navList: CaseNavEntry[]; rowDomId?: string },
   ) => void;
   activeCaseKey?: string | null;
+  originContext?: CompareOriginContext | null;
+  onReturnToOriginCase?: () => void;
 }
 
 export interface CompareExceptionCounts {
@@ -179,6 +182,8 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
     shared,
     onOpenDiffCase,
     activeCaseKey = null,
+    originContext = null,
+    onReturnToOriginCase,
   } = props;
 
   const { locale } = useI18n();
@@ -490,9 +495,36 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
       : null;
 
   const localizedEligibility = compareDto ? formatCompareEligibility(compareDto, t) : null;
+  const activeOrigin =
+    originContext &&
+    compareState.baseId === originContext.baseId &&
+    compareState.candId === originContext.candId
+      ? originContext
+      : null;
 
   return (
     <div>
+      {activeOrigin && onReturnToOriginCase && (
+        <div className="pj-anchor-banner pj-compare-origin-banner" role="status" data-testid="compare-origin-banner">
+          <div className="pj-anchor-banner-left">
+            <span>
+              {t('pj.case.compareOriginBanner', {
+                baseId: activeOrigin.baseId,
+                candId: activeOrigin.candId,
+                label: activeOrigin.originCase.label ?? `#${activeOrigin.originCase.itemId}`,
+              })}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="btn btn--sm btn--primary"
+            data-testid="compare-return-to-case"
+            onClick={onReturnToOriginCase}
+          >
+            ← {t('pj.case.returnFromCompare')}
+          </button>
+        </div>
+      )}
       {/* 1. Baseline & Candidate Selector + Quick Pairs */}
       <section className="pj-compare-picker" aria-label={t('pj.cp.pickerAria')}>
         <div className="pj-pick-slot">
@@ -941,12 +973,21 @@ export function CompareWorkspace(props: CompareWorkspaceProps) {
                           const inspectItem = r.candItems[0] ?? r.baseItems[0];
                           const inspectLaunch = r.candItems.length > 0 ? compareDto.candidate.launchId : compareDto.baseline.launchId;
                           const rowDomId = inspectItem ? `pj-case-row-cp-${inspectLaunch}-${inspectItem.itemId}` : undefined;
-                          const isInspecting = Boolean(inspectItem && activeCaseKey === `${inspectLaunch}:${inspectItem.itemId}`);
+                          const isOriginRow = Boolean(
+                            activeOrigin &&
+                              (r.candItems.some((it) => it.itemId === activeOrigin.originCase.itemId) ||
+                                r.baseItems.some((it) => it.itemId === activeOrigin.originCase.itemId) ||
+                                (activeOrigin.originCase.testCaseId && r.testCaseId === activeOrigin.originCase.testCaseId)),
+                          );
+                          const isInspecting = Boolean(
+                            (inspectItem && activeCaseKey === `${inspectLaunch}:${inspectItem.itemId}`) || isOriginRow,
+                          );
 
                           return (
                             <tr
                               key={r.rowId}
-                              className={`clickable${isInspecting ? ' is-inspecting' : ''}`}
+                              className={`clickable${isInspecting ? ' is-inspecting' : ''}${isOriginRow ? ' is-origin-highlight' : ''}`}
+                              data-origin-case={isOriginRow ? 'true' : undefined}
                               id={rowDomId}
                               data-case-row-key={inspectItem ? `${inspectLaunch}:${inspectItem.itemId}` : undefined}
                               tabIndex={0}

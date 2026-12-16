@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { FreshnessState, PortfolioSnapshot, StreamSnapshot } from '../domain/types';
 import {
-  DISPLAY_STATES,
   EXCLUSIONS,
+  EXECUTION_FILTERS,
   applyFilters,
   coverageLabel,
   stateDescription,
@@ -29,7 +29,13 @@ import {
   type PortfolioReturnState,
 } from '../state/portfolioReturn';
 import { PortfolioMatrix } from '../components/overview';
-import { ExecutiveSummary, ManagementAttention, ProjectTable, isCrossFilterActive, type CrossFilter } from '../components/portfolio';
+import {
+  PortfolioActionBrief,
+  PortfolioCompactStrip,
+  ProjectTable,
+  isCrossFilterActive,
+  type CrossFilter,
+} from '../components/portfolio';
 import { ProjectPanel } from '../components/ProjectPanel';
 import { FilterMenu, Icon, type Option } from '../components/primitives';
 
@@ -110,11 +116,31 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
   const removeCoverage = (b: CoverageBucket) =>
     set({ coverage: filters.coverage.filter((x) => x !== b) });
   const notCountedCount = summary.coverage.total - summary.coverage.counted;
+  const executionProblems = signals.interrupted + signals.setupFailures + signals.noCases;
   const isNotCountedActive =
     filters.coverage.length === EXCLUSIONS.length &&
     EXCLUSIONS.every((b) => filters.coverage.includes(b));
+  const isCountedOnlyActive =
+    filters.coverage.length === 1 && filters.coverage[0] === 'counted' && filters.health.length === 0 && filters.sig.length === 0;
+  const isFailedOnlyActive =
+    filters.sig.length === 1 && filters.sig[0] === 'failed-cases' && filters.health.length === 0 && filters.coverage.length === 0;
+  const isExecProblemsActive =
+    filters.sig.length === EXECUTION_FILTERS.length &&
+    EXECUTION_FILTERS.every((v) => filters.sig.includes(v)) &&
+    filters.health.length === 0 &&
+    filters.coverage.length === 0;
+  const isHealthyOnlyActive =
+    filters.health.length === 1 && filters.health[0] === 'Healthy' && filters.coverage.length === 0 && filters.sig.length === 0;
   const toggleNotCounted = () =>
-    set({ coverage: isNotCountedActive ? [] : [...EXCLUSIONS] });
+    set({ health: [], sig: [], coverage: isNotCountedActive ? [] : [...EXCLUSIONS] });
+  const toggleCountedOnly = () =>
+    set({ health: [], sig: [], coverage: isCountedOnlyActive ? [] : ['counted'] });
+  const toggleFailedOnly = () =>
+    set({ health: [], coverage: [], sig: isFailedOnlyActive ? [] : ['failed-cases'] });
+  const toggleExecProblems = () =>
+    set({ health: [], coverage: [], sig: isExecProblemsActive ? [] : [...EXECUTION_FILTERS] });
+  const toggleHealthyOnly = () =>
+    set({ coverage: [], sig: [], health: isHealthyOnlyActive ? [] : ['Healthy'] });
   const toggleProject = (project: string) =>
     set({ open: filters.open.includes(project) ? filters.open.filter((x) => x !== project) : [...filters.open, project] });
 
@@ -362,27 +388,39 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
         )}
       </section>
 
-      <ExecutiveSummary
-        summary={summary}
-        counts={counts}
-        signals={signals}
-        projects={projects}
-        filters={filters}
-        onFilter={crossFilter}
-      />
-
-      <ManagementAttention
-        projects={projects}
-        totalInPortfolio={totalPortfolioProjects}
-        snapshot={snapshot}
-        inTable={inTable}
-        selected={filters.panel}
-        onOpen={openPanel}
-        onClearScope={clearScope}
-      />
+      {isProjects ? (
+        <PortfolioActionBrief
+          scope={scope}
+          summary={summary}
+          counts={counts}
+          signals={signals}
+          projects={projects}
+          totalInPortfolio={totalPortfolioProjects}
+          snapshot={snapshot}
+          filters={filters}
+          inTable={inTable}
+          selected={filters.panel}
+          onFilter={crossFilter}
+          onOpen={openPanel}
+          onClearScope={clearScope}
+          onSwitchStreams={() => set({ view: 'streams', pstatus: [] })}
+        />
+      ) : (
+        <PortfolioCompactStrip
+          summary={summary}
+          counts={counts}
+          signals={signals}
+          projects={projects}
+          filters={filters}
+          selected={filters.panel}
+          onFilter={crossFilter}
+          onOpen={openPanel}
+          onSwitchProjects={() => set({ view: 'projects', health: [], coverage: [], sig: [] })}
+        />
+      )}
 
       {/* Portfolio Comparison (table-only filters affect ONLY this section per D6 / DI-06) */}
-      <section className="comparison" aria-labelledby="comparison-title" ref={comparisonRef} id="portfolio">
+      <section className={`comparison${!isProjects ? ' comparison--streams' : ''}`} aria-labelledby="comparison-title" ref={comparisonRef} id="portfolio">
         <div className="section-heading comparison-header">
           <div>
             <h2 id="comparison-title" ref={comparisonTitleRef} tabIndex={-1}>
@@ -441,6 +479,27 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
             <div className="filter-pills" role="group" aria-label={t('chips.stateAria')}>
               <button
                 type="button"
+                className="filter-pill"
+                data-testid="filter-streams-all"
+                aria-pressed={!hasTableFilters}
+                onClick={clearTable}
+              >
+                <span>{t('pf.cmp.quickAll')}</span>
+                <span className="filter-pill__n num">{scope.length}</span>
+              </button>
+              <button
+                type="button"
+                className="filter-pill"
+                data-testid="filter-streams-failed"
+                aria-pressed={isFailedOnlyActive}
+                disabled={signals.failedCases === 0 && !isFailedOnlyActive}
+                onClick={toggleFailedOnly}
+              >
+                <span>{t('pf.cmp.quickFailed')}</span>
+                <span className="filter-pill__n num">{signals.failedCases}</span>
+              </button>
+              <button
+                type="button"
                 className="filter-pill filter-pill--not-counted"
                 data-testid="filter-not-counted"
                 aria-pressed={isNotCountedActive}
@@ -451,37 +510,69 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
                 <span>{t('comparison.notCounted')}</span>
                 <span className="filter-pill__n num">{notCountedCount}</span>
               </button>
-              {DISPLAY_STATES.map((s) => {
-                const active = filters.health.includes(s);
-                const count = summary.byState[s];
-                return (
+              <button
+                type="button"
+                className="filter-pill"
+                data-testid="filter-streams-exec"
+                aria-pressed={isExecProblemsActive}
+                disabled={executionProblems === 0 && !isExecProblemsActive}
+                onClick={toggleExecProblems}
+              >
+                <span>{t('pf.cmp.quickExec')}</span>
+                <span className="filter-pill__n num">{executionProblems}</span>
+              </button>
+              <button
+                type="button"
+                className="filter-pill"
+                data-testid="filter-streams-counted"
+                aria-pressed={isCountedOnlyActive}
+                disabled={summary.coverage.counted === 0 && !isCountedOnlyActive}
+                onClick={toggleCountedOnly}
+              >
+                <span>{t('pf.cmp.quickCounted')}</span>
+                <span className="filter-pill__n num">{summary.coverage.counted}</span>
+              </button>
+              <button
+                type="button"
+                className="filter-pill"
+                data-testid="filter-streams-healthy"
+                aria-pressed={isHealthyOnlyActive}
+                disabled={summary.byState.Healthy === 0 && !isHealthyOnlyActive}
+                onClick={toggleHealthyOnly}
+              >
+                <span>{t('pf.cmp.quickHealthy')}</span>
+                <span className="filter-pill__n num">{summary.byState.Healthy}</span>
+              </button>
+              {!isHealthyOnlyActive &&
+                filters.health.map((s) => (
                   <button
-                    key={s}
+                    key={`health:${s}`}
                     type="button"
-                    className="filter-pill"
-                    aria-pressed={active}
-                    disabled={count === 0 && !active}
+                    className="scope-chip"
+                    aria-label={t('scope.removeChip', { label: t(stateLabel(s)) })}
                     title={t(stateDescription(s))}
                     onClick={() => toggleHealth(s)}
                   >
                     <span>{t(stateLabel(s))}</span>
-                    <span className="filter-pill__n num">{count}</span>
+                    <Icon name="close" size={11} />
                   </button>
-                );
-              })}
-              {filters.sig.map((v) => (
-                <button
-                  key={`sig:${v}`}
-                  type="button"
-                  className="scope-chip"
-                  aria-label={t('scope.removeChip', { label: t(`sigfilter.${v}`) })}
-                  onClick={() => set({ sig: filters.sig.filter((x) => x !== v) })}
-                >
-                  <span>{t(`sigfilter.${v}`)}</span>
-                  <Icon name="close" size={11} />
-                </button>
-              ))}
+                ))}
+              {!isFailedOnlyActive &&
+                !isExecProblemsActive &&
+                filters.sig.map((v) => (
+                  <button
+                    key={`sig:${v}`}
+                    type="button"
+                    className="scope-chip"
+                    aria-label={t('scope.removeChip', { label: t(`sigfilter.${v}`) })}
+                    onClick={() => set({ sig: filters.sig.filter((x) => x !== v) })}
+                  >
+                    <span>{t(`sigfilter.${v}`)}</span>
+                    <Icon name="close" size={11} />
+                  </button>
+                ))}
               {!isNotCountedActive &&
+                !isCountedOnlyActive &&
                 filters.coverage.map((c) => (
                   <button
                     key={`cov:${c}`}
@@ -540,6 +631,11 @@ export function OverviewView({ snapshot, filters, now }: { snapshot: PortfolioSn
             </label>
           </div>
         </div>
+        {!isProjects && hasTableFilters && (
+          <p className="table-only-hint" data-testid="table-only-hint">
+            {t('pf.cmp.tableOnlyHint')}
+          </p>
+        )}
 
         {isProjects ? (
           <ProjectTable

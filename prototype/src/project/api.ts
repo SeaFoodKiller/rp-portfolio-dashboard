@@ -16,6 +16,7 @@ import type {
   StabilityDto,
 } from '../domain/projectTypes';
 import { PortfolioApiError, PortfolioAuthError } from '../data/api';
+import { resolvePortfolioApiBase } from '../data/apiBase';
 import { LocalStorageRpSessionAdapter, type RpSessionAdapter } from '../data/rpSession';
 
 export interface ProjectRequestOpts {
@@ -151,7 +152,7 @@ export class HttpProjectQualityApi implements ProjectQualityApi {
   private readonly fetchImpl: typeof fetch;
 
   constructor(opts: HttpProjectQualityApiOptions = {}) {
-    this.apiBase = (opts.apiBase ?? '/portfolio/api').replace(/\/$/, '');
+    this.apiBase = (opts.apiBase ?? resolvePortfolioApiBase()).replace(/\/$/, '');
     this.timeoutMs = opts.timeoutMs ?? 25_000;
     this.l3TimeoutMs = opts.l3TimeoutMs ?? 90_000;
     this.session = opts.session ?? new LocalStorageRpSessionAdapter();

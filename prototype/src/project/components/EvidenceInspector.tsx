@@ -199,6 +199,7 @@ export function EvidenceInspector(props: EvidenceInspectorProps) {
   useEffect(() => {
     if (!hasCaseNav) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableKeyTarget(e.target)) return;
       if (e.key === 'j' || e.key === 'J') {
