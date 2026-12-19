@@ -58,6 +58,7 @@ import {
   validateRequestedAnchor,
   type CompareLocalState,
   type FailuresLocalFilters,
+  type PageSizeOption,
   type SharedFilters,
   type UnavailableAnchorInfo,
   type ViewPreferences,
@@ -220,6 +221,8 @@ export function ProjectApp({
 
   // Project A (Single-Case) & Project B (Dual-Case) workspace state with strict independent per-pane isolation
   const [failuresView, setFailuresView] = useState<FailuresViewMode>({ kind: 'list' });
+  const [failuresPage, setFailuresPage] = useState<number>(1);
+  const [failuresPageSize, setFailuresPageSize] = useState<PageSizeOption>(50);
   const [singlePane, setSinglePane] = useState<PaneLoadState>(() => emptyPaneState());
   const [pinnedPane, setPinnedPane] = useState<PaneLoadState>(() => emptyPaneState());
   const [comparePane, setComparePane] = useState<PaneLoadState>(() => emptyPaneState());
@@ -393,6 +396,7 @@ export function ProjectApp({
           ? { ...EMPTY_FAILURES_LOCAL, failScope: 'failed', defect: targetDefect }
           : EMPTY_FAILURES_LOCAL,
       );
+      setFailuresPage(1);
       setCompareState(
         targetBase || targetCand
           ? { ...EMPTY_COMPARE_LOCAL, baseId: targetBase, candId: targetCand }
@@ -1405,6 +1409,11 @@ export function ProjectApp({
     (baseId: number, candId: number, originCase: CaseRef, returnMode: 'single' | 'dual') => {
       evAbortRef.current?.abort();
       setInspectorTarget(null);
+      const savedReturnScrollY = failuresView.kind !== 'list' ? failuresView.returnScrollY : undefined;
+      const savedReturnRowDomId =
+        failuresView.kind !== 'list'
+          ? failuresView.returnRowDomId ?? originCase.rowDomId
+          : originCase.rowDomId;
       setCompareOrigin({
         baseId,
         candId,
@@ -1412,6 +1421,10 @@ export function ProjectApp({
         returnMode,
         pinnedCase: failuresView.kind === 'dual' ? failuresView.pinned : originCase,
         compareCase: failuresView.kind === 'dual' ? failuresView.compare : null,
+        returnRowDomId: savedReturnRowDomId,
+        returnScrollY: savedReturnScrollY,
+        listPage: failuresPage,
+        listPageSize: failuresPageSize,
       });
       setCompareState((prev) => ({
         ...prev,
@@ -1422,25 +1435,33 @@ export function ProjectApp({
       }));
       setMode('compare');
     },
-    [failuresView],
+    [failuresView, failuresPage, failuresPageSize],
   );
 
   const handleReturnFromCompareToCase = useCallback(() => {
     if (!compareOrigin) return;
     const orig = compareOrigin;
     setCompareOrigin(null);
+    if (orig.listPageSize) {
+      setFailuresPageSize(orig.listPageSize);
+    }
+    if (orig.listPage && orig.listPage >= 1) {
+      setFailuresPage(orig.listPage);
+    }
     if (orig.returnMode === 'dual' && orig.pinnedCase) {
       setFailuresView({
         kind: 'dual',
         pinned: orig.pinnedCase,
         compare: orig.compareCase ?? null,
-        returnRowDomId: orig.pinnedCase.rowDomId,
+        returnRowDomId: orig.returnRowDomId ?? orig.pinnedCase.rowDomId,
+        returnScrollY: orig.returnScrollY,
       });
     } else {
       setFailuresView({
         kind: 'single',
         active: orig.originCase,
-        returnRowDomId: orig.originCase.rowDomId,
+        returnRowDomId: orig.returnRowDomId ?? orig.originCase.rowDomId,
+        returnScrollY: orig.returnScrollY,
       });
     }
     setMode('failures');
@@ -2039,6 +2060,10 @@ export function ProjectApp({
                 onCancelCompareEvidence={() => compareAbortRef.current?.abort()}
                 onFullComparePairFromCase={handleFullComparePairFromCase}
                 onClearAllFilters={handleClearAllFailuresFilters}
+                page={failuresPage}
+                onPageChange={setFailuresPage}
+                pageSize={failuresPageSize}
+                onPageSizeChange={setFailuresPageSize}
               />
             )}
 

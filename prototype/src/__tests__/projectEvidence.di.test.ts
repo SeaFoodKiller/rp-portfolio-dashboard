@@ -28,7 +28,14 @@ import type {
 import { activateLocale, type AppLocale } from '../i18n/intl';
 import { I18nProvider } from '../i18n/provider';
 import { CaseInvestigationWorkspace } from '../project/components/CaseInvestigationWorkspace';
-import { isMatchingPaneEvidence, type CaseRef, type PaneLoadState } from '../project/caseWorkspaceState';
+import {
+  isMatchingPaneEvidence,
+  type CaseRef,
+  type CompareOriginContext,
+  type PaneLoadState,
+} from '../project/caseWorkspaceState';
+import { syncRpParentProjectHash } from '../data/rpEntry';
+import { DEFAULT_VIEW_PREFS, loadViewPreferences, saveViewPreferences } from '../project/state';
 import {
   formatEvidenceLogsText,
   parsePrimaryErrorSummary,
@@ -545,5 +552,80 @@ describe('QI Craft Independent Project A (Single-Case Investigation) Tests (CQ-T
     expect(tsBlock).toContain('11:25');
     expect(tsBlock).toContain('GMT-4');
     expect(tsBlock).not.toContain('GMT-5');
+  });
+
+  it('CQ-T-059 (ER-02 / P2-UI-03): syncRpParentProjectHash preserves active candidate plugin slug across project switches in standard and org-scoped RP URLs', () => {
+    const prevWin = (globalThis as Record<string, unknown>).window;
+    try {
+      const parentLoc = { hash: '#qi-craft-clearing/plugin/project-quality-craft' };
+      const fakeParent = { location: parentLoc };
+      (globalThis as Record<string, unknown>).window = { parent: fakeParent };
+
+      expect(syncRpParentProjectHash('qi-craft-risk')).toBe(true);
+      expect(parentLoc.hash).toBe('#qi-craft-risk/plugin/project-quality-craft');
+
+      // Preserves org-scoped RP v5.15+ plugin path suffix as well
+      parentLoc.hash = '#/organizations/hk-posttrade/projects/qi-craft-clearing/plugin/project-quality-craft';
+      expect(syncRpParentProjectHash('qi-craft-connectivity')).toBe(true);
+      expect(parentLoc.hash).toBe('#/organizations/hk-posttrade/projects/qi-craft-connectivity/plugin/project-quality-craft');
+
+      // Falls back cleanly to default project-quality slug when parent hash has no /plugin/<slug>
+      parentLoc.hash = '#qi-craft-clearing/launches/all';
+      expect(syncRpParentProjectHash('qi-craft-risk')).toBe(true);
+      expect(parentLoc.hash).toBe('#qi-craft-risk/plugin/project-quality');
+    } finally {
+      if (prevWin === undefined) delete (globalThis as Record<string, unknown>).window;
+      else (globalThis as Record<string, unknown>).window = prevWin;
+    }
+  });
+
+  it('CQ-T-048 / ER-01 / ER-03: preserves ViewPreferences across toggle/reset/throwing storage and keeps CompareOriginContext list continuity fields intact', () => {
+    const map = new Map<string, string>();
+    const mem = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        map.set(k, v);
+      },
+    };
+    const updated = {
+      ...DEFAULT_VIEW_PREFS,
+      tableDensity: 'comfortable' as const,
+      showHeatmapValues: true,
+    };
+    saveViewPreferences(updated, mem);
+    expect(loadViewPreferences(mem)).toEqual(updated);
+
+    // Reset back to DEFAULT_VIEW_PREFS persists compact + showHeatmapValues=false
+    saveViewPreferences({ ...DEFAULT_VIEW_PREFS }, mem);
+    expect(loadViewPreferences(mem)).toEqual(DEFAULT_VIEW_PREFS);
+
+    // Null or throwing storage degrades cleanly without throwing
+    expect(loadViewPreferences(null)).toEqual(DEFAULT_VIEW_PREFS);
+    const blocked = {
+      getItem: () => {
+        throw new Error('SecurityError: storage blocked');
+      },
+      setItem: () => {
+        throw new Error('SecurityError: storage blocked');
+      },
+    };
+    expect(() => saveViewPreferences(updated, blocked)).not.toThrow();
+    expect(loadViewPreferences(blocked)).toEqual(DEFAULT_VIEW_PREFS);
+
+    // CompareOriginContext preserves list pagination + scroll + row focus fields for ER-01 roundtrip
+    const origin: CompareOriginContext = {
+      baseId: 23807,
+      candId: 23808,
+      originCase: { launchId: 23808, itemId: 613121, testCaseId: 'ccd::case-0195' },
+      returnMode: 'single',
+      listPage: 5,
+      listPageSize: 25,
+      returnRowDomId: 'pj-case-row-fl-23808-613121',
+      returnScrollY: 740,
+    };
+    expect(origin.listPage).toBe(5);
+    expect(origin.listPageSize).toBe(25);
+    expect(origin.returnRowDomId).toBe('pj-case-row-fl-23808-613121');
+    expect(origin.returnScrollY).toBe(740);
   });
 });

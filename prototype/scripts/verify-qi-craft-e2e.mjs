@@ -32,11 +32,35 @@ const BFF_ENTRY = join(ROOT, 'bff/dist/index.mjs');
 const STATIC_DIR = join(ROOT, 'prototype/dist');
 const CHROME_PATH =
   process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const LIVE_ORIGIN = process.env.QI_LIVE_ORIGIN || 'http://rp-2607.localhost:18080';
+const LIVE_ORIGIN = process.env.QI_LIVE_ORIGIN || process.env.RP_ENDPOINT || 'http://rp-2607.localhost:18080';
 const LIVE_CANDIDATE_URL = `${LIVE_ORIGIN}/portfolio-craft/`;
-const DEMO_USER = process.env.RP_DEMO_USER || 'default';
-const DEMO_PASS = process.env.RP_DEMO_PASS || '1q2w3e';
+const LIVE_FORBIDDEN_PROJECT = process.env.RP_FORBIDDEN_PROJECT || 'default_personal';
 const FAKE_TOKEN = 'qi-craft-e2e-isolated-token';
+
+async function resolveLiveToken() {
+  const direct = (process.env.RP_API_KEY || process.env.RP_TOKEN || '').trim();
+  if (direct) return direct;
+  const user = (process.env.RP_UI_USER || process.env.RP_DEMO_USER || '').trim();
+  const pass = (process.env.RP_UI_PASS || process.env.RP_DEMO_PASS || '').trim();
+  if (!user || !pass) {
+    throw new Error(
+      'Missing live RP credentials (REV-ADV-01): set RP_API_KEY (or RP_UI_USER + RP_UI_PASS) in environment; hardcoded fallback passwords are forbidden.',
+    );
+  }
+  const form = new URLSearchParams({ grant_type: 'password', username: user, password: pass });
+  const authResp = await fetch(`${LIVE_ORIGIN}/uat/sso/oauth/token`, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Basic dWk6dWltYW4=',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: form.toString(),
+  });
+  assert(authResp.ok, `Live RP token fetch failed: HTTP ${authResp.status}`);
+  const authJson = await authResp.json();
+  assert(typeof authJson.access_token === 'string' && authJson.access_token.length > 10, 'Live RP access_token missing');
+  return authJson.access_token;
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function assert(cond, msg) {
@@ -266,10 +290,27 @@ streams:
     // Multi-page & 2,000-case scale project (Observed-only project, ungoverned!)
     scale_lab: [
       {
+        id: 20000,
+        uuid: 'uuid-20000',
+        name: 'large-portfolio-regression',
+        number: 1,
+        status: 'FAILED',
+        mode: 'DEFAULT',
+        rerun: false,
+        hasRetries: false,
+        startTime: iso(now - 26 * HOUR - 20 * 60_000),
+        endTime: iso(now - 26 * HOUR),
+        statistics: {
+          executions: { total: 2000, passed: 1950, failed: 50 },
+          defects: { to_investigate: { total: 5, ti001: 5 }, automation_bug: { total: 45, ab001: 45 } },
+        },
+        attributes: [{ key: 'env', value: 'sit' }],
+      },
+      {
         id: 20001,
         uuid: 'uuid-20001',
         name: 'large-portfolio-regression',
-        number: 1,
+        number: 2,
         status: 'FAILED',
         mode: 'DEFAULT',
         rerun: false,
@@ -278,7 +319,7 @@ streams:
         endTime: iso(now - 2 * HOUR),
         statistics: {
           executions: { total: 2000, passed: 1750, failed: 250 },
-          defects: { to_investigate: { total: 200, ti001: 200 }, automation_bug: { total: 50, ab001: 50 } },
+          defects: { to_investigate: { total: 205, ti001: 205 }, automation_bug: { total: 45, ab001: 45 } },
         },
         attributes: [{ key: 'env', value: 'sit' }],
       },
@@ -438,11 +479,28 @@ streams:
   itemsByProject.trading.set(10615, fixBase);
   itemsByProject.trading.set(10640, fixCur);
 
-  // Scale launch 20001: 2,000 leaves (250 failures: 200 TI + 50 AB across 5+ pages!)
+  // Scale baseline launch 20000 (1,950 P / 50 F) & current launch 20001 (2,000 leaves: 205 TI + 45 AB = 250 failures across 9 pages at 25/page and 3 pages at 100/page!)
+  const scaleBaseItems = [];
   const scaleItems = [];
   for (let i = 1; i <= 2000; i += 1) {
+    const baseFail = i > 200 && i <= 250;
+    const baseTi = i > 200 && i <= 205;
+    scaleBaseItems.push(
+      mkItem({
+        id: 700000 + i,
+        launchId: 20000,
+        name: `Institutional multi-leg settlement reconciliation scenario ${String(i).padStart(4, '0')} — very long scenario title for wrapping verification`,
+        status: baseFail ? 'FAILED' : 'PASSED',
+        tcId: `scale-tc-${String(i).padStart(4, '0')}`,
+        hash: 800000 + i,
+        codeRef: `features/scale/reconcile.feature:${i}`,
+        comp: i % 3 === 0 ? 'settlement' : i % 3 === 1 ? 'clearing' : 'risk',
+        issueType: baseFail ? (baseTi ? 'ti001' : 'ab001') : null,
+      }),
+    );
+
     const isFail = i <= 250;
-    const isTi = i <= 200;
+    const isTi = i <= 205;
     const itemId = 800000 + i;
     scaleItems.push(
       mkItem({
@@ -457,12 +515,13 @@ streams:
         issueType: isFail ? (isTi ? 'ti001' : 'ab001') : null,
       }),
     );
-    if (isFail && i <= 120) {
+    if (isFail) {
       logsByItem.set(itemId, [
         { id: itemId * 10, time: '2026-12-13T15:30:00.000Z', level: 'ERROR', message: `AssertionError: scale failure item #${itemId} (case ${i})` },
       ]);
     }
   }
+  itemsByProject.scale_lab.set(20000, scaleBaseItems);
   itemsByProject.scale_lab.set(20001, scaleItems);
 
   return { streamsYaml, launchesByProject, itemsByProject, logsByItem };
@@ -1167,19 +1226,132 @@ async function main() {
           assert(narrowDual.narrowHintVisible, 'Narrow fallback hint not visible at 1024px');
           assert(narrowDual.exitBtnVisible, 'Exit dual button inaccessible at 1024px');
 
-          // 8c. Density toggle persistence across reload + 2,000-case scale pagination
+          // 8c. ER-03 / CQ-T-048: Real View Preferences (Compact <-> Comfortable DOM change + reload + Reset + Summary/History/Show numbers + unavailable storage)
           await page.setViewportSize({ width: 1280, height: 720 });
           await page.goto(`${baseUrl}#/project/scale_lab/failures`, { waitUntil: 'networkidle' });
           await page.waitForSelector('[data-testid="failures-table"] tbody tr');
           const densityBefore = await page.getAttribute('.pj-root', 'data-density');
-          const densityBtn = page.locator('.pj-chrome button[aria-label*="Density"], .pj-chrome button[title*="Density"], .pj-pref-btn').first();
-          if (await densityBtn.isVisible().catch(() => false)) {
-            await densityBtn.click();
+          assert(densityBefore === 'compact', `Expected initial density='compact', got ${densityBefore}`);
+          const compactSubCount = await page.locator('.pj-case-sub-compact').count();
+          assert(compactSubCount > 0, 'Expected .pj-case-sub-compact rows in compact density');
+          const compactRowHeight = await page.locator('[data-testid="failures-table"] tbody tr').first().evaluate((el) => el.getBoundingClientRect().height);
+
+          // Open actual View Settings popover (MUST exist — hard fail if absent!)
+          const viewBtn = page.locator('.pj-popover-wrap > button.pj-btn-tool[aria-haspopup="dialog"]');
+          assert(await viewBtn.isVisible(), 'ER-03 FAIL: View Settings button missing from ProjectChrome');
+          await viewBtn.click();
+          await page.waitForSelector('.pj-popover-panel[role="dialog"]');
+
+          // Select Comfortable density card and assert real DOM + row height change
+          const comfCard = page.locator('.pj-popover-panel .pj-density-card').nth(1);
+          assert(await comfCard.isVisible(), 'ER-03 FAIL: Comfortable density card missing');
+          await comfCard.click();
+          assert((await comfCard.getAttribute('aria-pressed')) === 'true', 'ER-03 FAIL: Comfortable card aria-pressed did not toggle to true');
+          assert((await page.getAttribute('.pj-root', 'data-density')) === 'comfortable', 'ER-03 FAIL: .pj-root data-density did not change to comfortable');
+          assert((await page.locator('.pj-case-sub-compact').count()) === 0, 'ER-03 FAIL: compact subline still rendered in comfortable mode');
+          const comfRowHeight = await page.locator('[data-testid="failures-table"] tbody tr').first().evaluate((el) => el.getBoundingClientRect().height);
+          assert(comfRowHeight > compactRowHeight, `ER-03 FAIL: expected comfortable row height (${comfRowHeight}px) > compact (${compactRowHeight}px)`);
+
+          // Reload page and assert Comfortable persists across reload
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForSelector('[data-testid="failures-table"] tbody tr');
+          assert((await page.getAttribute('.pj-root', 'data-density')) === 'comfortable', 'ER-03 FAIL: comfortable density did not persist after reload');
+
+          // Open View Settings and click Reset to defaults -> assert return to compact + persists across reload
+          await page.locator('.pj-popover-wrap > button.pj-btn-tool[aria-haspopup="dialog"]').click();
+          await page.waitForSelector('.pj-popover-panel[role="dialog"]');
+          const resetBtn = page.locator('.pj-popover-panel .pj-popover-foot button.text-button');
+          assert(await resetBtn.isVisible(), 'ER-03 FAIL: Reset to defaults button missing in View Settings');
+          await resetBtn.click();
+          assert((await page.getAttribute('.pj-root', 'data-density')) === 'compact', 'ER-03 FAIL: Reset to defaults did not restore compact density');
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForSelector('[data-testid="failures-table"] tbody tr');
+          assert((await page.getAttribute('.pj-root', 'data-density')) === 'compact', 'ER-03 FAIL: compact density after reset did not persist across reload');
+
+          // Overview interactive Summary <-> History + Show numbers persistence
+          await page.goto(`${baseUrl}#/project/risk/overview?scope=stream%3Avar-engine-regression-sit`, { waitUntil: 'networkidle' });
+          await page.waitForSelector('[data-testid="comp-view-toggle"]');
+          const histTabBtn = page.locator('[data-testid="comp-view-toggle"] button').nth(1);
+          const sumTabBtn = page.locator('[data-testid="comp-view-toggle"] button').nth(0);
+          await histTabBtn.click();
+          await page.waitForSelector('[data-testid="history-controls-toolbar"]');
+          assert((await histTabBtn.getAttribute('aria-pressed')) === 'true', 'ER-03 FAIL: History tab did not become pressed');
+          await page.waitForSelector('.pj-hm-cell', { timeout: 10000 });
+          const showNumBox = page.locator('[data-testid="history-controls-toolbar"] input[type="checkbox"]');
+          assert(await showNumBox.isVisible(), 'ER-03 FAIL: Show numbers checkbox missing');
+          assert(!(await showNumBox.isChecked()), 'ER-03 FAIL: Show numbers should default to unchecked');
+          const cellTextOff = await page.locator('.pj-hm-cell').first().innerText();
+          assert(!cellTextOff.includes('%'), `ER-03 FAIL: unexpected % value when Show numbers off: "${cellTextOff}"`);
+          await showNumBox.check();
+          assert(await showNumBox.isChecked(), 'ER-03 FAIL: Show numbers failed to check');
+          await page.waitForFunction(() => [...document.querySelectorAll('.pj-hm-cell')].some((el) => el.textContent?.includes('%')));
+
+          // Reload Overview -> open History -> confirm Show numbers persisted as checked, then uncheck & return to Summary
+          await page.reload({ waitUntil: 'networkidle' });
+          await page.waitForSelector('[data-testid="comp-view-toggle"]');
+          await page.locator('[data-testid="comp-view-toggle"] button').nth(1).click();
+          await page.waitForSelector('[data-testid="history-controls-toolbar"]');
+          await page.waitForSelector('.pj-hm-cell', { timeout: 10000 });
+          assert(
+            await page.locator('[data-testid="history-controls-toolbar"] input[type="checkbox"]').isChecked(),
+            'ER-03 FAIL: Show numbers preference did not persist across reload',
+          );
+          await page.locator('[data-testid="history-controls-toolbar"] input[type="checkbox"]').uncheck();
+          await page.waitForFunction(() => [...document.querySelectorAll('.pj-hm-cell')].every((el) => !el.textContent?.includes('%')));
+          await sumTabBtn.click();
+          assert((await sumTabBtn.getAttribute('aria-pressed')) === 'true', 'ER-03 FAIL: Summary tab did not restore');
+          assert((await page.locator('[data-testid="history-controls-toolbar"]').count()) === 0, 'ER-03 FAIL: History toolbar stayed visible in Summary mode');
+
+          // Blocked/unavailable localStorage runtime graceful degradation in isolated browser context
+          const blockedCtx = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'en-GB' });
+          const blockedPage = await blockedCtx.newPage();
+          const blockedErrors = [];
+          blockedPage.on('pageerror', (e) => blockedErrors.push(e.message));
+          await blockedPage.addInitScript(
+            ({ tok }) => {
+              const origGet = Storage.prototype.getItem;
+              const origSet = Storage.prototype.setItem;
+              Storage.prototype.getItem = function (k) {
+                if (k === 'token') return JSON.stringify({ type: 'Bearer', value: tok });
+                if (k === 'rp-portfolio:locale') return 'en';
+                throw new DOMException('Blocked viewPrefs storage', 'SecurityError');
+              };
+              Storage.prototype.setItem = function (k, v) {
+                if (k === 'pj.viewPrefs.v1') throw new DOMException('Blocked viewPrefs write', 'SecurityError');
+                return origSet.call(this, k, v);
+              };
+              void origGet;
+            },
+            { tok: FAKE_TOKEN },
+          );
+          try {
+            await blockedPage.goto(`${baseUrl}#/project/risk/failures?scope=stream%3Avar-engine-regression-sit`, { waitUntil: 'networkidle' });
+            await blockedPage.waitForSelector('[data-testid="failures-table"] tbody tr');
+            assert((await blockedPage.getAttribute('.pj-root', 'data-density')) === 'compact', 'Blocked storage did not fall back to compact');
+            await blockedPage.locator('.pj-popover-wrap > button.pj-btn-tool[aria-haspopup="dialog"]').click();
+            await blockedPage.locator('.pj-popover-panel .pj-density-card').nth(1).click();
+            assert((await blockedPage.getAttribute('.pj-root', 'data-density')) === 'comfortable', 'Blocked storage prevented in-memory density toggle');
+            assert(blockedErrors.length === 0, `Blocked storage threw pageerror: ${blockedErrors.join('; ')}`);
+          } finally {
+            await blockedCtx.close();
           }
+
+          await page.goto(`${baseUrl}#/project/scale_lab/failures`, { waitUntil: 'networkidle' });
+          await page.waitForSelector('[data-testid="failures-table"] tbody tr');
           const scaleSummary = await page.locator('#pj-main').innerText();
           assert(scaleSummary.includes('250'), `2,000-case scale launch missing 250 failed count`);
           assert(pageErrors.length === 0, `Page errors: ${pageErrors.join('; ')}`);
-          return { diagChips: diagGeom.chipCount, diagOverlaps: diagGeom.overlaps, narrowOverflowX: narrowDual.overflowX, densityBefore };
+          return {
+            diagChips: diagGeom.chipCount,
+            diagOverlaps: diagGeom.overlaps,
+            narrowOverflowX: narrowDual.overflowX,
+            densityBefore,
+            compactRowHeight: Number(compactRowHeight.toFixed(1)),
+            comfRowHeight: Number(comfRowHeight.toFixed(1)),
+            er03ReloadAndResetVerified: true,
+            er03HistoryShowNumbersVerified: true,
+            er03BlockedStorageSafe: true,
+          };
         } finally {
           await ctx.close();
         }
@@ -1188,47 +1360,46 @@ async function main() {
     [
       '9. Live Candidate Deployment E2E (http://rp-2607.localhost:18080/portfolio-craft/): UJ-MGR-01, UJ-LEAD-01, UJ-TEST-01, UJ-DEV-01 & Live HTTP 403 UJ-ACCESS-01',
       async () => {
-        // 9a. Authenticate via ReportPortal UAT OAuth token endpoint (NEVER print token or password!)
-        const form = new URLSearchParams({ grant_type: 'password', username: DEMO_USER, password: DEMO_PASS });
-        const authResp = await fetch(`${LIVE_ORIGIN}/uat/sso/oauth/token`, {
-          method: 'POST',
-          headers: {
-            Authorization: 'Basic dWk6dWltYW4=',
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: form.toString(),
-        });
-        assert(authResp.ok, `Live RP token fetch failed: HTTP ${authResp.status}`);
-        const authJson = await authResp.json();
-        const liveToken = authJson.access_token;
-        assert(typeof liveToken === 'string' && liveToken.length > 10, 'Live RP access_token missing');
+        // 9a. Resolve live RP token strictly from environment (REV-ADV-01: zero hardcoded passwords!)
+        const liveToken = await resolveLiveToken();
 
-        // 9b. Verify live HTTP 403 on unauthorized `risk` project AND verify stable /portfolio/ untouched
-        const [forbidResp, stableManifestResp] = await Promise.all([
-          fetch(`${LIVE_ORIGIN}/portfolio-craft/api/projects/risk/overview`, {
+        // 9b. Verify live unauthenticated 401, live HTTP 403 on unassigned project, AND stable /portfolio/ untouched
+        const [unauthResp, forbidResp, stableManifestResp] = await Promise.all([
+          fetch(`${LIVE_ORIGIN}/portfolio-craft/api/overview`),
+          fetch(`${LIVE_ORIGIN}/portfolio-craft/api/projects/${encodeURIComponent(LIVE_FORBIDDEN_PROJECT)}/overview`, {
             headers: { Authorization: `Bearer ${liveToken}` },
           }),
           fetch(`${LIVE_ORIGIN}/portfolio/rp-plugin-manifest.json`),
         ]);
-        assert(forbidResp.status === 403, `Expected live HTTP 403 on /portfolio-craft/api/projects/risk/overview, got ${forbidResp.status}`);
+        assert(unauthResp.status === 401, `Expected live HTTP 401 without token, got ${unauthResp.status}`);
+        assert(
+          forbidResp.status === 403,
+          `Expected live HTTP 403 on /portfolio-craft/api/projects/${LIVE_FORBIDDEN_PROJECT}/overview, got ${forbidResp.status}`,
+        );
         assert(stableManifestResp.ok, `Stable /portfolio/ manifest unreachable: HTTP ${stableManifestResp.status}`);
         const stableManifest = await stableManifestResp.json();
         assert(stableManifest.version === '0.6.2', `Stable /portfolio/ version altered! Got ${stableManifest.version}`);
 
-        // 9c. Open live candidate UI in isolated browser context
+        // 9c. Open live candidate UI in isolated browser context on qi-craft-uat-20261219-g2
         const { ctx, page, pageErrors } = await createSeededContext(browser, LIVE_CANDIDATE_URL, liveToken);
         try {
-          // UJ-MGR-01 (live_backend): Portfolio A loads default_personal 7 streams (4 counted, 85/94 = 90.4%, -4.3 pp)
-          await page.goto(LIVE_CANDIDATE_URL, { waitUntil: 'networkidle' });
-          await page.waitForSelector('[data-testid="portfolio-action-brief"]', { timeout: 15000 });
+          // UJ-MGR-01 (live_backend): Portfolio A loads 8 governed streams (5 counted, 1,844/2,100 = 87.8%)
+          await page.goto(LIVE_CANDIDATE_URL, { waitUntil: 'networkidle', timeout: 30000 });
+          await page.waitForSelector('[data-testid="portfolio-action-brief"]', { timeout: 20000 });
           const liveBriefText = await page.locator('[data-testid="portfolio-action-brief"]').innerText();
-          assert(liveBriefText.includes('90.4%'), `Live Portfolio A missing expected 90.4% (85/94): ${liveBriefText.slice(0, 300)}`);
-          assert(liveBriefText.includes('85/94'), `Live Portfolio A missing expected 85/94`);
-          assert(liveBriefText.includes('4 of 7'), `Live Portfolio A missing expected 4 of 7 counted streams`);
+          assert(liveBriefText.includes('87.8%'), `Live Portfolio A missing expected 87.8%: ${liveBriefText.slice(0, 300)}`);
+          assert(
+            liveBriefText.includes('1,844/2,100') || liveBriefText.includes('1844/2100'),
+            `Live Portfolio A missing expected 1,844/2,100`,
+          );
+          assert(
+            liveBriefText.includes('5 of 8') || liveBriefText.includes('5/8'),
+            `Live Portfolio A missing expected 5 of 8 counted streams`,
+          );
 
-          // UJ-LEAD-01 (live_backend): Switch to Portfolio B -> shared-zero alignment on live streams
+          // UJ-LEAD-01 (live_backend): Switch to Portfolio B -> shared-zero alignment & Not-counted filter invariance
           await page.locator('.view-switch button').nth(1).click();
-          await page.waitForSelector('[data-testid="stream-change-cell"]');
+          await page.waitForSelector('[data-testid="stream-change-cell"]', { timeout: 15000 });
           const liveZeroSpread = await page.evaluate(() => {
             const xs = [...document.querySelectorAll('[data-axis-zero="true"]')].map((el) => {
               const r = el.getBoundingClientRect();
@@ -1238,26 +1409,33 @@ async function main() {
           });
           assert(liveZeroSpread >= 0 && liveZeroSpread <= 1.0, `Live Portfolio B shared-zero misaligned: ${liveZeroSpread}px`);
 
-          // UJ-TEST-01 (live_backend): Click live VaR TI CTA -> lands on default_personal launch 23773 with 3 TI items
-          await page.locator('[data-testid="investigate-ti-row-var-engine-regression-sit"]').click();
-          await page.waitForSelector('[data-testid="failures-table"] tbody tr', { timeout: 15000 });
-          await page.waitForFunction(() => document.querySelectorAll('[data-testid="failures-table"] tbody tr').length === 3);
-          const liveTiRows = await page.locator('[data-testid="failures-table"] tbody tr').count();
-          assert(liveTiRows === 3, `Live VaR TI queue expected 3 rows, got ${liveTiRows}`);
+          // UJ-TEST-01 (live_backend): Click CCD Regression TI CTA -> lands on qi-craft-clearing launch with 205 TI items
+          await page.locator('[data-testid="investigate-ti-row-ccd-regression-sit"]').click();
+          await page.waitForSelector('[data-testid="failures-table"] tbody tr', { timeout: 60000 });
+          await page.waitForSelector('[data-testid="failures-pagination"]', { timeout: 15000 });
+          const livePaginationText = await page.locator('[data-testid="failures-pagination"]').innerText();
+          assert(livePaginationText.includes('205'), `Expected 205 TI failures in live CCD queue, got: ${livePaginationText}`);
 
-          // UJ-DEV-01 (live_backend): Open Single-Case -> Enter Dual-Case -> verify neutral same_assertion_text & Swap
-          await page.locator('[data-testid="failures-table"] tbody tr').nth(0).click();
-          await page.waitForSelector('[data-testid="case-investigation-workspace"]');
-          await page.waitForFunction(() => document.querySelector('[data-testid="case-investigation-workspace"]')?.getAttribute('aria-busy') === 'false');
+          // UJ-DEV-01 (live_backend): Open Case A -> Enter Dual-Case -> select Case B -> verify neutral lexical banner & Swap
+          const searchInput = page.locator('input[type="search"], .pj-search input').first();
+          await searchInput.fill('obligation-');
+          await page.waitForTimeout(300);
+          await page.locator('[data-testid="failures-table"] tbody tr').first().click();
+          await page.waitForSelector('[data-testid="case-investigation-workspace"]', { timeout: 20000 });
+          await page.waitForFunction(
+            () => document.querySelector('[data-testid="case-investigation-workspace"]')?.getAttribute('aria-busy') === 'false',
+            { timeout: 20000 },
+          );
           const singleTimestamp = await page.locator('[data-testid="single-case-timestamp"]').innerText();
           assert(singleTimestamp.length > 0, 'Live single-case timestamp missing');
 
           await page.locator('[data-testid="enter-dual-compare-btn"]').click();
-          await page.waitForSelector('[data-testid="dual-case-workspace"]');
+          await page.waitForSelector('[data-testid="dual-case-workspace"]', { timeout: 20000 });
           await page.waitForFunction(
             () =>
               document.querySelector('[data-pane="pinned"]')?.getAttribute('aria-busy') === 'false' &&
               document.querySelector('[data-pane="compare"]')?.getAttribute('aria-busy') === 'false',
+            { timeout: 20000 },
           );
           const livePinnedBefore = await page.getAttribute('[data-pane="pinned"]', 'data-item-id');
           const liveCompareBefore = await page.getAttribute('[data-pane="compare"]', 'data-item-id');
@@ -1265,25 +1443,126 @@ async function main() {
           await page.locator('[data-testid="dual-swap-btn"]').click();
           await page.waitForFunction((id) => document.querySelector('[data-pane="pinned"]')?.getAttribute('data-item-id') === id, liveCompareBefore);
 
-          // UJ-ACCESS-01 (live_backend): Navigate directly to unauthorized project `risk` -> fail-closed Forbidden UI
-          await page.goto(`${LIVE_CANDIDATE_URL}#/project/risk/overview`, { waitUntil: 'networkidle' });
-          await page.waitForSelector('#pj-forbidden-title', { timeout: 10000 });
+          // UJ-ACCESS-01 (live_backend): Navigate directly to unassigned project -> fail-closed Forbidden UI
+          await page.goto(`${LIVE_CANDIDATE_URL}#/project/${encodeURIComponent(LIVE_FORBIDDEN_PROJECT)}/overview`, { waitUntil: 'networkidle', timeout: 30000 });
+          await page.waitForSelector('#pj-forbidden-title', { timeout: 15000 });
           const forbiddenVisible = await page.locator('#pj-forbidden-title').isVisible();
-          assert(forbiddenVisible, 'Live unauthorized project `risk` did not display #pj-forbidden-title');
+          assert(forbiddenVisible, `Live unassigned project '${LIVE_FORBIDDEN_PROJECT}' did not display #pj-forbidden-title`);
 
           assert(pageErrors.length === 0, `Live page errors: ${pageErrors.join('; ')}`);
           return {
-            liveRate: '90.4% (85/94)',
-            liveCounted: '4 of 7',
+            liveRate: '87.8% (1,844/2,100)',
+            liveCounted: '5 of 8',
             liveZeroSpreadPx: Number(liveZeroSpread.toFixed(2)),
-            liveTiRows,
+            liveCcdTiTotal: 205,
             liveDualSwapped: `${livePinnedBefore} <-> ${liveCompareBefore}`,
+            liveUnauthStatus: unauthResp.status,
+            live403Project: LIVE_FORBIDDEN_PROJECT,
             live403Status: forbidResp.status,
             stableVersionIntact: stableManifest.version,
           };
         } finally {
           await ctx.close();
         }
+      },
+    ],
+    [
+      '10. ER-01 Parameterized Full Compare Roundtrip (25/100 x single/dual on filtered later pages): restores pageSize, page, filter, sort, scrollY & origin focus (CQ-T-020, 022, 035, 048)',
+      async () => {
+        const matrix = [
+          { id: '25-single', pageSize: 25, targetPage: 5, mode: 'single' },
+          { id: '25-dual', pageSize: 25, targetPage: 5, mode: 'dual' },
+          { id: '100-single', pageSize: 100, targetPage: 3, mode: 'single' },
+          { id: '100-dual', pageSize: 100, targetPage: 3, mode: 'dual' },
+        ];
+        const summary = [];
+        for (const cell of matrix) {
+          const { ctx, page, pageErrors } = await createSeededContext(browser, baseUrl, FAKE_TOKEN);
+          try {
+            await page.goto(`${baseUrl}#/project/scale_lab/failures?anchor=20001&defect=ti001`, { waitUntil: 'networkidle' });
+            await page.waitForSelector('[data-testid="failures-table"] tbody tr');
+            await page.waitForSelector('[data-testid="failures-pagination"] select');
+
+            // Apply deterministic non-default sort (`name`) + chosen pageSize + navigate to actual later page
+            const sortSel = page.locator('select.pj-ctx-select:has(option[value="name"])');
+            assert(await sortSel.isVisible(), `ER-01 [${cell.id}]: Failures sort select missing`);
+            await sortSel.selectOption('name');
+            await page.waitForTimeout(100);
+            assert((await sortSel.inputValue()) === 'name', `ER-01 [${cell.id}]: failed to set sort=name`);
+            await page.locator('[data-testid="failures-pagination"] select').selectOption(String(cell.pageSize));
+            await page.waitForTimeout(150);
+            for (let p = 1; p < cell.targetPage; p += 1) {
+              await page.locator('[data-testid="failures-pagination"] button').last().click();
+              await page.waitForTimeout(100);
+            }
+
+            const rowsBefore = await page.locator('[data-testid="failures-table"] tbody tr').count();
+            const pickIdx = Math.min(Math.max(0, rowsBefore - 2), 10);
+            const targetRow = page.locator('[data-testid="failures-table"] tbody tr').nth(pickIdx);
+            const originRowId = await targetRow.getAttribute('id');
+            assert(originRowId, `ER-01 [${cell.id}]: origin row missing DOM id`);
+            await targetRow.scrollIntoViewIfNeeded();
+            await page.waitForTimeout(120);
+            const scrollYBefore = await page.evaluate(() => Math.round(window.scrollY));
+            const rangeBefore = (await page.locator('[data-testid="failures-pagination"]').innerText()).match(/(\d+\s*[–-]\s*\d+\s*of\s*\d+)/i)?.[1] ?? '';
+
+            // Open Single or Dual case workspace -> enter Full Compare -> Return to case -> Exit to Failures list
+            if (cell.mode === 'single') {
+              await targetRow.click();
+              await page.waitForSelector('[data-testid="case-investigation-workspace"]');
+              await page.waitForFunction(() => document.querySelector('[data-testid="case-investigation-workspace"]')?.getAttribute('aria-busy') === 'false');
+              await page.locator('[data-testid="single-full-compare-btn"]').click();
+            } else {
+              await targetRow.locator('[data-testid^="row-compare-btn-"]').click();
+              await page.waitForSelector('[data-testid="dual-case-workspace"]');
+              await page.waitForFunction(() => document.querySelector('[data-pane="pinned"]')?.getAttribute('aria-busy') === 'false');
+              await page.locator('[data-pane="pinned"] button.text-button').filter({ hasText: /Full|Compare|Diff/i }).first().click();
+            }
+
+            await page.waitForSelector('[data-testid="compare-origin-banner"]');
+            await page.waitForSelector('[data-testid="compare-diff-table"]');
+            await page.locator('[data-testid="compare-return-to-case"]').click();
+
+            if (cell.mode === 'single') {
+              await page.waitForSelector('[data-testid="case-investigation-workspace"]');
+              await page.keyboard.press('Escape');
+            } else {
+              await page.waitForSelector('[data-testid="dual-case-workspace"]');
+              await page.locator('[data-testid="dual-back-to-list"]').click();
+            }
+
+            await page.waitForSelector('[data-testid="failures-table"] tbody tr');
+            await page.waitForTimeout(250);
+
+            const pageSizeAfter = Number(await page.locator('[data-testid="failures-pagination"] select').inputValue());
+            const rangeAfter = (await page.locator('[data-testid="failures-pagination"]').innerText()).match(/(\d+\s*[–-]\s*\d+\s*of\s*\d+)/i)?.[1] ?? '';
+            const scrollYAfter = await page.evaluate(() => Math.round(window.scrollY));
+            const activeElementId = await page.evaluate(() => document.activeElement?.id ?? '');
+            const originVisible = (await page.locator(`#${originRowId}`).count()) > 0;
+            const hashAfter = await page.evaluate(() => window.location.hash);
+
+            const sortAfter = await page.locator('select.pj-ctx-select:has(option[value="name"])').inputValue();
+            assert(pageSizeAfter === cell.pageSize, `ER-01 [${cell.id}]: pageSize drifted ${cell.pageSize} -> ${pageSizeAfter}`);
+            assert(rangeAfter === rangeBefore, `ER-01 [${cell.id}]: page range drifted "${rangeBefore}" -> "${rangeAfter}"`);
+            assert(sortAfter === 'name', `ER-01 [${cell.id}]: sort drifted from name -> ${sortAfter}`);
+            assert(originVisible, `ER-01 [${cell.id}]: origin row #${originRowId} not present after return`);
+            assert(activeElementId === originRowId, `ER-01 [${cell.id}]: focus lost (expected #${originRowId}, got #${activeElementId})`);
+            assert(Math.abs(scrollYAfter - scrollYBefore) <= 48, `ER-01 [${cell.id}]: scrollY drifted ${scrollYBefore} -> ${scrollYAfter}`);
+            assert(hashAfter.includes('defect=ti001'), `ER-01 [${cell.id}]: defect=ti001 filter lost (${hashAfter})`);
+            assert(pageErrors.length === 0, `ER-01 [${cell.id}] pageErrors: ${pageErrors.join('; ')}`);
+
+            summary.push({
+              cell: cell.id,
+              pageSize: pageSizeAfter,
+              range: rangeAfter,
+              scrollDeltaPx: scrollYAfter - scrollYBefore,
+              focusedId: activeElementId,
+            });
+          } finally {
+            await ctx.close();
+          }
+        }
+        return { verifiedCells: summary.length, cells: summary };
       },
     ],
   ];

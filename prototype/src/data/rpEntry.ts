@@ -116,7 +116,9 @@ export function syncRpParentProjectHash(project: string): boolean {
         const suffix = orgMatch[2] || `/plugin/${RP_PROJECT_PLUGIN_SLUG}`;
         window.parent.location.hash = `#/organizations/${orgMatch[1]}/projects/${encodeURIComponent(clean)}${suffix}`;
       } else {
-        window.parent.location.hash = `#${encodeURIComponent(clean)}/plugin/${RP_PROJECT_PLUGIN_SLUG}`;
+        const pluginMatch = /^#\/?[^/?]+(\/plugin\/[^?]+)$/.exec(currentHash);
+        const suffix = pluginMatch ? pluginMatch[1] : `/plugin/${RP_PROJECT_PLUGIN_SLUG}`;
+        window.parent.location.hash = `#${encodeURIComponent(clean)}${suffix}`;
       }
       return true;
     }

@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "scenarioVersion": "qi-craft-closeout-20261219-v1",
+  "department": "Post-Trade & Risk Technology (QI Craft UAT)",
+  "timezone": "Asia/Shanghai",
+  "reportportal": {
+    "defaultEndpoint": "http://rp-2607.localhost:18080",
+    "apiBasePath": "/api/v1"
+  },
+  "allowlistProjects": [
+    "qi-craft-clearing",
+    "qi-craft-risk",
+    "qi-craft-connectivity"
+  ],
+  "observedOnlyReferenceProject": {
+    "project": "superadmin_personal",
+    "note": "Existing read-only observed-only large-history project (4,071 launches); NEVER modified by seeder."
+  },
+  "governanceDefaults": {
+    "scopeKey": "pf.scope",
+    "cadenceMinutes": 1440,
+    "graceMinutes": 120,
+    "criticalPassRate": 0.9,
+    "attentionDropPp": 2.0,
+    "scopeTolerance": 0.1
+  },
+  "streams": [
+    {
+      "id": "ccd-regression-sit",
+      "project": "qi-craft-clearing",
+      "team": "Clearing",
+      "name": "CCD Regression",
+      "environment": "SIT",
+      "description": "Continuous clearing cycle full SIT regression (2,000 synthetic logical cases, 250 failures in latest run across 5 diagnostic families)",
+      "match": {
+        "pf.stream": "ccd-regression",
+        "pf.env": "sit"
+      },
+      "allowedRunTypes": ["regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    },
+    {
+      "id": "ncd-settlement-sit",
+      "project": "qi-craft-clearing",
+      "team": "Clearing",
+      "name": "NCD Settlement",
+      "environment": "SIT",
+      "description": "Net clearing DvP settlement SIT regression with interrupted execution (10 completed + 2 interrupted + 8 unobserved = 20 baseline scope)",
+      "match": {
+        "pf.stream": "ncd-settlement",
+        "pf.env": "sit"
+      },
+      "allowedRunTypes": ["regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    },
+    {
+      "id": "margin-validation-uat",
+      "project": "qi-craft-clearing",
+      "team": "Clearing",
+      "name": "Margin Validation",
+      "environment": "UAT",
+      "description": "Initial UAT margin validation run with no prior comparable baseline (non-comparable delta)",
+      "match": {
+        "pf.stream": "margin-validation",
+        "pf.env": "uat"
+      },
+      "allowedRunTypes": ["regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    },
+    {
+      "id": "var-validation-sit",
+      "project": "qi-craft-risk",
+      "team": "Market Risk",
+      "name": "VaR Validation",
+      "environment": "SIT",
+      "description": "Historical and Monte Carlo VaR SIT validation with 0.0 pp unchanged failure rate (2/25)",
+      "match": {
+        "pf.stream": "var-validation",
+        "pf.env": "sit"
+      },
+      "allowedRunTypes": ["regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    },
+    {
+      "id": "frtb-stress-uat",
+      "project": "qi-craft-risk",
+      "team": "Market Risk",
+      "name": "FRTB Stress",
+      "environment": "UAT",
+      "description": "FRTB SBA/IMA stress UAT validation showing partial recovery (+12.0 pp) with 2 remaining failures",
+      "match": {
+        "pf.stream": "frtb-stress",
+        "pf.env": "uat"
+      },
+      "allowedRunTypes": ["regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    },
+    {
+      "id": "fix-gateway-uat",
+      "project": "qi-craft-connectivity",
+      "team": "Connectivity",
+      "name": "FIX Gateway",
+      "environment": "UAT",
+      "description": "FIX 4.4/5.0 session conformance UAT regression (consistently 100% healthy)",
+      "match": {
+        "pf.stream": "fix-gateway",
+        "pf.env": "uat"
+      },
+      "allowedRunTypes": ["regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    },
+    {
+      "id": "dropcopy-recon-sit",
+      "project": "qi-craft-connectivity",
+      "team": "Connectivity",
+      "name": "Drop Copy Reconciliation",
+      "environment": "SIT",
+      "description": "Intraday drop copy reconciliation SIT (last run passed 100%, deliberately overdue at 38h > 26h)",
+      "match": {
+        "pf.stream": "dropcopy-recon",
+        "pf.env": "sit"
+      },
+      "allowedRunTypes": ["regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    },
+    {
+      "id": "order-entry-smoke-preprod",
+      "project": "qi-craft-connectivity",
+      "team": "Connectivity",
+      "name": "Order Entry Smoke",
+      "environment": "Pre-Prod",
+      "description": "Pre-Prod order entry smoke stream with only excluded adhoc execution (no qualified result)",
+      "match": {
+        "pf.stream": "order-entry-smoke",
+        "pf.env": "preprod"
+      },
+      "allowedRunTypes": ["smoke", "regression"],
+      "cadenceMinutes": 1440,
+      "graceMinutes": 120,
+      "criticalPassRate": 0.9,
+      "attentionDropPp": 2.0,
+      "scopeTolerance": 0.1
+    }
+  ]
+}

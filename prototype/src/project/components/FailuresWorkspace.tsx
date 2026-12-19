@@ -96,6 +96,11 @@ export interface FailuresWorkspaceProps {
     returnMode: 'single' | 'dual',
   ) => void;
   onClearAllFilters?: () => void;
+  /** Controlled pagination state preserved across Compare roundtrips (ER-01). */
+  page?: number;
+  onPageChange?: (next: number) => void;
+  pageSize?: PageSizeOption;
+  onPageSizeChange?: (next: PageSizeOption) => void;
 }
 
 const LC_ORDER: Record<string, number> = {
@@ -221,20 +226,32 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
     onCancelCompareEvidence,
     onFullComparePairFromCase,
     onClearAllFilters,
+    page: controlledPage,
+    onPageChange,
+    pageSize: controlledPageSize,
+    onPageSizeChange,
   } = props;
 
   const { locale } = useI18n();
   const dateFmt = localeInfo(locale).format;
   const isHistoricalAnchor = Boolean(anchorRun && currentRun && anchorRun.launchId !== currentRun.launchId);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PageSizeOption>(50);
+  const [localPage, setLocalPage] = useState(1);
+  const [localPageSize, setLocalPageSize] = useState<PageSizeOption>(50);
+  const page = controlledPage ?? localPage;
+  const setPage = onPageChange ?? setLocalPage;
+  const pageSize = controlledPageSize ?? localPageSize;
+  const setPageSize = onPageSizeChange ?? setLocalPageSize;
   const pendingRestoreRef = useRef<{ rowDomId?: string; scrollY?: number } | null>(null);
   const prevViewKindRef = useRef<FailuresViewMode['kind']>(failuresView.kind);
 
   const filterResetKey = `${anchorRun?.launchId ?? 0}|${local.failScope}|${local.sort}|${local.lifecycle.join(',')}|${local.defect.join(',')}|${local.signals.join(',')}|${shared.q}|${JSON.stringify(shared.attrs)}`;
+  const prevFilterResetKeyRef = useRef(filterResetKey);
   useEffect(() => {
-    setPage(1);
-  }, [filterResetKey]);
+    if (prevFilterResetKeyRef.current !== filterResetKey) {
+      prevFilterResetKeyRef.current = filterResetKey;
+      setPage(1);
+    }
+  }, [filterResetKey, setPage]);
 
   const allItems = analysis?.items ?? [];
 
@@ -362,13 +379,22 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
       const restore = pendingRestoreRef.current;
       pendingRestoreRef.current = null;
       const apply = () => {
-        if (typeof restore.scrollY === 'number' && typeof window !== 'undefined') {
-          window.scrollTo({ top: restore.scrollY, behavior: 'auto' });
+        const hasScrollTarget = typeof restore.scrollY === 'number' && typeof window !== 'undefined';
+        if (hasScrollTarget) {
+          window.scrollTo({ top: restore.scrollY!, behavior: 'auto' });
         }
         if (restore.rowDomId) {
           const el = document.getElementById(restore.rowDomId);
           if (el && document.contains(el)) {
-            el.scrollIntoView?.({ block: 'nearest' });
+            if (!hasScrollTarget) {
+              el.scrollIntoView?.({ block: 'nearest' });
+            } else {
+              const rect = el.getBoundingClientRect();
+              const vh = window.innerHeight || 0;
+              if (vh > 0 && (rect.bottom < 0 || rect.top > vh)) {
+                el.scrollIntoView?.({ block: 'nearest' });
+              }
+            }
             el.focus({ preventScroll: true });
           }
         }

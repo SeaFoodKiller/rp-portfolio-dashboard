@@ -8,6 +8,7 @@
  * - In-session cache keying scoped by project + launchId + itemId + baselineId
  */
 import type { EnrichedLeafItem, ItemEvidenceDto } from '../domain/projectTypes';
+import type { PageSizeOption } from './state';
 import { parsePrimaryErrorSummary } from './searchLogic';
 
 export interface CaseRef {
@@ -40,6 +41,10 @@ export interface CompareOriginContext {
   returnMode: 'single' | 'dual';
   pinnedCase?: CaseRef;
   compareCase?: CaseRef | null;
+  returnRowDomId?: string;
+  returnScrollY?: number;
+  listPage?: number;
+  listPageSize?: PageSizeOption;
 }
 
 export function emptyPaneState(target: CaseRef | null = null): PaneLoadState {
