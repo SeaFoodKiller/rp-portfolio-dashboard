@@ -6,7 +6,7 @@
  * - Two coordinated charts: Failures by active dimension + Native defect classification (strictly FAILED leaves, excluding skipped auto-TI per PD-DI-05)
  * - High-density Scenario Table respecting `Table Density` (FR-05), readable names + technical ID, clickable 9x14px History Strip (honest AMBIGUOUS per FR-03), and native RP deep links
  */
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   EnrichedLeafItem,
   HistoryStripCell,
@@ -24,6 +24,7 @@ import {
   fmtCount,
   fmtDurationMs,
   fmtShortDate,
+  hasActiveSharedFilters,
   hasDistinctRawName,
   hasFailuresLocalFilters,
   matchesSharedFilters,
@@ -35,6 +36,16 @@ import {
 } from '../state';
 import { TablePagination } from './TablePagination';
 import type { CaseNavEntry } from './EvidenceInspector';
+import {
+  emptyPaneState,
+  leafItemToCaseRef,
+  pickDefaultCompareCase,
+  type CaseRef,
+  type FailuresViewMode,
+  type PaneLoadState,
+} from '../caseWorkspaceState';
+import { CaseInvestigationWorkspace } from './CaseInvestigationWorkspace';
+import { DualCaseCompareView } from './DualCaseCompareView';
 
 export interface FailuresWorkspaceProps {
   overview: ProjectOverviewDto;
@@ -60,6 +71,36 @@ export interface FailuresWorkspaceProps {
   viewPrefs: ViewPreferences;
   crossLaunchSearchEnabled?: boolean;
   onOpenCrossLaunchSearch?: (seedQuery?: string, triggerEl?: HTMLElement | null) => void;
+  // Project A & Project B workspace integration (optional for backward compatibility with standalone tests)
+  failuresView?: FailuresViewMode;
+  singlePane?: PaneLoadState;
+  pinnedPane?: PaneLoadState;
+  comparePane?: PaneLoadState;
+  onEnterSingleCase?: (target: CaseRef, returnScrollY?: number) => void;
+  onEnterDualCase?: (pinned: CaseRef, compare: CaseRef | null, returnScrollY?: number) => void;
+  onUpdateDualPinned?: (next: CaseRef) => void;
+  onUpdateDualCompare?: (next: CaseRef | null) => void;
+  onSwapDualSides?: () => void;
+  onExitDualToSingle?: (target?: CaseRef) => void;
+  onBackToFailuresList?: () => void;
+  onRetrySingleEvidence?: () => void;
+  onCancelSingleEvidence?: () => void;
+  onRetryPinnedEvidence?: () => void;
+  onCancelPinnedEvidence?: () => void;
+  onRetryCompareEvidence?: () => void;
+  onCancelCompareEvidence?: () => void;
+  onFullComparePairFromCase?: (
+    baseId: number,
+    candId: number,
+    originCase: CaseRef,
+    returnMode: 'single' | 'dual',
+  ) => void;
+  onClearAllFilters?: () => void;
+  /** Controlled pagination state preserved across Compare roundtrips (ER-01). */
+  page?: number;
+  onPageChange?: (next: number) => void;
+  pageSize?: PageSizeOption;
+  onPageSizeChange?: (next: PageSizeOption) => void;
 }
 
 const LC_ORDER: Record<string, number> = {
@@ -166,18 +207,51 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
     viewPrefs,
     crossLaunchSearchEnabled = false,
     onOpenCrossLaunchSearch,
+    failuresView = { kind: 'list' },
+    singlePane = emptyPaneState(),
+    pinnedPane = emptyPaneState(),
+    comparePane = emptyPaneState(),
+    onEnterSingleCase,
+    onEnterDualCase,
+    onUpdateDualPinned,
+    onUpdateDualCompare,
+    onSwapDualSides,
+    onExitDualToSingle,
+    onBackToFailuresList,
+    onRetrySingleEvidence,
+    onCancelSingleEvidence,
+    onRetryPinnedEvidence,
+    onCancelPinnedEvidence,
+    onRetryCompareEvidence,
+    onCancelCompareEvidence,
+    onFullComparePairFromCase,
+    onClearAllFilters,
+    page: controlledPage,
+    onPageChange,
+    pageSize: controlledPageSize,
+    onPageSizeChange,
   } = props;
 
   const { locale } = useI18n();
   const dateFmt = localeInfo(locale).format;
   const isHistoricalAnchor = Boolean(anchorRun && currentRun && anchorRun.launchId !== currentRun.launchId);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PageSizeOption>(50);
+  const [localPage, setLocalPage] = useState(1);
+  const [localPageSize, setLocalPageSize] = useState<PageSizeOption>(50);
+  const page = controlledPage ?? localPage;
+  const setPage = onPageChange ?? setLocalPage;
+  const pageSize = controlledPageSize ?? localPageSize;
+  const setPageSize = onPageSizeChange ?? setLocalPageSize;
+  const pendingRestoreRef = useRef<{ rowDomId?: string; scrollY?: number } | null>(null);
+  const prevViewKindRef = useRef<FailuresViewMode['kind']>(failuresView.kind);
 
   const filterResetKey = `${anchorRun?.launchId ?? 0}|${local.failScope}|${local.sort}|${local.lifecycle.join(',')}|${local.defect.join(',')}|${local.signals.join(',')}|${shared.q}|${JSON.stringify(shared.attrs)}`;
+  const prevFilterResetKeyRef = useRef(filterResetKey);
   useEffect(() => {
-    setPage(1);
-  }, [filterResetKey]);
+    if (prevFilterResetKeyRef.current !== filterResetKey) {
+      prevFilterResetKeyRef.current = filterResetKey;
+      setPage(1);
+    }
+  }, [filterResetKey, setPage]);
 
   const allItems = analysis?.items ?? [];
 
@@ -268,13 +342,93 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
   }, [anchorRun, analysis?.baseline?.launchId, visibleItems]);
 
   // Keep the paginated table in sync when J/K or Next/Prev crosses a page boundary so Esc focuses the current row
+  const effectiveActiveKey =
+    failuresView.kind === 'single'
+      ? `${failuresView.active.launchId}:${failuresView.active.itemId}`
+      : failuresView.kind === 'dual'
+        ? `${failuresView.pinned.launchId}:${failuresView.pinned.itemId}`
+        : activeCaseKey;
+
   useEffect(() => {
-    if (!activeCaseKey || !anchorRun) return;
-    const idx = visibleItems.findIndex((it) => `${anchorRun.launchId}:${it.itemId}` === activeCaseKey);
+    if (!effectiveActiveKey || !anchorRun) return;
+    const idx = visibleItems.findIndex((it) => `${anchorRun.launchId}:${it.itemId}` === effectiveActiveKey);
     if (idx < 0) return;
     const targetPage = Math.floor(idx / pageSize) + 1;
     if (targetPage !== page) setPage(targetPage);
-  }, [activeCaseKey, anchorRun, visibleItems, pageSize, page]);
+  }, [effectiveActiveKey, anchorRun, visibleItems, pageSize, page]);
+
+  // Track return row & scroll position while in Single/Dual mode, and restore cleanly on return to List
+  useEffect(() => {
+    const prevKind = prevViewKindRef.current;
+    prevViewKindRef.current = failuresView.kind;
+    if (failuresView.kind === 'single') {
+      pendingRestoreRef.current = {
+        rowDomId: failuresView.active.rowDomId ?? failuresView.returnRowDomId,
+        scrollY: failuresView.returnScrollY,
+      };
+      return;
+    }
+    if (failuresView.kind === 'dual') {
+      pendingRestoreRef.current = {
+        rowDomId: failuresView.pinned.rowDomId ?? failuresView.returnRowDomId,
+        scrollY: failuresView.returnScrollY,
+      };
+      return;
+    }
+    if (prevKind !== 'list' && pendingRestoreRef.current) {
+      const restore = pendingRestoreRef.current;
+      pendingRestoreRef.current = null;
+      const apply = () => {
+        const hasScrollTarget = typeof restore.scrollY === 'number' && typeof window !== 'undefined';
+        if (hasScrollTarget) {
+          window.scrollTo({ top: restore.scrollY!, behavior: 'auto' });
+        }
+        if (restore.rowDomId) {
+          const el = document.getElementById(restore.rowDomId);
+          if (el && document.contains(el)) {
+            if (!hasScrollTarget) {
+              el.scrollIntoView?.({ block: 'nearest' });
+            } else {
+              const rect = el.getBoundingClientRect();
+              const vh = window.innerHeight || 0;
+              if (vh > 0 && (rect.bottom < 0 || rect.top > vh)) {
+                el.scrollIntoView?.({ block: 'nearest' });
+              }
+            }
+            el.focus({ preventScroll: true });
+          }
+        }
+      };
+      const raf = window.requestAnimationFrame(apply);
+      const timer = window.setTimeout(apply, 30);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
+      };
+    }
+  }, [failuresView]);
+
+  // Dual-Case right-pane filter obedience (CQ-JB-03): Right pane strictly obeys current `visibleItems`
+  // while Left (`pinned`) stays pinned (showing R15 out-of-filter badge if excluded by local filters).
+  useEffect(() => {
+    if (failuresView.kind !== 'dual' || !anchorRun || !onUpdateDualCompare) return;
+    const curCompare = failuresView.compare;
+    const baseId = analysis?.baseline?.launchId ?? null;
+    if (visibleItems.length === 0) {
+      if (curCompare !== null) onUpdateDualCompare(null);
+      return;
+    }
+    const stillVisible =
+      curCompare !== null &&
+      curCompare.launchId === anchorRun.launchId &&
+      visibleItems.some((it) => it.itemId === curCompare.itemId);
+    if (!stillVisible) {
+      const next =
+        pickDefaultCompareCase(failuresView.pinned, visibleItems, anchorRun.launchId, baseId) ??
+        leafItemToCaseRef(visibleItems[0], anchorRun.launchId, baseId);
+      onUpdateDualCompare(next);
+    }
+  }, [failuresView, visibleItems, anchorRun, analysis?.baseline?.launchId, onUpdateDualCompare]);
 
   // Facet counts (disjunctive per facet so counts reconcile accurately!)
   const lcCounts = useMemo(() => {
@@ -449,6 +603,232 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
       <section className="pj-panel" style={{ padding: 24 }}>
         <p className="pj-muted">{t('pj.ov.noRunsTitle')}</p>
       </section>
+    );
+  }
+
+  const clearFiltersHandler = () => {
+    if (onClearAllFilters) {
+      onClearAllFilters();
+    } else {
+      onLocalChange({ ...local, failScope: 'failed', lifecycle: [], defect: [], signals: [] });
+    }
+  };
+
+  const openCaseForRow = (
+    it: EnrichedLeafItem,
+    launchId: number,
+    specificItemId?: number,
+    rowDomId?: string,
+  ) => {
+    const baseId = launchId === analysis.launch.launchId ? analysis.baseline?.launchId ?? null : null;
+    if (onEnterSingleCase) {
+      onEnterSingleCase(
+        {
+          launchId,
+          itemId: specificItemId ?? it.itemId,
+          baselineId: baseId,
+          rowDomId,
+          label: it.displayName,
+          testCaseId: it.testCaseId,
+          itemSnapshot: it,
+        },
+        typeof window !== 'undefined' ? window.scrollY : 0,
+      );
+    } else {
+      onOpenCase(it, launchId, specificItemId, { navList: caseNavList, rowDomId });
+    }
+  };
+
+  const openDualForRow = (it: EnrichedLeafItem) => {
+    if (!onEnterDualCase) return;
+    const baseId = analysis.baseline?.launchId ?? null;
+    const pinnedRef = leafItemToCaseRef(it, anchorRun.launchId, baseId);
+    const compareRef = pickDefaultCompareCase(pinnedRef, visibleItems, anchorRun.launchId, baseId);
+    onEnterDualCase(pinnedRef, compareRef, typeof window !== 'undefined' ? window.scrollY : 0);
+  };
+
+  // ---- Project A: Full-width Focused Single-Case Investigation ----
+  if (failuresView.kind === 'single' && onEnterSingleCase && onBackToFailuresList) {
+    const activeRef = failuresView.active;
+    const matchedSnapshot =
+      activeRef.launchId === anchorRun.launchId
+        ? allItems.find((it) => it.itemId === activeRef.itemId) ?? activeRef.itemSnapshot ?? null
+        : activeRef.itemSnapshot ?? null;
+    const sourceOutsideFilter =
+      activeRef.launchId === anchorRun.launchId &&
+      !visibleItems.some((it) => it.itemId === activeRef.itemId);
+
+    return (
+      <div>
+        {isHistoricalAnchor && currentRun && (
+          <div className="pj-anchor-banner" role="status">
+            <div className="pj-anchor-banner-left">
+              <span className="pj-pin a">A</span>
+              <span>
+                {t('pj.fl.anchorBanner', {
+                  anchorId: anchorRun.launchId,
+                  date: fmtShortDate(anchorRun.endTime ?? anchorRun.startTime, dateFmt),
+                  failed: failedTotal,
+                  currentId: currentRun.launchId,
+                })}
+              </span>
+            </div>
+            <button type="button" className="btn btn--sm btn--primary" onClick={onClearAnchor}>
+              {t('pj.ov.returnToCurrent', { id: currentRun.launchId })}
+            </button>
+          </div>
+        )}
+        <CaseInvestigationWorkspace
+          overview={overview}
+          target={activeRef}
+          pane={singlePane}
+          navList={caseNavList}
+          totalPoolCount={basePool.length}
+          itemSnapshot={matchedSnapshot}
+          sourceOutsideFilter={sourceOutsideFilter}
+          onBackToList={onBackToFailuresList}
+          onNavigateCase={(entry) => {
+            const snap = allItems.find((it) => it.itemId === entry.itemId) ?? null;
+            onEnterSingleCase(
+              {
+                launchId: entry.launchId,
+                itemId: entry.itemId,
+                baselineId: entry.baselineId ?? analysis.baseline?.launchId ?? null,
+                rowDomId: entry.rowDomId,
+                label: entry.label ?? snap?.displayName,
+                testCaseId: snap?.testCaseId ?? null,
+                itemSnapshot: snap,
+              },
+              failuresView.returnScrollY,
+            );
+          }}
+          onEnterDualCompare={(pinnedRef) => {
+            if (!onEnterDualCase) return;
+            const compareRef = pickDefaultCompareCase(
+              pinnedRef,
+              visibleItems,
+              anchorRun.launchId,
+              analysis.baseline?.launchId ?? null,
+            );
+            onEnterDualCase(pinnedRef, compareRef, failuresView.returnScrollY);
+          }}
+          onRetry={onRetrySingleEvidence ?? (() => undefined)}
+          onCancelLoad={onCancelSingleEvidence ?? onBackToFailuresList}
+          onFullComparePair={(baseId, candId, originCase) => {
+            onFullComparePairFromCase?.(baseId, candId, originCase, 'single');
+          }}
+          onClearAllFilters={clearFiltersHandler}
+        />
+      </div>
+    );
+  }
+
+  // ---- Project B: On-Demand Dual-Case Side-by-Side Verification ----
+  if (
+    failuresView.kind === 'dual' &&
+    onUpdateDualPinned &&
+    onUpdateDualCompare &&
+    onSwapDualSides &&
+    onExitDualToSingle &&
+    onBackToFailuresList
+  ) {
+    const hasAnyFilters = hasFailuresLocalFilters(local) || hasActiveSharedFilters(shared);
+    return (
+      <div>
+        {isHistoricalAnchor && currentRun && (
+          <div className="pj-anchor-banner" role="status">
+            <div className="pj-anchor-banner-left">
+              <span className="pj-pin a">A</span>
+              <span>
+                {t('pj.fl.anchorBanner', {
+                  anchorId: anchorRun.launchId,
+                  date: fmtShortDate(anchorRun.endTime ?? anchorRun.startTime, dateFmt),
+                  failed: failedTotal,
+                  currentId: currentRun.launchId,
+                })}
+              </span>
+            </div>
+            <button type="button" className="btn btn--sm btn--primary" onClick={onClearAnchor}>
+              {t('pj.ov.returnToCurrent', { id: currentRun.launchId })}
+            </button>
+          </div>
+        )}
+
+        {/* Compact inline local filter bar so users can filter the right queue in-place (enables R15 pinned workflow) */}
+        <div className="pj-dual-filter-strip" data-testid="dual-local-filter-strip">
+          <span className="pj-chips-label">{t('pj.fl.facetDefect')}</span>
+          <button
+            type="button"
+            className={`pj-chip${local.defect.length === 0 ? ' active' : ''}`}
+            aria-pressed={local.defect.length === 0}
+            onClick={() => onLocalChange({ ...local, defect: [] })}
+          >
+            {t('pf.cmp.quickAll')} ({failedTotal})
+          </button>
+          {defectCounts.map((d) => {
+            const active = local.defect.includes(d.locator) || local.defect.includes(d.typeRef);
+            return (
+              <button
+                key={d.locator}
+                type="button"
+                className={`pj-chip${active ? ' alert' : ''}`}
+                data-testid={`dual-filter-defect-${d.shortName}`}
+                aria-pressed={active}
+                onClick={() => {
+                  const next = active
+                    ? local.defect.filter((x) => x !== d.locator && x !== d.typeRef)
+                    : [d.locator];
+                  onLocalChange({ ...local, defect: next });
+                }}
+              >
+                <span>
+                  {d.shortName} · {d.longName} ({d.count})
+                </span>
+              </button>
+            );
+          })}
+          {hasAnyFilters && (
+            <button
+              type="button"
+              className="pj-chip clear-btn"
+              data-testid="dual-strip-clear-filters"
+              onClick={clearFiltersHandler}
+            >
+              {t('pj.case.clearAllFilters')}
+            </button>
+          )}
+        </div>
+
+        <DualCaseCompareView
+          overview={overview}
+          anchorLaunchId={anchorRun.launchId}
+          baselineLaunchId={analysis.baseline?.launchId ?? null}
+          visibleItems={visibleItems}
+          allItems={allItems}
+          pinned={failuresView.pinned}
+          compare={failuresView.compare}
+          pinnedPane={pinnedPane}
+          comparePane={comparePane}
+          onSelectPinned={onUpdateDualPinned}
+          onSelectCompare={onUpdateDualCompare}
+          onSwapSides={onSwapDualSides}
+          onReadAlone={(target) => onExitDualToSingle(target)}
+          onExitToSingle={() => onExitDualToSingle(failuresView.pinned)}
+          onBackToList={onBackToFailuresList}
+          onRetryPinned={onRetryPinnedEvidence ?? (() => undefined)}
+          onRetryCompare={onRetryCompareEvidence ?? (() => undefined)}
+          onCancelPinned={onCancelPinnedEvidence ?? (() => undefined)}
+          onCancelCompare={onCancelCompareEvidence ?? (() => undefined)}
+          onClearFiltersAndReadAlone={(target) => {
+            clearFiltersHandler();
+            onExitDualToSingle(target);
+          }}
+          onClearAllFilters={clearFiltersHandler}
+          onFullComparePair={(baseId, candId, originCase) => {
+            onFullComparePairFromCase?.(baseId, candId, originCase, 'dual');
+          }}
+        />
+      </div>
     );
   }
 
@@ -921,11 +1301,11 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                           id={rowDomId}
                           data-case-row-key={`${anchorRun.launchId}:${it.itemId}`}
                           tabIndex={0}
-                          onClick={() => onOpenCase(it, anchorRun.launchId, undefined, { navList: caseNavList, rowDomId })}
+                          onClick={() => openCaseForRow(it, anchorRun.launchId, undefined, rowDomId)}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
-                              onOpenCase(it, anchorRun.launchId, undefined, { navList: caseNavList, rowDomId });
+                              openCaseForRow(it, anchorRun.launchId, undefined, rowDomId);
                             }
                           }}
                         >
@@ -1026,7 +1406,7 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                               cells={it.history}
                               anchorLaunchId={anchorRun.launchId}
                               dateFmt={dateFmt}
-                              onSelectCell={(lid, iid) => onOpenCase(it, lid, iid)}
+                              onSelectCell={(lid, iid) => openCaseForRow(it, lid, iid, rowDomId)}
                             />
                           </td>
                           {viewPrefs.columns.duration && (
@@ -1045,29 +1425,68 @@ export function FailuresWorkspace(props: FailuresWorkspaceProps) {
                             </td>
                           )}
                           <td className="num-col" onClick={(e) => e.stopPropagation()}>
-                            <ExternalLink className="pj-rp-mini" href={itemUrl} title={t('pj.common.openInRp')}>
-                              RP
-                            </ExternalLink>
+                            <div className="pj-row-actions">
+                              {onEnterDualCase && (
+                                <button
+                                  type="button"
+                                  className="pj-row-compare-btn"
+                                  data-testid={`row-compare-btn-${it.itemId}`}
+                                  title={t('pj.case.pinAndCompare')}
+                                  onClick={() => openDualForRow(it)}
+                                >
+                                  {t('pj.case.compareActionShort')}
+                                </button>
+                              )}
+                              <ExternalLink className="pj-rp-mini" href={itemUrl} title={t('pj.common.openInRp')}>
+                                RP
+                              </ExternalLink>
+                            </div>
                           </td>
                         </tr>
                       );
                     })
                   ) : (
                     <tr>
-                      <td colSpan={9} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-2)' }}>
-                        <div>{t('pj.fl.emptyMatch')}</div>
-                        {crossLaunchSearchEnabled && onOpenCrossLaunchSearch && (
-                          <div className="pj-empty-cross-cta" data-testid="pj-failures-zero-match-cta">
-                            <span>{t('search.entry.zeroMatchHint')}</span>
-                            <button
-                              type="button"
-                              className="btn btn--sm"
-                              onClick={(e) => onOpenCrossLaunchSearch(shared.q, e.currentTarget)}
-                            >
-                              {t('search.entry.zeroMatchCta')}
-                            </button>
+                      <td colSpan={9} className="pj-zero-match-cell">
+                        <div className="pj-zero-match-stack">
+                          <div className="pj-zero-match-box" data-testid="failures-zero-match-banner">
+                            {allItems.length > 0 ? (
+                              <p className="pj-zero-match-summary num">
+                                {t('pj.case.zeroMatchSummary', {
+                                  runId: anchorRun.launchId,
+                                  failed: failedTotal,
+                                  total: allItems.length,
+                                })}
+                              </p>
+                            ) : (
+                              <div className="pj-zero-match-title">{t('pj.fl.emptyMatch')}</div>
+                            )}
+                            <div className="pj-zero-match-actions">
+                              {(hasFailuresLocalFilters(local) || hasActiveSharedFilters(shared) || local.failScope !== 'failed') && (
+                                <button
+                                  type="button"
+                                  className="btn btn--sm btn--primary"
+                                  data-testid="failures-clear-all-filters"
+                                  onClick={clearFiltersHandler}
+                                >
+                                  {t('pj.case.clearAllFilters')}
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        )}
+                          {crossLaunchSearchEnabled && onOpenCrossLaunchSearch && (
+                            <div className="pj-empty-cross-cta pj-empty-cross-cta--centered" data-testid="pj-failures-zero-match-cta">
+                              <span>{t('search.entry.zeroMatchHint')}</span>
+                              <button
+                                type="button"
+                                className="btn btn--sm"
+                                onClick={(e) => onOpenCrossLaunchSearch(shared.q, e.currentTarget)}
+                              >
+                                {t('search.entry.zeroMatchCta')}
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )}

@@ -1,0 +1,96 @@
+{
+  "status": "CANDIDATE_BUILT_AND_ISOLATED_DEPLOYED",
+  "product_phase": "0.6.2-qi-craft-branch-candidate (Scenario Closeout: Portfolio A/B + Project A/B + ER-01..06 + REV-ADV-01; Overview R6 & TEST-11 excluded)",
+  "owner_uat_status": "PENDING",
+  "baseline_source_commit": "757150829e6ea8255fef57e9d9ec31850dcdc6a7",
+  "candidate_source_commit": "ebc2e4904a974cd5c6934ff152625c229c973782",
+  "evidence_commit": "PENDING_FINAL_EVIDENCE_INDEX_COMMIT",
+  "branch": "qi_craft_implementation_062",
+  "git_tag": "",
+  "package_versions": {
+    "bff": "0.6.2",
+    "prototype": "0.6.2"
+  },
+  "image_reference": "rp-portfolio:0.6.2-qi-craft-ebc2e49",
+  "image_identity": "sha256:e73570d384c0329ce5145890bd92f05af3acd13d4e8c4c994a6f434fa7e3d8f3",
+  "image_identity_kind": "local_image_id",
+  "kind_import_oci_manifest_digest": "sha256:a652f56a113077835465563f65a19655736b17479d1f227e78e12caa4f96d873",
+  "image_source_commit": "ebc2e4904a974cd5c6934ff152625c229c973782",
+  "chart_version": "rp-portfolio-0.3.2",
+  "app_version": "0.6.2",
+  "plugin_version": "0.6.2",
+  "helm_revision": 4,
+  "candidate_namespace": "rp-portfolio-candidate",
+  "candidate_helm_release": "rp-portfolio-candidate",
+  "deployment_url": "http://rp-2607.localhost:18080/portfolio-craft/",
+  "rp_host_plugin": {
+    "plugin_id": "portfolio-overview-craft",
+    "rp_plugin_type_id": 9,
+    "portfolio_url": "http://rp-2607.localhost:18080/ui/#qi-craft-clearing/plugin/portfolio-craft",
+    "project_quality_url": "http://rp-2607.localhost:18080/ui/#qi-craft-clearing/plugin/project-quality-craft",
+    "rollback_command": "DELETE /api/v1/plugin/9 (via ReportPortal Admin UI or API; leaves stable portfolio-overview type=8 untouched)"
+  },
+  "baseline_comparison_environment": {
+    "purpose": "Isolated same-data 0.6.2 comparison app (unmodified pinned 0.6.2 image serving identical qi-craft-uat-20261219-g2 streams.yaml on dedicated host so hardcoded 0.6.2 /portfolio/api resolves to its own BFF without modifying stable /portfolio/)",
+    "source_commit": "757150829e6ea8255fef57e9d9ec31850dcdc6a7",
+    "image_reference": "rp-portfolio:0.6.2",
+    "image_identity": "sha256:a038103b55c53380c6d62b08694e30f7dcfb3defce4e00306d48f9813e2a65b8",
+    "namespace": "rp-portfolio-baseline",
+    "helm_release": "rp-portfolio-baseline",
+    "helm_revision": 2,
+    "url": "http://rp-baseline-062.localhost:18080/portfolio/",
+    "rp_ui_login_url": "http://rp-baseline-062.localhost:18080/ui/#login",
+    "streams_yaml_sha256": "2cc50733222bd17e4fa2313d71d9138333715f03ee86ebf64e3d8318f2c4d6fb"
+  },
+  "stable_environment": {
+    "branch": "v1.1-product-craft",
+    "source_commit": "757150829e6ea8255fef57e9d9ec31850dcdc6a7",
+    "image_reference": "rp-portfolio:0.6.2",
+    "image_identity": "sha256:a038103b55c53380c6d62b08694e30f7dcfb3defce4e00306d48f9813e2a65b8",
+    "namespace": "rp-portfolio",
+    "helm_release": "rp-portfolio",
+    "helm_revision": 67,
+    "url": "http://rp-2607.localhost:18080/portfolio/",
+    "streams_yaml_sha256": "dfac1166a391fc7365735cb172d3bca77da09f6ddb137d4c6cf458db544d180a",
+    "rp_plugin_type_id": 8,
+    "unchanged": true
+  },
+  "dataset_generation": "qi-craft-uat-20261219-g2",
+  "dataset_streams_yaml_sha256": "2cc50733222bd17e4fa2313d71d9138333715f03ee86ebf64e3d8318f2c4d6fb",
+  "fixture_version": "qi-craft-closeout-20261219-v1",
+  "fixture_as_of": "2026-12-19T02:35:00Z",
+  "built_at": "2026-12-19T03:06:22Z",
+  "verified_at": "2026-12-19T03:06:39Z",
+  "artifacts": [
+    {
+      "name": "bff/dist/index.mjs",
+      "sha256": "6bfb31e369273a9dd017289ee5ffb4e9e81267800dc9b8087d408bb5045cbcc2"
+    },
+    {
+      "name": "prototype/dist/index.html",
+      "sha256": "39b3be8b142fc7602d14c018a5e43019f519ac03575acfbefdf966faea4087fe"
+    },
+    {
+      "name": "prototype/dist/assets/index-B1CiWGlq.js",
+      "sha256": "d18f98962656fe6edab025f40b2b812b44a63989815392bb968cbaf7148c2aa0"
+    },
+    {
+      "name": "prototype/dist/assets/index-DSeortUK.css",
+      "sha256": "98e89f7f04ac00f006832ff63f5c971a403005a2f3fa8568ccb46e1240905ab1"
+    },
+    {
+      "name": "evidence/final/candidate_source_and_deployment.txt",
+      "sha256": "104c366e0cc5595a23248acbdd543589b7a0cc26fdb1ba77147e85bb1e91cd01"
+    },
+    {
+      "name": "evidence/final/stable_062_baseline_after.txt",
+      "sha256": "2039a0affe13952cf0358ed8d6e9953ecfda2c2b7dfadf589d5d0a1b9bd73470"
+    }
+  ],
+  "rollback_reference": {
+    "candidate_only": "helm rollback rp-portfolio-candidate 2 -n rp-portfolio-candidate (restores prior 2b2812d candidate) OR tear down completely with: helm uninstall rp-portfolio-candidate -n rp-portfolio-candidate && kubectl delete ns rp-portfolio-candidate && helm uninstall rp-portfolio-baseline -n rp-portfolio-baseline && kubectl delete ns rp-portfolio-baseline && kubectl -n reportportal delete ing rp-baseline-062-rp-mirror && DELETE /api/v1/plugin/9. NEVER modifies stable rp-portfolio (rev 67) or ReportPortal launches.",
+    "stable_untouched": "Stable 0.6.2 remains untouched at namespace rp-portfolio (Helm rev 67, image rp-portfolio:0.6.2, URL http://rp-2607.localhost:18080/portfolio/, plugin portfolio-overview id=8)."
+  },
+  "publication_status": "READY_FOR_OWNER_UAT_PENDING_ACCEPTANCE (isolated local candidate only; NOT merged to v1.1-product-craft; NOT replacing stable 0.6.2)",
+  "notes": "Distinct identities preserved: package/appVersion/plugin remain 0.6.2; candidate source commit is ebc2e49; candidate image is rp-portfolio:0.6.2-qi-craft-ebc2e49 (local Docker image ID sha256:e73570d3..., distinct from kind OCI archive digest sha256:a652f56a...); Helm revision 4 is isolated candidate release (distinct from stable rev 67 and isolated baseline comparison rev 2)."
+}

@@ -449,6 +449,7 @@ export function ProjectChrome(props: ProjectChromeProps) {
                 value={scopeId}
                 onChange={(e) => onScopeChange(e.target.value)}
               >
+                {scopes.length === 0 && <option value="">—</option>}
                 {scopes.map((sc) => (
                   <option key={sc.id} value={sc.id}>
                     {overview?.scanIncomplete && overview.totalAvailableLaunches && sc.id === 'obs:all'

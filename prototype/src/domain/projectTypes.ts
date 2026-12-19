@@ -453,6 +453,8 @@ export interface CompareDto {
     baselineOnlyCount: number;
     unobservedIncompleteCount: number;
     interruptedOutcomeCount?: number;
+    /** Exact 1:1 native testCaseId matches observed in candidate (3x3 matrix + outside-matrix interrupted outcomes). */
+    exactMatchedObservedCount?: number;
   };
   matrix: TransitionMatrix3x3;
   dimensions: AttributeDimensionSummary[];

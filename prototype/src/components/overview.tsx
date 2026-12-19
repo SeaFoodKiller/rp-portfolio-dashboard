@@ -24,7 +24,7 @@ import { useI18n } from '../i18n/provider';
 import { t } from '../i18n/t';
 import { RP_BASE_URL } from '../data/api';
 import { buildFullTabUrl, isEmbeddedInRp } from '../data/rpEntry';
-import { streamHref, type Filters, type GroupBy } from '../state/route';
+import { projectHref, streamHref, type Filters, type GroupBy } from '../state/route';
 import {
   capturePortfolioReturnState,
   shouldCaptureNavigationClick,
@@ -263,7 +263,7 @@ export function classifyStreamChangeCell(s: StreamSnapshot, axisMaxPp: number): 
     return { kind: 'zero', pp: 0, approximate, halfWidthPct: 0 };
   }
   const denom = Math.max(1, axisMaxPp);
-  const halfWidthPct = Math.min(50, Math.max(3, (Math.abs(ppVal) / denom) * 50));
+  const halfWidthPct = Math.min(50, (Math.abs(ppVal) / denom) * 50);
   return {
     kind: ppVal < 0 ? 'negative' : 'positive',
     pp: ppVal,
@@ -303,7 +303,16 @@ export function StreamTableRow({
   const tiTarget = uninvestigatedFailuresTarget(s);
   const tiRowControlId = `portfolio-ti-row-${s.key}`;
   const detailRowControlId = `portfolio-detail-row-${s.key}`;
+  const interruptedRowControlId = `portfolio-interrupted-row-${s.key}`;
   const detailHref = streamHref(s.config.project, s.config.id);
+  const interruptedCompareHref =
+    sig.execution === 'interrupted' && l
+      ? projectHref(s.config.project, 'compare', {
+          scope: `stream:${s.config.id}`,
+          cand: String(l.launchId),
+          ...(s.previous ? { base: String(s.previous.launchId) } : {}),
+        })
+      : null;
   const changeVis = classifyStreamChangeCell(s, axisMaxPp);
 
   // Test quality cell (DI-01, DI-03, DI-04)
@@ -437,8 +446,10 @@ export function StreamTableRow({
           <span className="stream-name">{s.config.name}</span>
           <span className="env">{s.config.environment}</span>
         </div>
-        <div className="table-meta">
+        <div className="table-meta row-meta-line">
           <StateLabel state={st} />
+          <span aria-hidden="true">·</span>
+          <span className="row-team">{t('team.name', { team: s.config.team })}</span>
         </div>
       </th>
       <td>
@@ -455,13 +466,18 @@ export function StreamTableRow({
         )}
       </td>
       <td>
-        <div className={isCounted ? '' : 'table-main'}>{t(coverageLabel(sig.reporting))}</div>
+        <div className={`reporting-cell-status${isCounted ? '' : ' table-main'}`}>
+          <i className={`mark mark--xs cov-seg--${sig.reporting}`} data-cov-bucket={sig.reporting} aria-hidden="true" />
+          <span>{t(coverageLabel(sig.reporting))}</span>
+        </div>
         {freshnessText && <div className="table-meta num">{freshnessText}</div>}
       </td>
       <td
         className={`table-change num${changeVis.kind === 'negative' ? ' negative' : changeVis.kind === 'positive' ? ' positive' : ''}`}
         data-testid="stream-change-cell"
         data-change-kind={changeVis.kind}
+        data-delta-pp={changeVis.pp !== null ? changeVis.pp.toFixed(1) : ''}
+        data-axis-max-pp={String(axisMaxPp)}
       >
         <div className="change-cell-stack">
           <div className="change-cell-val">
@@ -517,18 +533,20 @@ export function StreamTableRow({
             }
           >
             {(changeVis.kind === 'negative' || changeVis.kind === 'positive' || changeVis.kind === 'zero') && (
-              <span className="change-bar-zero" />
+              <span className="change-bar-zero" data-axis-zero="true" />
             )}
             {changeVis.kind === 'negative' && (
               <span
                 className="change-bar-fill is-neg"
-                style={{ right: '50%', width: `${changeVis.halfWidthPct.toFixed(1)}%` }}
+                data-testid="change-bar-fill"
+                style={{ right: '50%', width: `${changeVis.halfWidthPct.toFixed(2)}%` }}
               />
             )}
             {changeVis.kind === 'positive' && (
               <span
                 className="change-bar-fill is-pos"
-                style={{ left: '50%', width: `${changeVis.halfWidthPct.toFixed(1)}%` }}
+                data-testid="change-bar-fill"
+                style={{ left: '50%', width: `${changeVis.halfWidthPct.toFixed(2)}%` }}
               />
             )}
             {changeVis.kind === 'zero' && <span className="change-bar-dot" />}
@@ -538,6 +556,11 @@ export function StreamTableRow({
                 <span className={`change-bar-pattern is-${changeVis.kind}`} />
               )}
           </div>
+          {(changeVis.kind === 'negative' || changeVis.kind === 'positive' || changeVis.kind === 'zero') && s.previous && (
+            <div className="table-meta change-basis-meta num" title={t('delta.vsPrevious', { id: s.previous.launchId })}>
+              {t('pf.brief.vsBaseline', { id: s.previous.launchId })} · {formatRate(s.previous.passRate)}
+            </div>
+          )}
         </div>
       </td>
       <td className="evidence-cell">
@@ -557,6 +580,23 @@ export function StreamTableRow({
               }}
             >
               {t('pf.action.investigateTiShort', { n: tiTarget.count })}
+            </a>
+          )}
+          {interruptedCompareHref && (
+            <a
+              id={interruptedRowControlId}
+              className="ti-action-link ti-action-link--exec"
+              href={interruptedCompareHref}
+              data-testid={`inspect-interrupted-row-${s.config.id}`}
+              onClick={(e) => {
+                if (!shouldCaptureNavigationClick(e)) return;
+                capturePortfolioReturnState(s.config.project, interruptedRowControlId, undefined, {
+                  targetStreamId: s.config.id,
+                  targetHref: interruptedCompareHref,
+                });
+              }}
+            >
+              {t('pf.brief.inspectInterrupted')}
             </a>
           )}
           {ev.runId !== null && (

@@ -1132,7 +1132,7 @@
 
 .change-bar-track {
   position: relative;
-  width: 108px;
+  width: 124px;
   height: 10px;
   border-radius: 3px;
   background: var(--surface-2);
@@ -1152,6 +1152,7 @@
   position: absolute;
   top: 1px;
   bottom: 1px;
+  min-width: 2px;
   border-radius: 1.5px;
 }
 .change-bar-fill.is-neg {
@@ -1664,5 +1665,597 @@ html.cx-push .footer {
   }
   .table-sort {
     margin-left: 0;
+  }
+}
+
+/* =============================================================
+ * Quality Intelligence Craft — Portfolio A & B
+ * ============================================================= */
+
+.mark--xs {
+  width: 8px;
+  height: 7px;
+  border-radius: 1.5px;
+}
+.reporting-cell-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.row-meta-line {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.row-team {
+  color: var(--ink-3);
+}
+.change-basis-meta {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  line-height: 1.25;
+}
+.cov-pip--prop {
+  max-width: none;
+  min-width: 4px;
+}
+.ti-action-link--exec {
+  color: var(--attention);
+}
+.severity-pill--healthy {
+  color: var(--healthy);
+  background: var(--healthy-bg, color-mix(in srgb, var(--healthy) 10%, transparent));
+  border-color: color-mix(in srgb, var(--healthy) 30%, transparent);
+}
+
+/* ---- Portfolio A: Action-First Executive Brief */
+
+.action-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.92fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.brief-primary {
+  min-width: 0;
+  display: flex;
+}
+.brief-card {
+  flex: 1;
+  min-width: 0;
+  background: var(--lead-bg);
+  border: 1px solid var(--lead-border);
+  border-left: 3px solid var(--lead-accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 13px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.brief-card--critical {
+  border-left-color: var(--critical);
+}
+.brief-card--attention {
+  border-left-color: var(--attention-glyph);
+}
+.brief-card--stale,
+.brief-card--zero {
+  border-left-color: var(--stale);
+}
+.brief-card--healthy {
+  border-left-color: var(--healthy);
+  background: var(--surface);
+  border-color: var(--line-2);
+}
+.brief-card--neutral {
+  border-left-color: var(--line-2);
+  background: var(--surface-2);
+}
+.brief-card--ties {
+  border-left-color: var(--critical);
+}
+.brief-card.is-selected {
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--slate);
+}
+.brief-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+}
+.brief-order-rule {
+  margin-left: auto;
+}
+.brief-order-rule summary {
+  font-size: 11px;
+}
+.brief-order-rule[open] {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+.brief-headline {
+  font-size: clamp(16.5px, 1.6vw, 20px);
+  line-height: 1.24;
+  font-weight: 660;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+}
+.brief-headline--ties {
+  font-size: 15.5px;
+}
+.brief-sub {
+  font-size: 12.5px;
+  line-height: 1.44;
+  color: var(--ink-2);
+}
+.brief-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.brief-meta-line strong {
+  color: var(--ink);
+  font-weight: 640;
+}
+.brief-sep {
+  color: var(--ink-4);
+}
+.brief-gap-list {
+  margin: 2px 0;
+}
+
+/* Bounded case outcome distribution bar (CQ-PA-04) */
+.brief-dist {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 0 2px;
+}
+.brief-dist__track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--sunken);
+}
+.brief-dist__track--cells {
+  gap: 2px;
+  background: transparent;
+  overflow: visible;
+}
+.brief-dist__track--cells .brief-dist__unit {
+  flex: 1 1 0;
+  min-width: 4px;
+  border-radius: 2px;
+}
+.brief-dist__track--segments {
+  gap: 2px;
+}
+.brief-dist__track--segments .brief-dist__unit {
+  min-width: 3px;
+}
+.brief-dist__unit--passed {
+  background: var(--counted-bar);
+}
+.brief-dist__unit--classified {
+  background: var(--overdue-bar);
+}
+.brief-dist__unit--ti {
+  background: var(--critical);
+}
+.brief-dist__unit--other {
+  background: var(--ink-4);
+}
+.brief-dist__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.brief-dist__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.brief-dist__item--ti {
+  color: var(--critical);
+  font-weight: 610;
+}
+.brief-dist__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 12px;
+  padding-top: 2px;
+}
+
+/* Secondary execution follow-up row */
+.brief-secondary-exec {
+  margin-top: auto;
+  padding: 8px 11px;
+  border-radius: var(--radius-xs);
+  border: 1px solid color-mix(in srgb, var(--critical) 28%, var(--line));
+  background: color-mix(in srgb, var(--critical-bg) 55%, var(--surface));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.brief-secondary-exec__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.brief-secondary-exec__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 680;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.brief-secondary-exec__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.brief-secondary-exec__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: none;
+}
+
+/* Tied peers list */
+.brief-tied-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brief-tied-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+.brief-tied-row.is-selected {
+  background: var(--wash);
+  border-color: var(--slate);
+}
+.brief-tied-rank {
+  font-size: 11.5px;
+  font-weight: 660;
+  color: var(--slate);
+}
+.brief-tied-body {
+  min-width: 0;
+}
+.brief-tied-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.brief-tied-impact {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.brief-tied-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* Compact next-in-priority strip inside brief */
+.brief-next-strip {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brief-next-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.brief-next-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.brief-next-rank {
+  font-weight: 650;
+  color: var(--slate);
+  font-size: 11px;
+}
+.brief-next-name {
+  min-width: 0;
+  color: var(--ink);
+}
+.brief-next-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* Right column: Compact Portfolio Roll-up Card */
+.brief-rollup {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+}
+.rollup-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rollup-row + .rollup-row {
+  border-top: 1px solid var(--line);
+}
+.rollup-cell {
+  min-width: 0;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rollup-cell + .rollup-cell {
+  border-left: 1px solid var(--line);
+}
+.rollup-metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.rollup-metric strong {
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 630;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.rollup-metric strong small {
+  font-size: 0.56em;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.rollup-sub {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.rollup-detail {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.rollup-cov-bar {
+  margin-top: 4px;
+  height: 6px;
+  max-width: none;
+}
+.rollup-gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.gap-btn--sm {
+  padding: 2px 6px;
+  font-size: 11px;
+  gap: 4px;
+}
+.rollup-link {
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-weight: 560;
+  text-align: left;
+  color: var(--slate);
+  align-self: flex-start;
+}
+.rollup-link.is-on {
+  text-decoration: underline;
+  font-weight: 660;
+}
+.rollup-foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 2px;
+}
+
+/* ---- Portfolio B: Compact Global Summary Strip */
+
+.compact-strip {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.35fr) minmax(165px, 1fr) minmax(165px, 1fr) minmax(175px, 0.95fr);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.compact-strip__cell {
+  min-width: 0;
+  padding: 9px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.compact-strip__cell + .compact-strip__cell {
+  border-left: 1px solid var(--line);
+}
+.compact-strip__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compact-strip__metric {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+.compact-strip__val {
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 630;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.compact-strip__val small {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.compact-strip__delta {
+  font-size: 12px;
+  font-weight: 620;
+}
+.compact-strip__unit {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.compact-strip__bar {
+  margin-top: 2px;
+  height: 5px;
+  max-width: none;
+}
+.compact-strip__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 11px;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+.compact-gap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.compact-gap-chip:hover {
+  border-color: var(--slate);
+  color: var(--ink);
+}
+.compact-gap-chip.is-on {
+  border-color: var(--slate);
+  background: var(--wash);
+  color: var(--accent);
+}
+.compact-strip__inline-btn {
+  font-size: 11px;
+  font-weight: 580;
+  color: var(--slate);
+}
+.compact-strip__cell--action {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.compact-strip__health {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.compact-strip__brief-btn {
+  flex: none;
+  white-space: nowrap;
+}
+.comparison--streams {
+  margin-top: 12px;
+  padding-top: 11px;
+}
+.table-only-hint {
+  margin: -3px 0 8px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+@container (max-width: 1080px) {
+  .action-brief {
+    grid-template-columns: 1fr;
+  }
+  .compact-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .compact-strip__cell:nth-child(3) {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .compact-strip__cell:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+}
+@container (max-width: 680px) {
+  .rollup-row,
+  .compact-strip {
+    grid-template-columns: 1fr;
+  }
+  .rollup-cell + .rollup-cell,
+  .compact-strip__cell + .compact-strip__cell {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .brief-tied-row {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+  .brief-tied-actions {
+    grid-column: 2;
   }
 }

@@ -10,6 +10,7 @@ import { hydrateSnapshot, SnapshotValidationError } from '../domain/dto';
 import { evaluateStream, filterForViewer } from '../domain/rules';
 import type { PortfolioSnapshot, RpLaunch } from '../domain/types';
 import { DEMO_OUTAGES, DEMO_VIEWER, generateDataset, requestedPortfolioSize, type GeneratedDataset } from './demoDataset';
+import { resolvePortfolioApiBase } from './apiBase';
 import { LocalStorageRpSessionAdapter, type RpSessionAdapter } from './rpSession';
 
 export interface GetPortfolioOptions {
@@ -137,7 +138,7 @@ export class HttpPortfolioApi implements PortfolioApi {
   private readonly fetchImpl: typeof fetch;
 
   constructor(opts: HttpPortfolioApiOptions = {}) {
-    this.apiBase = (opts.apiBase ?? '/portfolio/api').replace(/\/$/, '');
+    this.apiBase = (opts.apiBase ?? resolvePortfolioApiBase()).replace(/\/$/, '');
     this.timeoutMs = opts.timeoutMs ?? 15_000;
     this.session = opts.session ?? new LocalStorageRpSessionAdapter();
     this.fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));

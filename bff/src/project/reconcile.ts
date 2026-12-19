@@ -226,6 +226,7 @@ export interface ReconcileResult {
     baselineOnlyCount: number;
     unobservedIncompleteCount: number;
     interruptedOutcomeCount: number;
+    exactMatchedObservedCount: number;
   };
   /** Fast lookup for unique exact matches keyed by `testCaseId`. */
   uniqueMatchByTcId: Map<string, { base: LeafTestItem; cand: LeafTestItem }>;
@@ -596,6 +597,7 @@ export function reconcileLaunchPair(
       baselineOnlyCount,
       unobservedIncompleteCount,
       interruptedOutcomeCount,
+      exactMatchedObservedCount: uniqueMatchedCount + interruptedOutcomeCount,
     },
     uniqueMatchByTcId,
     ambiguousTcIds,

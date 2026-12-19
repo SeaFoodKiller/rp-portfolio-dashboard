@@ -20,6 +20,7 @@ import type {
   SearchPreviewEvidenceResponseDto,
 } from '../domain/searchTypes';
 import { LocalStorageRpSessionAdapter } from '../data/rpSession';
+import { resolvePortfolioApiBase } from '../data/apiBase';
 import { isFatalProjectAuthError } from './searchLogic';
 
 export type SearchClientErrorCode =
@@ -84,7 +85,6 @@ export interface FacetsQueryParams {
   refresh?: boolean;
 }
 
-const DEFAULT_API_BASE = '/portfolio/api';
 const DEFAULT_SEARCH_TIMEOUT_MS = 32_000;
 const DEFAULT_FACETS_TIMEOUT_MS = 12_000;
 const DEFAULT_PREVIEW_TIMEOUT_MS = 20_000;
@@ -301,7 +301,7 @@ export async function searchProjectExecutions(
   signal?: AbortSignal,
   opts: SearchFetchOptions = {},
 ): Promise<ExecutionSearchResponseDto> {
-  const apiBase = (opts.apiBase ?? DEFAULT_API_BASE).replace(/\/$/, '');
+  const apiBase = (opts.apiBase ?? resolvePortfolioApiBase()).replace(/\/$/, '');
   const fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   const qs = params.toString();
   const url = `${apiBase}/projects/${encodeURIComponent(project)}/executions/search${qs ? `?${qs}` : ''}`;
@@ -326,7 +326,7 @@ export async function fetchProjectSearchFacets(
   signal?: AbortSignal,
   opts: SearchFetchOptions = {},
 ): Promise<ExecutionFacetsResponseDto | null> {
-  const apiBase = (opts.apiBase ?? DEFAULT_API_BASE).replace(/\/$/, '');
+  const apiBase = (opts.apiBase ?? resolvePortfolioApiBase()).replace(/\/$/, '');
   const fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   const q = new URLSearchParams();
   // BFF contract (`validation.ts:904`): requesting values with `key` requires `source='launch'|'item'`.
@@ -367,7 +367,7 @@ export async function fetchSearchPreviewEvidence(
   signal?: AbortSignal,
   opts: SearchFetchOptions = {},
 ): Promise<SearchPreviewEvidenceResponseDto> {
-  const apiBase = (opts.apiBase ?? DEFAULT_API_BASE).replace(/\/$/, '');
+  const apiBase = (opts.apiBase ?? resolvePortfolioApiBase()).replace(/\/$/, '');
   const fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   const q = new URLSearchParams({
     launchId: String(launchId),
