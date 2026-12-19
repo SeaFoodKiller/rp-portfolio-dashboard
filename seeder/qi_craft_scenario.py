@@ -8,10 +8,13 @@ and preserves all existing Portfolio / Project Quality governance contracts.
 
 Operations:
   preview  — Print planned projects, streams, launches, leaf cases, anchor & freshness (zero writes).
-  seed     — Create/resume one generation identified by `--generation` and `--as-of` (idempotent).
+  seed     — Create one generation identified by `--generation` and `--as-of` (reuses already-completed
+             launches; if seeding stops midway, manually remove the specific residual synthetic Launch
+             in ReportPortal and rerun—automatic interrupted-run recovery is not provided).
   verify   — Independently reconcile raw ReportPortal API facts against the scenario oracle.
-  refresh  — Generate a new UAT generation, independently verify it, and optionally switch K8s
-             ConfigMaps on isolated candidate & baseline comparison deployments atomically.
+  refresh  — Generate a new UAT generation, independently verify it, and optionally update K8s
+             ConfigMaps on temporary isolated candidate & baseline comparison deployments sequentially
+             (non-atomic helper; never touches formal `/portfolio/`).
 
 Safety invariants:
   - Writes ONLY to allowlisted synthetic projects (`qi-craft-clearing`, `qi-craft-risk`,

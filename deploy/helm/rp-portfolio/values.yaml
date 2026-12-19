@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   # Override with your private registry path (e.g. registry.corp.internal/qa/rp-portfolio) for offline/production deployments.
   repository: rp-portfolio
-  tag: "0.6.2"
+  tag: "0.6.3"
   pullPolicy: IfNotPresent
 
 service:

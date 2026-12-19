@@ -80,7 +80,7 @@ export function buildRpRemotePluginManifest(opts: {
     manifestVersion: '1.0',
     id: 'portfolio-overview',
     name: 'Quality Intelligence',
-    version: opts.version ?? '0.6.2',
+    version: opts.version ?? '0.6.3',
     description: 'Portfolio Overview and Project Quality Intelligence (read-only same-origin Option B).',
     group: 'other',
     developer: {
