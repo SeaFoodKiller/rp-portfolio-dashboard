@@ -1,0 +1,940 @@
+{
+  "schemaVersion": 1,
+  "scenarioVersion": "qi-craft-closeout-20261219-v1",
+  "generation": "qi-craft-uat-20261219-g2",
+  "marker": "pf.gen:qi-craft-uat-20261219-g2",
+  "seederPath": "seeder/qi_craft_scenario.py",
+  "seederSourceSha": "2b2812d96aba748f0f3fe1d81fb0e3835f44badf",
+  "configPath": "config/qi-craft-scenario.json",
+  "configSha256": "d6fab1faf40928078412ebecc364135a46c86796cb193487ac56e4d117fa36ee",
+  "renderedStreamsYamlSha256": "6b6cd0d3fdb90f9ac94e5de6f615f7ad778e67e3299e55ae36ba98d4f77ba858",
+  "generatedAtUtc": "2026-12-19T02:32:55Z",
+  "asOfUtc": "2026-12-19T02:35:00Z",
+  "timezone": "Asia/Shanghai",
+  "businessDateRule": "Derived in Asia/Shanghai from each launch endTime; freshness governed strictly by launch.endTime vs cadenceMinutes(1440)+graceMinutes(120).",
+  "isolationMechanism": "3 isolated synthetic RP projects (qi-craft-clearing, qi-craft-risk, qi-craft-connectivity) + launch attribute pf.gen:<generation> matched in streams.yaml.",
+  "endpoint": "http://rp-2607.localhost:18080",
+  "seedElapsedSeconds": 64.57,
+  "targetProjects": [
+    "qi-craft-clearing",
+    "qi-craft-connectivity",
+    "qi-craft-risk"
+  ],
+  "launches": [
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "runTag": "r1",
+      "slotKey": "qi-craft-uat-20261219-g2/ccd-regression-sit/r1",
+      "launchId": 23805,
+      "launchUuid": "65c8fba9-0aa2-4924-9e87-2511fd079e04",
+      "status": "FAILED",
+      "startTime": 1797386100000,
+      "endTime": 1797387300000,
+      "statistics": {
+        "executions": {
+          "total": 2000,
+          "passed": 1960,
+          "failed": 40
+        },
+        "defects": {
+          "system_issue": {
+            "total": 10,
+            "si001": 10
+          },
+          "product_bug": {
+            "total": 15,
+            "pb001": 15
+          },
+          "automation_bug": {
+            "total": 15,
+            "ab001": 15
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "runTag": "r2",
+      "slotKey": "qi-craft-uat-20261219-g2/ccd-regression-sit/r2",
+      "launchId": 23806,
+      "launchUuid": "3d9289a7-8971-435e-bded-2aa9f8231712",
+      "status": "FAILED",
+      "startTime": 1797472500000,
+      "endTime": 1797473700000,
+      "statistics": {
+        "executions": {
+          "total": 2000,
+          "failed": 45,
+          "passed": 1955
+        },
+        "defects": {
+          "system_issue": {
+            "total": 12,
+            "si001": 12
+          },
+          "product_bug": {
+            "total": 18,
+            "pb001": 18
+          },
+          "automation_bug": {
+            "total": 15,
+            "ab001": 15
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "runTag": "r3",
+      "slotKey": "qi-craft-uat-20261219-g2/ccd-regression-sit/r3",
+      "launchId": 23807,
+      "launchUuid": "ddd158e0-9f52-414a-a790-178f583f4bd1",
+      "status": "FAILED",
+      "startTime": 1797558900000,
+      "endTime": 1797560100000,
+      "statistics": {
+        "executions": {
+          "total": 2000,
+          "passed": 1950,
+          "failed": 50
+        },
+        "defects": {
+          "system_issue": {
+            "total": 10,
+            "si001": 10
+          },
+          "product_bug": {
+            "total": 20,
+            "pb001": 20
+          },
+          "to_investigate": {
+            "total": 5,
+            "ti001": 5
+          },
+          "automation_bug": {
+            "total": 15,
+            "ab001": 15
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "runTag": "r4",
+      "slotKey": "qi-craft-uat-20261219-g2/ccd-regression-sit/r4",
+      "launchId": 23808,
+      "launchUuid": "6ee85669-d102-44c9-b775-59da829715bf",
+      "status": "FAILED",
+      "startTime": 1797645000000,
+      "endTime": 1797646200000,
+      "statistics": {
+        "executions": {
+          "total": 2000,
+          "passed": 1750,
+          "failed": 250
+        },
+        "defects": {
+          "system_issue": {
+            "total": 10,
+            "si001": 10
+          },
+          "product_bug": {
+            "total": 20,
+            "pb001": 20
+          },
+          "to_investigate": {
+            "total": 205,
+            "ti001": 205
+          },
+          "automation_bug": {
+            "total": 15,
+            "ab001": 15
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "runTag": "adhoc",
+      "slotKey": "qi-craft-uat-20261219-g2/ccd-regression-sit/adhoc",
+      "launchId": 23809,
+      "launchUuid": "eeee876b-dea0-4215-8679-345218886fc0",
+      "status": "PASSED",
+      "startTime": 1797646620000,
+      "endTime": 1797646800000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "passed": 25
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "runTag": "debug",
+      "slotKey": "qi-craft-uat-20261219-g2/ccd-regression-sit/debug",
+      "launchId": 23810,
+      "launchUuid": "b03e9320-2123-46b3-a122-542b8b36fb9f",
+      "status": "PASSED",
+      "startTime": 1797646920000,
+      "endTime": 1797647100000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "passed": 25
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ncd-settlement-sit",
+      "runTag": "r1-base",
+      "slotKey": "qi-craft-uat-20261219-g2/ncd-settlement-sit/r1-base",
+      "launchId": 23811,
+      "launchUuid": "d646dbc5-fd48-4082-8c81-02368134ca79",
+      "status": "FAILED",
+      "startTime": 1797559020000,
+      "endTime": 1797559500000,
+      "statistics": {
+        "executions": {
+          "total": 20,
+          "passed": 18,
+          "failed": 2
+        },
+        "defects": {
+          "product_bug": {
+            "total": 1,
+            "pb001": 1
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "ncd-settlement-sit",
+      "runTag": "r2-interrupted",
+      "slotKey": "qi-craft-uat-20261219-g2/ncd-settlement-sit/r2-interrupted",
+      "launchId": 23812,
+      "launchUuid": "6527a86d-620c-405f-a908-5a67182cd09c",
+      "status": "INTERRUPTED",
+      "startTime": 1797645300000,
+      "endTime": 1797645600000,
+      "statistics": {
+        "executions": {
+          "total": 12,
+          "passed": 8,
+          "failed": 4
+        },
+        "defects": {
+          "to_investigate": {
+            "total": 2,
+            "ti001": 2
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-clearing",
+      "streamId": "margin-validation-uat",
+      "runTag": "r1-initial",
+      "slotKey": "qi-craft-uat-20261219-g2/margin-validation-uat/r1-initial",
+      "launchId": 23813,
+      "launchUuid": "7b3bc4ec-903d-4964-bc85-103ddb3eb2b0",
+      "status": "FAILED",
+      "startTime": 1797644580000,
+      "endTime": 1797645000000,
+      "statistics": {
+        "executions": {
+          "total": 30,
+          "passed": 28,
+          "failed": 2
+        },
+        "defects": {
+          "product_bug": {
+            "total": 1,
+            "pb001": 1
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-risk",
+      "streamId": "var-validation-sit",
+      "runTag": "r1",
+      "slotKey": "qi-craft-uat-20261219-g2/var-validation-sit/r1",
+      "launchId": 23814,
+      "launchUuid": "5084d177-f0d0-4a44-88c1-89096cdd6d32",
+      "status": "FAILED",
+      "startTime": 1797472740000,
+      "endTime": 1797473100000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2
+        },
+        "defects": {
+          "product_bug": {
+            "total": 1,
+            "pb001": 1
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-risk",
+      "streamId": "var-validation-sit",
+      "runTag": "r2-base",
+      "slotKey": "qi-craft-uat-20261219-g2/var-validation-sit/r2-base",
+      "launchId": 23815,
+      "launchUuid": "bce152c4-b180-4386-8e5f-3e50a963c936",
+      "status": "FAILED",
+      "startTime": 1797559140000,
+      "endTime": 1797559500000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "failed": 2,
+          "passed": 23
+        },
+        "defects": {
+          "product_bug": {
+            "total": 1,
+            "pb001": 1
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-risk",
+      "streamId": "var-validation-sit",
+      "runTag": "r3-curr",
+      "slotKey": "qi-craft-uat-20261219-g2/var-validation-sit/r3-curr",
+      "launchId": 23816,
+      "launchUuid": "b95e6898-6e5a-4230-9688-0ddcdfc0c03b",
+      "status": "FAILED",
+      "startTime": 1797645540000,
+      "endTime": 1797645900000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2
+        },
+        "defects": {
+          "product_bug": {
+            "total": 1,
+            "pb001": 1
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-risk",
+      "streamId": "frtb-stress-uat",
+      "runTag": "r1",
+      "slotKey": "qi-craft-uat-20261219-g2/frtb-stress-uat/r1",
+      "launchId": 23817,
+      "launchUuid": "a9b2313d-7ead-4bcc-94ee-913d8f7af936",
+      "status": "FAILED",
+      "startTime": 1797472620000,
+      "endTime": 1797472980000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "failed": 6,
+          "passed": 19
+        },
+        "defects": {
+          "system_issue": {
+            "total": 1,
+            "si001": 1
+          },
+          "product_bug": {
+            "total": 2,
+            "pb001": 2
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          },
+          "automation_bug": {
+            "total": 2,
+            "ab001": 2
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-risk",
+      "streamId": "frtb-stress-uat",
+      "runTag": "r2-base",
+      "slotKey": "qi-craft-uat-20261219-g2/frtb-stress-uat/r2-base",
+      "launchId": 23818,
+      "launchUuid": "9d6e0e60-2101-4f65-bb2b-611f14c10c5d",
+      "status": "FAILED",
+      "startTime": 1797559020000,
+      "endTime": 1797559380000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "passed": 20,
+          "failed": 5
+        },
+        "defects": {
+          "product_bug": {
+            "total": 2,
+            "pb001": 2
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          },
+          "automation_bug": {
+            "total": 2,
+            "ab001": 2
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-risk",
+      "streamId": "frtb-stress-uat",
+      "runTag": "r3-curr",
+      "slotKey": "qi-craft-uat-20261219-g2/frtb-stress-uat/r3-curr",
+      "launchId": 23819,
+      "launchUuid": "695ab290-b54e-4c5b-a7b5-2744ce01d250",
+      "status": "FAILED",
+      "startTime": 1797645420000,
+      "endTime": 1797645780000,
+      "statistics": {
+        "executions": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2
+        },
+        "defects": {
+          "product_bug": {
+            "total": 1,
+            "pb001": 1
+          },
+          "to_investigate": {
+            "total": 1,
+            "ti001": 1
+          }
+        }
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-connectivity",
+      "streamId": "fix-gateway-uat",
+      "runTag": "r1",
+      "slotKey": "qi-craft-uat-20261219-g2/fix-gateway-uat/r1",
+      "launchId": 23820,
+      "launchUuid": "0800ac45-bc37-4f64-a4d7-2973d6d992f3",
+      "status": "PASSED",
+      "startTime": 1797472980000,
+      "endTime": 1797473220000,
+      "statistics": {
+        "executions": {
+          "total": 20,
+          "passed": 20
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-connectivity",
+      "streamId": "fix-gateway-uat",
+      "runTag": "r2-base",
+      "slotKey": "qi-craft-uat-20261219-g2/fix-gateway-uat/r2-base",
+      "launchId": 23821,
+      "launchUuid": "5a2730ed-114b-40f6-b2d4-515e517c7c55",
+      "status": "PASSED",
+      "startTime": 1797559380000,
+      "endTime": 1797559620000,
+      "statistics": {
+        "executions": {
+          "total": 20,
+          "passed": 20
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-connectivity",
+      "streamId": "fix-gateway-uat",
+      "runTag": "r3-curr",
+      "slotKey": "qi-craft-uat-20261219-g2/fix-gateway-uat/r3-curr",
+      "launchId": 23822,
+      "launchUuid": "35339f1a-1ae9-43fb-8852-20481352a8ba",
+      "status": "PASSED",
+      "startTime": 1797645780000,
+      "endTime": 1797646020000,
+      "statistics": {
+        "executions": {
+          "total": 20,
+          "passed": 20
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-connectivity",
+      "streamId": "dropcopy-recon-sit",
+      "runTag": "r1-old",
+      "slotKey": "qi-craft-uat-20261219-g2/dropcopy-recon-sit/r1-old",
+      "launchId": 23823,
+      "launchUuid": "091ec5f4-915e-4b04-83e4-96acdf87f23f",
+      "status": "PASSED",
+      "startTime": 1797424260000,
+      "endTime": 1797424500000,
+      "statistics": {
+        "executions": {
+          "total": 20,
+          "passed": 20
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-connectivity",
+      "streamId": "dropcopy-recon-sit",
+      "runTag": "r2-overdue",
+      "slotKey": "qi-craft-uat-20261219-g2/dropcopy-recon-sit/r2-overdue",
+      "launchId": 23824,
+      "launchUuid": "cb296350-1c41-4ac5-b056-c4a455471353",
+      "status": "PASSED",
+      "startTime": 1797510660000,
+      "endTime": 1797510900000,
+      "statistics": {
+        "executions": {
+          "total": 20,
+          "passed": 20
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    },
+    {
+      "project": "qi-craft-connectivity",
+      "streamId": "order-entry-smoke-preprod",
+      "runTag": "r1-adhoc-only",
+      "slotKey": "qi-craft-uat-20261219-g2/order-entry-smoke-preprod/r1-adhoc-only",
+      "launchId": 23825,
+      "launchUuid": "d2062ac1-67c8-4901-b709-5ec26420488b",
+      "status": "PASSED",
+      "startTime": 1797645180000,
+      "endTime": 1797645300000,
+      "statistics": {
+        "executions": {
+          "total": 10,
+          "passed": 10
+        },
+        "defects": {}
+      },
+      "reused": false,
+      "recoveredOrphans": 0
+    }
+  ],
+  "expectedOracle": {
+    "generation": "qi-craft-uat-20261219-g2",
+    "asOfUtc": "2026-12-19T02:35:00Z",
+    "totalConfiguredStreams": 8,
+    "countedStreams": 5,
+    "notCountedStreams": 3,
+    "weightedCountedPassed": 1844,
+    "weightedCountedTotal": 2100,
+    "weightedPassRatePct": 87.81,
+    "earliestFreshStreamStaleAtUtc": "2026-12-20T03:50:00Z",
+    "streams": {
+      "ccd-regression-sit": {
+        "project": "qi-craft-clearing",
+        "team": "Clearing",
+        "reportingBucket": "counted",
+        "counted": true,
+        "health": "Critical",
+        "freshness": "fresh",
+        "ageMinutesAtAnchor": 25.0,
+        "naturalStaleAtUtc": "2026-12-20T04:10:00Z",
+        "latestTag": "r4",
+        "baselineTag": "r3",
+        "latestStatus": "FAILED",
+        "latestCounts": {
+          "total": 2000,
+          "passed": 1750,
+          "failed": 250,
+          "interrupted": 0,
+          "ti": 205
+        },
+        "passRatePct": 87.5,
+        "changePp": -10.0,
+        "officialDeltaAllowed": true,
+        "excludedLaunches": 2
+      },
+      "ncd-settlement-sit": {
+        "project": "qi-craft-clearing",
+        "team": "Clearing",
+        "reportingBucket": "incomplete",
+        "counted": false,
+        "health": "Critical",
+        "freshness": "fresh",
+        "ageMinutesAtAnchor": 35.0,
+        "naturalStaleAtUtc": null,
+        "latestTag": "r2-interrupted",
+        "baselineTag": "r1-base",
+        "latestStatus": "INTERRUPTED",
+        "latestCounts": {
+          "total": 12,
+          "passed": 8,
+          "failed": 2,
+          "interrupted": 2,
+          "ti": 2
+        },
+        "passRatePct": 66.667,
+        "changePp": null,
+        "officialDeltaAllowed": false,
+        "excludedLaunches": 0,
+        "interruptedReconciliation": {
+          "baselineScopeTotal": 20,
+          "completedInMatrix": 10,
+          "interruptedOutsideMatrix": 2,
+          "unobservedOutsideMatrix": 8,
+          "conservationSum": 20
+        }
+      },
+      "margin-validation-uat": {
+        "project": "qi-craft-clearing",
+        "team": "Clearing",
+        "reportingBucket": "counted",
+        "counted": true,
+        "health": "Attention",
+        "freshness": "fresh",
+        "ageMinutesAtAnchor": 45.0,
+        "naturalStaleAtUtc": "2026-12-20T03:50:00Z",
+        "latestTag": "r1-initial",
+        "baselineTag": null,
+        "latestStatus": "FAILED",
+        "latestCounts": {
+          "total": 30,
+          "passed": 28,
+          "failed": 2,
+          "interrupted": 0,
+          "ti": 1
+        },
+        "passRatePct": 93.333,
+        "changePp": null,
+        "officialDeltaAllowed": false,
+        "excludedLaunches": 0
+      },
+      "var-validation-sit": {
+        "project": "qi-craft-risk",
+        "team": "Market Risk",
+        "reportingBucket": "counted",
+        "counted": true,
+        "health": "Attention",
+        "freshness": "fresh",
+        "ageMinutesAtAnchor": 30.0,
+        "naturalStaleAtUtc": "2026-12-20T04:05:00Z",
+        "latestTag": "r3-curr",
+        "baselineTag": "r2-base",
+        "latestStatus": "FAILED",
+        "latestCounts": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2,
+          "interrupted": 0,
+          "ti": 1
+        },
+        "passRatePct": 92.0,
+        "changePp": 0.0,
+        "officialDeltaAllowed": true,
+        "excludedLaunches": 0
+      },
+      "frtb-stress-uat": {
+        "project": "qi-craft-risk",
+        "team": "Market Risk",
+        "reportingBucket": "counted",
+        "counted": true,
+        "health": "Attention",
+        "freshness": "fresh",
+        "ageMinutesAtAnchor": 32.0,
+        "naturalStaleAtUtc": "2026-12-20T04:03:00Z",
+        "latestTag": "r3-curr",
+        "baselineTag": "r2-base",
+        "latestStatus": "FAILED",
+        "latestCounts": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2,
+          "interrupted": 0,
+          "ti": 1
+        },
+        "passRatePct": 92.0,
+        "changePp": 12.0,
+        "officialDeltaAllowed": true,
+        "excludedLaunches": 0
+      },
+      "fix-gateway-uat": {
+        "project": "qi-craft-connectivity",
+        "team": "Connectivity",
+        "reportingBucket": "counted",
+        "counted": true,
+        "health": "Healthy",
+        "freshness": "fresh",
+        "ageMinutesAtAnchor": 28.0,
+        "naturalStaleAtUtc": "2026-12-20T04:07:00Z",
+        "latestTag": "r3-curr",
+        "baselineTag": "r2-base",
+        "latestStatus": "PASSED",
+        "latestCounts": {
+          "total": 20,
+          "passed": 20,
+          "failed": 0,
+          "interrupted": 0,
+          "ti": 0
+        },
+        "passRatePct": 100.0,
+        "changePp": 0.0,
+        "officialDeltaAllowed": true,
+        "excludedLaunches": 0
+      },
+      "dropcopy-recon-sit": {
+        "project": "qi-craft-connectivity",
+        "team": "Connectivity",
+        "reportingBucket": "overdue",
+        "counted": false,
+        "health": "Stale",
+        "freshness": "stale",
+        "ageMinutesAtAnchor": 2280.0,
+        "naturalStaleAtUtc": null,
+        "latestTag": "r2-overdue",
+        "baselineTag": "r1-old",
+        "latestStatus": "PASSED",
+        "latestCounts": {
+          "total": 20,
+          "passed": 20,
+          "failed": 0,
+          "interrupted": 0,
+          "ti": 0
+        },
+        "passRatePct": 100.0,
+        "changePp": null,
+        "officialDeltaAllowed": false,
+        "excludedLaunches": 0
+      },
+      "order-entry-smoke-preprod": {
+        "project": "qi-craft-connectivity",
+        "team": "Connectivity",
+        "reportingBucket": "no-result",
+        "counted": false,
+        "health": "Unknown",
+        "freshness": "missing",
+        "latestTag": null,
+        "baselineTag": null,
+        "latestCounts": null,
+        "passRate": null,
+        "changePp": null,
+        "excludedLaunches": 1
+      }
+    }
+  },
+  "independentVerification": {
+    "verdict": "PASS",
+    "verifiedAtUtc": "2026-12-19T02:32:55Z",
+    "discrepancyCount": 0,
+    "persistedLongChecks": {
+      "longSampleNameUntruncated": true,
+      "longSampleLogUntruncated": true,
+      "retriedLeafCount": 4
+    }
+  },
+  "designatedSamples": {
+    "S06_CASE_A": {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "launchId": 23808,
+      "itemId": 613172,
+      "testCaseId": "ccd::reconcile::obligation-current-day-omnibus-hkd",
+      "status": "FAILED",
+      "defectLocator": "ti001",
+      "codeRef": "fixtures/synthetic/clearing/ccd_netting_reconcile.feature:142",
+      "requestedNameLength": 198,
+      "persistedNameLength": 198,
+      "requestedMaxLogLength": 602,
+      "persistedMaxLogLength": 602,
+      "logCount": 2,
+      "name": "Reconcile continuous net settlement obligation under multi-tier collateral haircut schedule across synthetic clearing participant sub-ledgers [current-day-input | omnibus-seg | HKD-T0-RTGS | case-A]"
+    },
+    "S06_CASE_B": {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "launchId": 23808,
+      "itemId": 613173,
+      "testCaseId": "ccd::reconcile::obligation-prior-day-segregated-hkd",
+      "status": "FAILED",
+      "defectLocator": "ti001",
+      "codeRef": "fixtures/synthetic/clearing/ccd_cutoff_loader.feature:142",
+      "requestedNameLength": 199,
+      "persistedNameLength": 199,
+      "requestedMaxLogLength": 605,
+      "persistedMaxLogLength": 605,
+      "logCount": 2,
+      "name": "Reconcile continuous net settlement obligation under multi-tier collateral haircut schedule across synthetic clearing participant sub-ledgers [prior-day-input | segregated-sub | HKD-T0-RTGS | case-B]"
+    },
+    "S06_CASE_C": {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "launchId": 23808,
+      "itemId": 613207,
+      "testCaseId": "ccd::diagnostics::missing-payload-trace-c",
+      "status": "FAILED",
+      "defectLocator": "ti001",
+      "codeRef": null,
+      "requestedNameLength": 222,
+      "persistedNameLength": 222,
+      "requestedMaxLogLength": 198,
+      "persistedMaxLogLength": 198,
+      "logCount": 1,
+      "name": "Reconcile continuous net settlement obligation under multi-tier collateral haircut schedule across synthetic clearing participant sub-ledgers [current-day-input | minimal-trace | HKD-T0-RTGS | case-C-insufficient-evidence]"
+    },
+    "S05_LONG_EVIDENCE": {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "launchId": 23808,
+      "itemId": 613192,
+      "testCaseId": "ccd::rounding::fx-half-up-long-trace",
+      "status": "FAILED",
+      "defectLocator": "ti001",
+      "codeRef": "fixtures/synthetic/clearing/ccd_rounding_precision.feature:10",
+      "requestedNameLength": 378,
+      "persistedNameLength": 378,
+      "requestedMaxLogLength": 6147,
+      "persistedMaxLogLength": 6147,
+      "logCount": 1,
+      "name": "Reconcile continuous net settlement obligation under multi-tier collateral haircut schedule across synthetic clearing participant sub-ledgers :: synthetic multi-currency clearing fee half-up vs half-even intermediate 4dp-to-2dp rounding drift verification across HKD/USD/CNH participant legs [current-day-input | fee-tier-institutional | settlement-window-eod | S05-long-sample]"
+    },
+    "S05_UNREACHABLE_REF": {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "launchId": 23808,
+      "itemId": 613193,
+      "testCaseId": "ccd::rounding::external-adapter-unreachable-ref",
+      "status": "FAILED",
+      "defectLocator": "ti001",
+      "codeRef": "synthetic-unreachable://clearing/external_settlement_adapter.rb:412",
+      "requestedNameLength": 261,
+      "persistedNameLength": 261,
+      "requestedMaxLogLength": 378,
+      "persistedMaxLogLength": 378,
+      "logCount": 1,
+      "name": "Reconcile continuous net settlement obligation under multi-tier collateral haircut schedule across synthetic clearing participant sub-ledgers :: external synthetic settlement adapter schema check [current-day-input | unreachable-source-ref | S05-degrade-sample]"
+    },
+    "S04_ORIGIN_PAGE_SAMPLE_1": {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "launchId": 23808,
+      "itemId": 613157,
+      "testCaseId": "ccd::case-0195",
+      "status": "FAILED",
+      "defectLocator": "ti001",
+      "codeRef": "fixtures/synthetic/clearing/ccd_netting_reconcile.feature:40",
+      "requestedNameLength": 226,
+      "persistedNameLength": 226,
+      "requestedMaxLogLength": 123,
+      "persistedMaxLogLength": 123,
+      "logCount": 1,
+      "name": "Reconcile continuous net settlement obligation under multi-tier collateral haircut schedule across synthetic clearing participant sub-ledgers :: batch-leg-0195 [variant=current-day-input | acct=omnibus-195 | ccy=HKD | tier=T4]"
+    },
+    "S04_ORIGIN_PAGE_SAMPLE_2": {
+      "project": "qi-craft-clearing",
+      "streamId": "ccd-regression-sit",
+      "launchId": 23808,
+      "itemId": 613210,
+      "testCaseId": "ccd::case-0248",
+      "status": "FAILED",
+      "defectLocator": "ti001",
+      "codeRef": "fixtures/synthetic/clearing/ccd_netting_reconcile.feature:93",
+      "requestedNameLength": 226,
+      "persistedNameLength": 226,
+      "requestedMaxLogLength": 148,
+      "persistedMaxLogLength": 148,
+      "logCount": 1,
+      "name": "Reconcile continuous net settlement obligation under multi-tier collateral haircut schedule across synthetic clearing participant sub-ledgers :: batch-leg-0248 [variant=current-day-input | acct=omnibus-248 | ccy=HKD | tier=T1]"
+    }
+  },
+  "k8sConfigUpdate": null,
+  "replayCommands": {
+    "preview": "python3 seeder/qi_craft_scenario.py preview --generation qi-craft-uat-20261219-g2 --as-of 2026-12-19T02:35:00Z",
+    "seedOrResume": "python3 seeder/qi_craft_scenario.py seed --generation qi-craft-uat-20261219-g2 --as-of 2026-12-19T02:35:00Z",
+    "verify": "python3 seeder/qi_craft_scenario.py verify --generation qi-craft-uat-20261219-g2 --as-of 2026-12-19T02:35:00Z",
+    "ownerOneCommandRefresh": "python3 seeder/qi_craft_scenario.py refresh --apply-k8s"
+  }
+}
