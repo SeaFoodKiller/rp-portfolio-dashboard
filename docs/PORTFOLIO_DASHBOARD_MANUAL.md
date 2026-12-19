@@ -1,8 +1,8 @@
 # ReportPortal Portfolio Dashboard 配置与使用说明书
 
-> 适用版本：**Quality Intelligence Suite V1.2（应用 `v0.6.0` · Helm Chart `0.3.0` · REMOTE 插件 `0.6.0` · 跨 Launch 执行检索默认关闭；前序回滚基线 `v0.5.7`）** · 适配 **ReportPortal `26.0.7`（`service-api` / `service-ui 5.15.6`）** · 架构模式：**Option B 同源只读独立服务 + ReportPortal `REMOTE` 侧边栏双入口（Portfolio + Project Quality）**
+> 适用版本：**Quality Intelligence Suite V1.2（应用 `v0.6.3` · Helm Chart `0.3.3` · REMOTE 插件 `0.6.3` · 跨 Launch 执行检索在默认 Chart 中关闭；即时回滚基线 `v0.6.2`）** · 适配 **ReportPortal `26.0.7`（`service-api` / `service-ui 5.15.6`）** · 架构模式：**Option B 同源只读独立服务 + ReportPortal `REMOTE` 侧边栏双入口（Portfolio + Project Quality）**
 >
-> 最新权威发版、冻结运行包络、已知限制与离线部署清单请以根目录 [CURRENT_RELEASE.md](../CURRENT_RELEASE.md)、[RELEASE_MANIFEST.json](../RELEASE_MANIFEST.json) 与 [ANCHOR_FILTER_RUNBOOK.md](../output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) 为准。
+> 最新权威发版、Owner UAT 批准记录、冻结运行包络、已知限制与离线部署清单请以根目录 [CURRENT_RELEASE.md](../CURRENT_RELEASE.md)、[RELEASE_MANIFEST.json](../RELEASE_MANIFEST.json)、[OWNER_RELEASE_DECISION_063.md](evidence/qi-craft-closeout-20261219/OWNER_RELEASE_DECISION_063.md) 与 [ANCHOR_FILTER_RUNBOOK.md](../output/find-test-executions-v3/stage2/ANCHOR_FILTER_RUNBOOK.md) 为准。
 
 ---
 
@@ -57,9 +57,9 @@
    - **未登录状态**：自动跳转到 ReportPortal 官方登录页 `/ui/#login`；输入账号密码登录成功后，ReportPortal 会**自动回跳到 Portfolio 页面**，无需手动再次输入网址。
    - 若直接打开 `http://<rp-host>/portfolio/` 且未登录，页面会显示清晰的 **“登录 ReportPortal”** 引导卡片，不会静默回退到虚假演示数据。
 
-### 2.2 顶部四栏高管摘要解读
+### 2.2 顶部高管摘要与风险分层（Portfolio A）
 
-进入总览后，顶部 4 张核心卡片严格区分了三类完全不同的风险信号：
+进入总览后，顶部行动优先的高管简报严格区分**质量风险**与**执行/报告缺口**两类完全不同的信号，并以统一五桶合格符号和有界分布条展示：
 
 | 栏目 | 展示内容 | 管理解读要点 |
 | :--- | :--- | :--- |
@@ -78,9 +78,10 @@
   - 面板内按 **测试质量 / 执行 / 报告** 清晰拆解该项目全部问题，列出每条报告流的**最新有效运行**、**上次可比运行**、**变化幅度**与**时效进度条**。
   - 点击黑色主按钮（如 **在 ReportPortal 中打开运行 #4121 ↗**），在新标签页直达 ReportPortal 原生 Launch 页面查看具体用例和错误堆栈。
 
-### 2.4 组合筛选、视图切换与多语言
+### 2.4 组合筛选、视图切换（Portfolio B）与多语言
 
-- **双视图切换**：可在 **项目（Projects）** 视图与 **报告流（Streams）** 视图间切换。
+- **双视图切换**：可在 **项目（Projects）** 视图与 **报告流（Streams / Portfolio B）** 视图间切换。Streams 视图提供紧凑水平摘要条、共享零轴的百分点变化柱（区分不可比纹理）以及仅作用于表格的 **未计入（Not counted）** 筛选（不篡改顶部全局计入分母）。
+- **项目级单用例与双用例调查（Project A / B）**：进入 **Project Quality Intelligence**（`/portfolio/?app=project` 或侧边栏 **Project Quality**）后，点击失败列表中的任意用例进入全宽单用例证据优先工作区（支持跨页 `J`/`K` 导航、`Esc` 焦点/滚动恢复与事件时刻本地时间/UTC 提示）；需要对比两条失败证据时，可由用户主动点击进入**双用例并排对比（Project B）**，展示中立词法差异横幅并隔离单侧错误重试。从单/双用例工作区跳入 **Full Compare** 后返回失败列表时，自动恢复原每页条数、页码、筛选、排序、来源行焦点与滚动位置；表格密度（`Compact`/`Comfortable`）与 Overview 显示偏好支持持久化与重置。
 - **多维筛选**：支持全文搜索（按 `/` 快速聚焦搜索框），以及按 **团队、项目、环境、报告流、时效、状态（需管理层处理 / 报告待跟进 / 状态良好）** 组合过滤与排序。
 - **顶栏工具**：
   - **Live / 实时 / 實時** 绿色徽标与快照采集时间（悬停查看精确采集时刻与 ReportPortal 版本号）。
@@ -216,7 +217,7 @@ Chart 路径：[deploy/helm/rp-portfolio/](../deploy/helm/rp-portfolio/Chart.yam
 
 | Helm Value | 容器环境变量 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `image.repository` / `tag` | — | `rp-portfolio` / `0.6.0` | 独立容器镜像（含 React 静态资源 + Node 22 BFF）；生产/离线环境请替换为私有镜像仓库 |
+| `image.repository` / `tag` | — | `rp-portfolio` / `0.6.3` | 独立容器镜像（含 React 静态资源 + Node 22 BFF）；生产/离线环境请替换为私有镜像仓库 |
 | `ingress.className` | — | `traefik` | 须与 ReportPortal 所在 Ingress Controller 一致 |
 | `ingress.host` | — | `rp-2607.localhost` | 须与 ReportPortal UI **完全同源（同域名、同端口、同协议）** |
 | `ingress.path` | `PORTFOLIO_BASE_PATH` | `/portfolio` | Prefix 路径前缀；服务自动处理 `/portfolio` → `302 /portfolio/` |
@@ -239,36 +240,39 @@ Chart 路径：[deploy/helm/rp-portfolio/](../deploy/helm/rp-portfolio/Chart.yam
 
 ```bash
 # 1. 构建镜像（仓库根目录执行；离线/私有镜像仓库可通过 --build-arg NODE_IMAGE=... 覆盖基础镜像）
-docker build -f deploy/Dockerfile -t rp-portfolio:0.6.0 .
+git checkout v0.6.3
+docker build -f deploy/Dockerfile -t rp-portfolio:0.6.3 .
 
 # 2. 本地 kind 集群导入镜像（若无私有仓库）
-docker save rp-portfolio:0.6.0 \
+docker save rp-portfolio:0.6.3 \
   | docker exec -i rp2607-control-plane ctr -n k8s.io images import -
 
-# 3. 校验并安装 / 升级独立 Helm Release（默认关闭跨 Launch 检索；修改 streams.yaml 后重复执行即可自动触发更新）
+# 3. 校验并安装 / 升级独立 Helm Release（默认 Chart 关闭跨 Launch 检索；现有环境保留配置可用 --reuse-values --set-string image.tag=0.6.3）
 export KUBECONFIG="$HOME/.kube/rp2607.config"
 helm lint deploy/helm/rp-portfolio -f deploy/helm/rp-portfolio/values.executive.yaml
 helm upgrade --install rp-portfolio deploy/helm/rp-portfolio \
   --namespace rp-portfolio \
   --create-namespace \
   -f deploy/helm/rp-portfolio/values.executive.yaml \
+  --history-max 20 \
   --wait --timeout 3m
 
 # 4. 验证部署健康
 kubectl -n rp-portfolio get deploy,svc,ingress,pods
 curl -sS http://rp-2607.localhost:18080/portfolio/healthz   # 期望 {"status":"ok"}
 
-# 5. 紧急关闭跨 Launch 检索（<30s 生效、零 504）或回滚至冻结 v0.5.7 基线
+# 5. 紧急关闭跨 Launch 检索（<30s 生效、零 504）或即时回滚至保留的 v0.6.2 基线
 helm upgrade rp-portfolio deploy/helm/rp-portfolio -n rp-portfolio --reuse-values --set search.enabled=false --wait
-# 若历史中保留原 v0.5.7 修订（建议升级时附带 --history-max 20）：helm rollback rp-portfolio <rev> -n rp-portfolio --wait
-# 若旧修订已被 Helm 默认 history-max=10 清理（如 kind-rp2607）：可从 v0.5.7 标签直接部署冻结 Chart 与已加载镜像 rp-portfolio:0.5.7
-mkdir -p /tmp/rp-v057 && git archive v0.5.7 deploy/helm/rp-portfolio | tar -x -C /tmp/rp-v057
-helm upgrade rp-portfolio /tmp/rp-v057/deploy/helm/rp-portfolio -n rp-portfolio -f /tmp/rp-v057/deploy/helm/rp-portfolio/values.executive.yaml --wait
+# 本地 rp-2607 保留了 Rev 67（0.6.2）与镜像 rp-portfolio:0.6.2，可直接即时回滚：
+helm rollback rp-portfolio 67 -n rp-portfolio --wait --timeout 120s
+# 若旧修订已被清理，可从 v0.6.2 标签部署 Chart 0.3.2 与镜像 rp-portfolio:0.6.2：
+mkdir -p /tmp/rp-v062 && git archive v0.6.2 deploy/helm/rp-portfolio | tar -x -C /tmp/rp-v062
+helm upgrade rp-portfolio /tmp/rp-v062/deploy/helm/rp-portfolio -n rp-portfolio --reuse-values --set-string image.tag=0.6.2 --wait
 ```
 
 ### 4.4 注册与卸载 ReportPortal 左侧栏 `REMOTE` 插件
 
-- **获取清单**：优先从已部署环境动态下载 `GET http://<rp-host>/portfolio/rp-plugin-manifest.json`（自动匹配当前域名端口且版本为 `0.6.0`），或修改仓库模板 [deploy/rp-plugin/portfolio-remote-manifest.json](../deploy/rp-plugin/portfolio-remote-manifest.json) 中的 `baseUrl`。
+- **获取清单**：优先从已部署环境动态下载 `GET http://<rp-host>/portfolio/rp-plugin-manifest.json`（自动匹配当前域名端口且版本为 `0.6.3`），或修改仓库模板 [deploy/rp-plugin/portfolio-remote-manifest.json](../deploy/rp-plugin/portfolio-remote-manifest.json) 中的 `baseUrl`。
 - **注册方式 A（Admin UI）**：用 ReportPortal `ADMINISTRATOR` 账号登录 → 左下角 **Administrate → Plugins → Upload** → 选择清单 JSON 文件上传，立即生效（同时注册 **Portfolio** 与 **Project Quality** 两个侧边栏入口）。
 - **注册方式 B（API）**：
   ```bash
@@ -295,6 +299,12 @@ export RP_ENDPOINT="http://rp-2607.localhost:18080"
 /opt/homebrew/opt/ruby/bin/ruby seeder/seed_executive_demo.rb \
   --execute --allow-projects=clearing,risk,trading --projects=clearing,risk,trading
 ```
+
+> **合成业务场景造数器说明（`seeder/qi_craft_scenario.py`，可选测试/演示用途）：**
+> - `docs/evidence/qi-craft-closeout-20261219/` 中记录的 `qi-craft-uat-20261219-g2` Launch ID、过期时间及临时 `/portfolio-craft/` 链接属于历史 UAT 记录，不用于正式 `/portfolio/` 配置。
+> - **Owner 接受的运维边界（未做自动化恢复改造）：**
+>   1. 临时双环境刷新辅助选项（`refresh --apply-k8s`）为顺序更新临时隔离环境 ConfigMap 的非原子操作，不会触碰正式 `/portfolio/`。
+>   2. 若造数过程在中途意外中断，不提供自动中断续跑恢复；请由 Owner 在 ReportPortal 中手动删除残留的不完整合成 Launch 后重新执行造数命令。
 
 ---
 
